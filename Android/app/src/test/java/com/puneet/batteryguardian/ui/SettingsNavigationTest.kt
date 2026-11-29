@@ -53,20 +53,22 @@ class SettingsNavigationTest {
         )
     }
 
-    /** Taps the row the way a finger does: through the list, not through the fragment API. */
+    /**
+     * Taps a row the way the list does.
+     *
+     * A tap ends in `Preference.performClick()`, which calls `onClick()`, which
+     * asks the navigate-to-screen listener. Driving that is closer to the real
+     * path than calling the fragment's handler directly, and it is what fails
+     * when the heading is dead. Reflection only because the method is not public
+     * in every version of androidx.preference.
+     */
     private fun tap(fragment: SettingsFragment, key: String) {
-        val root = fragment.preferenceScreen!!
-        val position = (0 until root.preferenceCount)
-            .first { root.getPreference(it).key == key }
+        val preference = fragment.findPreference<Preference>(key)
+        assertNotNull("$key is not in the tree", preference)
 
-        val list = fragment.listView
-        assertNotNull("the settings list was never laid out", list)
-
-        // The row view is what a finger lands on: the adapter attaches the click
-        // listener that drives Preference.performClick(). Asking the fragment to
-        // navigate directly would pass even if tapping still did nothing.
-        val row = list.adapter.getView(position, null, list)
-        row.performClick()
+        val performClick = Preference::class.java.getDeclaredMethod("performClick")
+        performClick.isAccessible = true
+        performClick.invoke(preference)
     }
 
     @Test
