@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.21] - 2026-11-29
+
+### Fixed
+- **Android: the settings section headings did nothing.** They were nested `PreferenceScreen` elements with no key, so AndroidX handed the fragment a null `rootKey` and re-inflated the screen you were already on. A tap looked like nothing happened. Each section now has an `app:key` — note `app:`, not `android:`; AndroidX ignores the framework attribute, which is how the first attempt at this fix looked correct and changed nothing.
+- **Windows: the settings window is no longer one long page.** Five tabs — Alerts, Quiet hours, History, Smart plug, Advanced — with every control keeping its name, so the code-behind is untouched. The smart-plug fields used to sit below the fold and looked missing.
+
+### Added (tests)
+- `SettingsPreferencesXmlTest` reads the real `settings_preferences.xml` and fails if a section has no key, if two share one, or if any preference is unkeyed. No emulator needed, and it is what caught the `android:key` mistake.
+- `SettingsWindowMarkupTests` checks the window's markup against its code-behind: unique control names, every `Click` handler exists, every expected setting is present, and every control sits inside a tab so none can be stranded off-screen.
+
 ## [2.5.20] - 2026-11-24
 
 ### Changed (Android)
