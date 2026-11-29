@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.24] - 2026-11-29
+
+### Documented
+- `docs/architecture.md` now states the sleep rule as a rule for **every** implementation, not a Windows decision: never act on remembered plug state, cut on the way out, evaluate the live state on the way back. With the reasoning, so it is not re-decided differently in one app.
+
+### Added (tests)
+- `SleepContractTest` (Android) mirrors the Windows guard: it fails if the settings regain a remembered plug state, or if `ShutdownReceiver` stops listening for `ACTION_SHUTDOWN`. `SmartPlugSleepPolicyTests` already fails if `Remember` or `StateToRestore` reappears on Windows. Both halves of the rule are now enforced on both platforms.
+
 ## [2.5.23] - 2026-11-29
 
 ### Removed

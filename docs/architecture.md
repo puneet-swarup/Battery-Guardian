@@ -67,6 +67,33 @@ and `TextToSpeech`; the TuyaLan .NET package versus the vendored AAR.
 state and a network, so it has a controller: one gate, one retry policy, one
 place that records intent. There is a single way to change the relay.
 
+## Rules that hold on both platforms
+
+Some decisions are not platform-specific, and they are written here so they are
+not re-decided in one app and forgotten in the other.
+
+**1. Never act on remembered plug state.** Every evaluation reads the live relay
+and the live charge, then decides. Nothing is persisted about what the plug was
+doing, and nothing is restored later.
+
+This replaced a sleep-state record/restore on both apps, and the reason applies to
+any implementation: a machine that sleeps at 80% with the plug on can pass 95%
+while asleep, and nothing is running to switch the charger off. Restoring "on"
+afterwards reinstates a decision the battery has since invalidated. A remembered
+state is a decision with an expiry date nobody can see.
+
+**2. Cut on the way out.** Sleep, hibernate, shutdown, lid close, phone power-off:
+switch the plug off. That is the half that protects the battery, and it is the
+half that stays.
+
+**3. Evaluate on the way back.** Discard the connection (it always dies), then run
+one evaluation immediately instead of waiting for the next tick.
+
+Both are guarded: `SmartPlugSleepPolicyTests` (Windows) fails if `Remember` or
+`StateToRestore` reappears, and `SleepContractTest` (Android) fails if the settings
+regain a remembered state or if the shutdown receiver stops listening for
+`ACTION_SHUTDOWN`.
+
 ## Connection state belongs to the library
 
 A Tuya device accepts one session at a time, and a TCP connection can die
