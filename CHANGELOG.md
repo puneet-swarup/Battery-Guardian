@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.22] - 2026-11-29
+
+### Fixed (Android)
+- **Section headings open when tapped.** 2.5.21 gave the sections keys, which was necessary but not enough: `PreferenceFragmentCompat.onNavigateToScreen` is **empty by default** — it does not open a nested `PreferenceScreen` for you. Tapping therefore still did nothing. It is implemented now, using `setPreferenceScreen` on the already-inflated tree so every listener bound at startup survives; re-inflating instead would build fresh `Preference` objects and the toggles would silently stop saving.
+- **Back inside a section returns to the list** instead of closing the settings window.
+
+### Added (tests)
+- `SettingsNavigationTest` (Robolectric) opens the real settings activity, drives `Preference.performClick()` — the path a tap ends in — and asserts the fragment is showing the section it was asked for. It also checks every section opens and that Back returns to the list. This is the test that failed on 2.5.21, which is how the real cause was found after the XML test passed.
+
 ## [2.5.21] - 2026-11-29
 
 ### Fixed
