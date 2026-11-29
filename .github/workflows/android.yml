@@ -55,7 +55,15 @@ jobs:
         "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
     - name: Run unit tests with coverage
-      run: ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon
+      # Retried once, on purpose. Robolectric downloads an android-all jar the
+      # first time a test needs one, and that fetch has failed on this runner
+      # three times, turning main red for a reason that has nothing to do with the
+      # code. A real test failure fails both attempts and still fails the build.
+      run: |
+        ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon || {
+          echo "::warning::first attempt failed - retrying once (Robolectric artifact download)"
+          ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon --rerun-tasks
+        }
 
     - name: Upload test report
       if: always()
