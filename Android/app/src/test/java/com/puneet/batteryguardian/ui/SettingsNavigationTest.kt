@@ -1,14 +1,17 @@
 package com.puneet.batteryguardian.ui
 
+import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import com.puneet.batteryguardian.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -51,19 +54,38 @@ class SettingsNavigationTest {
         )
     }
 
+    /** Taps the row the way a finger does: through the list, not through the fragment API. */
+    private fun tap(fragment: SettingsFragment, key: String) {
+        val root = fragment.preferenceScreen!!
+        val position = (0 until root.preferenceCount)
+            .first { root.getPreference(it).key == key }
+
+        val list = fragment.listView
+        assertNotNull("the settings list was never laid out", list)
+        shadowOf(list).performItemClick(position)
+    }
+
     @Test
     fun tappingASectionOpensIt() {
         val fragment = openSettings()
-        val alerts = fragment.findPreference<PreferenceScreen>("screen_alerts")
-        assertNotNull("screen_alerts is not in the tree at all", alerts)
 
-        fragment.onPreferenceTreeClick(alerts!!)
+        tap(fragment, "screen_alerts")
 
         assertEquals(
             "tapping a section did not move the screen - it still shows the root",
             "screen_alerts",
             fragment.preferenceScreen?.key,
         )
+    }
+
+    @Test
+    fun backReturnsToTheSectionList() {
+        val fragment = openSettings()
+        tap(fragment, "screen_history")
+        assertEquals("screen_history", fragment.preferenceScreen?.key)
+
+        assertTrue("back did not return to the list", fragment.navigateBackToRoot())
+        assertNull(fragment.preferenceScreen?.key)
     }
 
     @Test
@@ -75,11 +97,7 @@ class SettingsNavigationTest {
 
         keys.forEach { key ->
             val fragment = openSettings()
-            val screen = fragment.findPreference<PreferenceScreen>(key)
-            assertNotNull("$key is not in the tree", screen)
-
-            fragment.onPreferenceTreeClick(screen!!)
-
+            tap(fragment, key)
             assertEquals("tapping $key did not open it", key, fragment.preferenceScreen?.key)
         }
     }

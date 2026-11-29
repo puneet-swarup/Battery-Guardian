@@ -3,6 +3,7 @@ package com.puneet.batteryguardian.ui
 import android.os.Bundle
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
 import com.puneet.batteryguardian.BuildConfig
@@ -24,8 +25,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private lateinit var repository: SettingsRepository
 
+    /** The screen the user lands on, kept so Back can return to it. */
+    private var rootScreen: PreferenceScreen? = null
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings_preferences, rootKey)
+        rootScreen = preferenceScreen
         repository = SettingsRepository(requireContext())
 
         val current = repository.load()
@@ -67,6 +72,27 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         bindSmartPlug(current)
  bindVersion()
+    }
+
+    /**
+     * Opens a section when its heading is tapped.
+     *
+     * [androidx.preference.PreferenceFragmentCompat] does not do this by itself -
+     * its default implementation is empty, which is why the headings looked dead.
+     * The whole tree is already inflated and every listener is already bound, so
+     * the sub-screen is simply displayed: re-inflating here would create fresh
+     * Preference objects and silently drop those listeners.
+     */
+    override fun onNavigateToScreen(preferenceScreen: PreferenceScreen) {
+        setPreferenceScreen(preferenceScreen)
+    }
+
+    /** True when it moved back to the section list, so the activity can skip finishing. */
+    fun navigateBackToRoot(): Boolean {
+        val root = rootScreen ?: return false
+        if (preferenceScreen === root) return false
+        setPreferenceScreen(root)
+        return true
     }
 
     private fun bindHighThreshold(settings: Settings) {
