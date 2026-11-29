@@ -1,57 +1,45 @@
+using System.Linq;
 using BatteryGuardian.SmartPlug;
 using Xunit;
 
 namespace BatteryGuardian.Tests
 {
- /// <summary>
- /// "Cut the plug when the machine goes away, put it back when it returns."
- /// The threshold rules cannot express this: a laptop that sleeps at 80% is
- /// between the thresholds, and those rules say leave the relay alone.
- /// </summary>
- public class SmartPlugSleepPolicyTests
- {
-  [Fact]
-  public void SwitchingOffNeedsBothTheFeatureAndThePlug()
-  {
-   Assert.True(SmartPlugSleepPolicy.ShouldSwitchOff(plugEnabled: true, switchOffWhenSleeping: true));
-   Assert.False(SmartPlugSleepPolicy.ShouldSwitchOff(plugEnabled: false, switchOffWhenSleeping: true));
-   Assert.False(SmartPlugSleepPolicy.ShouldSwitchOff(plugEnabled: true, switchOffWhenSleeping: false));
-  }
+    /// <summary>
+    /// The sleep path is one decision now: cut the plug or leave it alone.
+    /// </summary>
+    /// <remarks>
+    /// There used to be a second half - remembering the relay state and putting it
+    /// back on return - and these tests used to cover it. It was removed: a laptop
+    /// asleep at 80% with the plug on can pass 95% while asleep, and restoring
+    /// "on" afterwards reinstates a decision the battery has already invalidated.
+    /// The evaluation after wake reads the live state and decides, so there is
+    /// nothing to remember and nothing to restore.
+    /// </remarks>
+    public class SmartPlugSleepPolicyTests
+    {
+        [Theory]
+        [InlineData(true, true, true)]
+        [InlineData(true, false, false)]
+        [InlineData(false, true, false)]
+        [InlineData(false, false, false)]
+        public void ThePlugIsCutOnlyWhenBothSettingsAllowIt(
+            bool plugEnabled, bool switchOffWhenSleeping, bool expected)
+        {
+            Assert.Equal(expected, SmartPlugSleepPolicy.ShouldSwitchOff(plugEnabled, switchOffWhenSleeping));
+        }
 
-  [Theory]
-  [InlineData(RelayState.On, "On")]
-  [InlineData(RelayState.Off, "Off")]
-  [InlineData(RelayState.Unknown, "")]
-  public void TheRememberedStateIsTheRelayState(RelayState relay, string expected)
-  {
-   Assert.Equal(expected, SmartPlugSleepPolicy.Remember(relay));
-  }
+        [Fact]
+        public void ThePolicyNoLongerRemembersAnything()
+        {
+            // Guards the removal itself: if somebody reintroduces a Remember or a
+            // StateToRestore, this fails and the decision has to be argued again.
+            var members = typeof(SmartPlugSleepPolicy)
+                .GetMethods()
+                .Select(m => m.Name)
+                .ToList();
 
-
-  [Fact]
-  public void AnUnknownStateRemembersNothing()
-  {
-   // Restoring a guess is worse than restoring nothing: with nothing recorded,
-   // the threshold rules decide on the next reading instead.
-   Assert.Equal(string.Empty, SmartPlugSleepPolicy.Remember(RelayState.Unknown));
-  }
-
-  [Theory]
-  [InlineData("On", true)]
-  [InlineData("Off", false)]
-  public void ARecordedStateIsRestored(string recorded, bool expected)
-  {
-   Assert.Equal(expected, SmartPlugSleepPolicy.StateToRestore(recorded));
-  }
-
-  [Theory]
-  [InlineData("")]
-  [InlineData("   ")]
-  [InlineData("garbage")]
-  [InlineData(null)]
-  public void NothingIsRestoredWithoutARecordedState(string? recorded)
-  {
-   Assert.Null(SmartPlugSleepPolicy.StateToRestore(recorded));
-  }
- }
+            Assert.DoesNotContain("Remember", members);
+            Assert.DoesNotContain("StateToRestore", members);
+        }
+    }
 }

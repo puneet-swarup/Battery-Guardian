@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.23] - 2026-11-29
+
+### Removed
+- **Recording the plug's state before sleep, and restoring it on return.** The plug is still cut when the laptop sleeps, hibernates, shuts down or the lid closes - that part stays. What went is the memory: a laptop that sleeps at 80% with the plug on can reach 95% while asleep, and nothing is running to switch the charger off. Restoring "on" afterwards reinstates a decision the battery has already invalidated, so the restore was wrong as often as it was right.
+- On return the app now does exactly what it does every 30 seconds: discard the connection that died during sleep, then read the live relay and the live charge and decide. On Windows that evaluation runs immediately on resume instead of waiting for the next tick.
+- The same removal on Android: `ACTION_SHUTDOWN` still cuts the plug, but the state is no longer recorded and `BOOT_COMPLETED` no longer restores anything - the service's first evaluation decides.
+- Gone with it: the `SmartPlugStateBeforeSleep` and `smartPlugStateBeforeShutdown` settings, the retry budget for a failed restore, and the "state may not have been restored" notice.
+
 ## [2.5.22] - 2026-11-29
 
 ### Fixed (Android)

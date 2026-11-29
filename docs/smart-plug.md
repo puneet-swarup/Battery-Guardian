@@ -106,30 +106,23 @@ and both follow them.
 
 ### Sleep, lid close and shutdown
 
-Windows turns a closed lid into a sleep or a shutdown, whichever your power plan
-says, and Battery Guardian listens for both. When the machine goes away the plug
-is **switched off**, and what it was doing is remembered. When it comes back - by
-waking, or by starting again after a shutdown - the plug is put back the way it
-was, and the threshold rules carry on from there.
+The plug is cut when the machine sleeps, hibernates, shuts down or the lid is
+closed. That is the whole of it — **nothing is remembered and nothing is
+restored.**
 
-Why remember rather than re-decide: a laptop that sleeps at 80% is between the
-thresholds, where the rules say leave the relay alone. Without the remembered
-state, the plug would stay off until the battery fell to 15%.
+An earlier version recorded the relay state on the way out and put it back on
+return. That was removed, because it answers a question that has already moved on:
+a laptop that sleeps at 80% with the plug on may reach 95% while asleep, and the
+machine is asleep, so nothing switches the charger off. Restoring "on" afterwards
+reinstates a decision the battery has since invalidated.
 
-Three things worth knowing:
+What happens on return is the same thing that happens every 30 seconds: read the
+live relay, read the live charge, decide. On wake the connection is discarded
+first, because it always dies during sleep, and one evaluation runs immediately
+rather than waiting for the next tick.
 
-- **Nothing waits for the plug.** The app neither reads the plug nor blocks on
-  the way out. The switch-off is handed to a background task and the handler
-  returns immediately, so suspend and shutdown are never delayed and the machine
-  is never held awake doing network work. If the machine sleeps before the
-  command lands, the plug stays on - accepted, and written to the log.
-- **A failed restore is retried.** If the plug does not answer on wake, the app
-  tries again on the next reading, up to six times, and then tells you it gave
-  up. It does not silently forget.
-- **A lid set to "do nothing" raises no event**, because the machine never goes
-  away. The threshold rules still cut the charger at your high level, as always.
-
-Turn it off with the checkbox under Settings, Smart Plug.
+The trade-off, stated plainly: between wake and that first evaluation there is a
+window of about a second. In it the plug is whatever the cut left it as — off.
 
 ### Snooze and the plug
 

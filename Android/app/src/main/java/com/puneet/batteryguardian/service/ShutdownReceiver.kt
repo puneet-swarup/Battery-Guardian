@@ -6,7 +6,6 @@ import android.content.Intent
 import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.domain.smartplug.SmartPlugManager
-import com.puneet.batteryguardian.data.tuya.RelayState
 import kotlin.concurrent.thread
 
 /**
@@ -41,16 +40,11 @@ class ShutdownReceiver : BroadcastReceiver() {
                 return
             }
 
-            // What we last knew: no network read here, the phone is going away.
-            val known = controller.lastRelay
-            repo.setSmartPlugStateBeforeShutdown(
-                when (known) {
-                    RelayState.ON -> "On"
-                    RelayState.OFF -> "Off"
-                    RelayState.UNKNOWN -> ""
-                }
-            )
-            log.writeAlways("SHUTDOWN: remembered '$known', cutting the plug")
+            // Nothing is recorded. The cut is the whole job: on the next start the
+            // monitor evaluates the live charge and the live relay and decides for
+            // itself, which is the only answer that can account for a battery that
+            // changed while the phone was off.
+            log.writeAlways("SHUTDOWN: cutting the plug")
 
             thread(name = "plug-shutdown") {
                 try {

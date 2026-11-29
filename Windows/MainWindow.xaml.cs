@@ -71,8 +71,6 @@ namespace BatteryGuardian
  private BatteryBand _band = BatteryBand.Unknown;
  private string _lastPlugLine = string.Empty;
  private bool _plugFailureNotified;
- private int _plugRestoreAttempts;
- private const int MaxPlugRestoreAttempts = 6;
         private System.Windows.Controls.MenuItem? _snooze30Item;
         private System.Windows.Controls.MenuItem? _snooze1hItem;
         private System.Windows.Controls.MenuItem? _resumeAlertsItem;
@@ -608,10 +606,8 @@ namespace BatteryGuardian
             _refreshTimer.Start();
             _ = CheckForUpdatesAsync(manualCheck: false);
 
-            // If the machine was switched off rather than slept, this is where
-            // the plug gets put back: the app starts fresh and finds the state
-            // recorded before it went away.
-            _ = RestoreAfterSleepAsync();
+            // Nothing is restored on startup: the first evaluation above already
+            // read the live state and decided from it.
             UpdateSnoozeMenuState();
         }
 
@@ -632,10 +628,6 @@ namespace BatteryGuardian
 
         private void RefreshTimer_Tick(object? sender, EventArgs e)
         {
-            // Cheap when there is nothing to restore: it returns on the first
-            // check. A pending restore is retried here rather than abandoned.
-            _ = RestoreAfterSleepAsync();
-
             RefreshBatteryStatus();
 
             // The check throttles itself to once a day, so this is a no-op on
@@ -1189,7 +1181,10 @@ namespace BatteryGuardian
    _smartPlugController?.Dispose();
    _smartPlugController = null;
 
-   _ = RestoreAfterSleepAsync();
+   // Decide from the current charge and the current relay state, immediately -
+   // waiting for the next tick would leave the plug cut for up to 30 seconds
+   // after the user is already back at the keyboard.
+   RefreshBatteryStatus();
   }
  }
 
@@ -1259,7 +1254,10 @@ namespace BatteryGuardian
    DiagnosticLog.WriteAlways("SLEEP TEST: starting.");
    HandleGoingAway("test");
    await Task.Delay(TimeSpan.FromSeconds(3));
-   await RestoreAfterSleepAsync();
+
+   // What happens after a real wake: evaluate from the live state.
+   RefreshBatteryStatus();
+   await Task.Delay(TimeSpan.FromSeconds(1));
 
    ShowToastNotification("Battery Guardian",
     $"Sleep handling tested. Log: {DiagnosticLog.GetLogPath()}");
@@ -1300,19 +1298,11 @@ namespace BatteryGuardian
     return;
    }
 
-   // What we knew a moment ago: no network read here. The last thing the plug
-   // said, or failing that the last thing we asked it to do.
-   RelayState known = controller.Status.Relay != RelayState.Unknown
-    ? controller.Status.Relay
-    : controller.IntendedRelay;
-
-   // Record it even when it is unknown: the switch still goes down, and the low
-   // threshold brings it back if nothing else does.
-   _settings.SmartPlugStateBeforeSleep = SmartPlugSleepPolicy.Remember(known);
-   _plugRestoreAttempts = 0;      // a new sleep earns a new retry budget
-   SaveSettings(_settings);
-
-   DiagnosticLog.WriteAlways($"SLEEP: cutting from '{known}', remembered '{_settings.SmartPlugStateBeforeSleep}'.");
+   // No state is recorded. The cut is the whole job: on the way back the rules
+   // read the live charge and the live relay and decide for themselves, which is
+   // the only answer that can account for a battery that changed while the
+   // machine was asleep.
+   DiagnosticLog.WriteAlways($"SLEEP: cutting the plug ({reason}).");
 
    // Fire and forget. If the machine suspends before this completes, the plug
    // stays on - accepted, and logged on the way back in.
@@ -1336,51 +1326,6 @@ namespace BatteryGuardian
    });
   }
   catch (Exception ex) { DiagnosticLog.WriteException("HandleGoingAway", ex); }
- }
-
- /// <summary>
- /// Puts the plug back the way it was before the machine went away, then hands
- /// control back to the threshold rules.
- /// </summary>
- private async Task RestoreAfterSleepAsync()
- {
-  try
-  {
-   bool? restore = SmartPlugSleepPolicy.StateToRestore(_settings.SmartPlugStateBeforeSleep);
-   if (restore == null) return;
-
-   SmartPlugController? controller = EnsureSmartPlugController();
-   if (controller == null) return;
-
-   SmartPlugStatus status = await controller.SetRelayAsync(
-    on: restore.Value,
-    timeout: TimeSpan.FromSeconds(5),
-    verify: true);
-
-   DiagnosticLog.WriteAlways(
-    $"RESTORE: wanted {(restore.Value ? "on" : "off")}, error={status.LastError}, message='{status.Message}', plug now reports {status.Relay}.");
-
-   if (status.LastError == SmartPlugError.None)
-   {
-    _settings.SmartPlugStateBeforeSleep = string.Empty;
-    _plugRestoreAttempts = 0;
-    SaveSettings(_settings);
-    return;
-   }
-
-   // Keep the record and try again on the next reading. Between the thresholds
-   // the rules do nothing, so a failed restore would otherwise leave the
-   // charger cut until the battery fell to the low level.
-   _plugRestoreAttempts++;
-   if (_plugRestoreAttempts < MaxPlugRestoreAttempts) return;
-
-   _settings.SmartPlugStateBeforeSleep = string.Empty;
-   _plugRestoreAttempts = 0;
-   SaveSettings(_settings);
-   ShowToastNotification("Battery Guardian",
-    "The smart plug did not answer, so its state may not have been restored.");
-  }
-  catch (Exception ex) { DiagnosticLog.WriteException("RestoreAfterSleepAsync", ex); }
  }
 
  private SmartPlugController? EnsureSmartPlugController()

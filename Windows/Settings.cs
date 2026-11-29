@@ -40,12 +40,6 @@ namespace BatteryGuardian
  public bool SmartPlugOffWhenSleeping { get; set; } = true;
 
  /// <summary>
- /// Relay state recorded just before sleeping, so it can be put back on wake.
- /// "On", "Off", or empty when nothing was recorded.
- /// </summary>
- public string SmartPlugStateBeforeSleep { get; set; } = string.Empty;
-
- /// <summary>
  /// Copy of every persisted field. Use this rather than copying property by
  /// property: the settings dialog used to do that by hand and quietly dropped
  /// the smart-plug fields, so every save reset them to their defaults.

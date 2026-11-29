@@ -102,8 +102,8 @@ from that confusion.
 
 | | Windows | Android |
 |---|---|---|
-| sleep / hibernate | handled: the plug is cut on the way out, restored on wake | no equivalent - a phone has no lid |
-| shutdown | handled: the plug is cut, the state restored at next start | handled since 2.5.19: `ACTION_SHUTDOWN` cuts the plug and records the state, `BOOT_COMPLETED` puts it back |
+| sleep / hibernate | handled: the plug is cut on the way out; on wake the rules evaluate the live state | no equivalent - a phone has no lid |
+| shutdown | handled: the plug is cut on the way out | handled: `ACTION_SHUTDOWN` cuts the plug; the service evaluates on the next start |
 | charge limit | vendor WMI on Lenovo, Dell and ASUS | not available |
 
 Both are documented where they apply rather than pretended to be the same.
