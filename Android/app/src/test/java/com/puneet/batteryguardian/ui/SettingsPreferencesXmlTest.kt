@@ -34,7 +34,10 @@ class SettingsPreferencesXmlTest {
         return factory.newDocumentBuilder().parse(xml).documentElement
     }
 
-    private val androidNs = "http://schemas.android.com/apk/res/android"
+    // AndroidX preferences read `app:key` (the res-auto namespace), not the
+    // framework's android:key. Getting this wrong is exactly how the headings
+    // ended up dead while looking correct in the XML.
+    private val appNs = "http://schemas.android.com/apk/res-auto"
 
     /**
      * Reads `android:key` whichever way the DOM exposes it. A namespace-aware
@@ -42,16 +45,23 @@ class SettingsPreferencesXmlTest {
      * getting this wrong would make the test pass for the wrong reason.
      */
     private fun keyOf(element: Element): String {
-        val byNs = element.getAttributeNS(androidNs, "key")
+        val byNs = element.getAttributeNS(appNs, "key")
         if (!byNs.isNullOrBlank()) return byNs
-        return element.getAttribute("android:key").orEmpty()
+        val prefixed = element.getAttribute("app:key")
+        if (!prefixed.isNullOrBlank()) return prefixed
+        // A key on the framework namespace is not what AndroidX reads, but if one
+        // is present the setting is at least half-wired; report it as missing so
+        // the mismatch is visible.
+        return ""
     }
 
     private fun titleOf(element: Element): String {
-        val byNs = element.getAttributeNS(androidNs, "title")
+        val byNs = element.getAttributeNS(appNs, "title")
         if (!byNs.isNullOrBlank()) return byNs
         val app = element.getAttribute("app:title")
         if (!app.isNullOrBlank()) return app
+        val android = element.getAttributeNS("http://schemas.android.com/apk/res/android", "title")
+        if (!android.isNullOrBlank()) return android
         return element.getAttribute("title").orEmpty()
     }
 
