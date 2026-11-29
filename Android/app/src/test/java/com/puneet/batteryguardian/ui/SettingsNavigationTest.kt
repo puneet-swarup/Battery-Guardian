@@ -11,7 +11,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -62,7 +61,12 @@ class SettingsNavigationTest {
 
         val list = fragment.listView
         assertNotNull("the settings list was never laid out", list)
-        shadowOf(list).performItemClick(position)
+
+        // The row view is what a finger lands on: the adapter attaches the click
+        // listener that drives Preference.performClick(). Asking the fragment to
+        // navigate directly would pass even if tapping still did nothing.
+        val row = list.adapter.getView(position, null, list)
+        row.performClick()
     }
 
     @Test
