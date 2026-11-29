@@ -3,183 +3,167 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Icon="Assets/app.ico"
         Title="Battery Guardian Settings"
-        Height="Auto"
-        Width="440"
-        SizeToContent="Height"
-        MinHeight="240"
+        Height="520"
+        Width="470"
+        MinHeight="420"
         MaxHeight="720"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterOwner"
         Background="#F5F5F5">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+    <!--
+      Tabs rather than one long scroll. Every setting is still here, and every
+      control keeps its name, so the code-behind is unchanged - only the layout
+      moved. A long page meant the smart-plug fields sat below the fold and
+      looked missing.
+    -->
 
-            <!-- ==== Alert thresholds ==== -->
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Alerts"
-                       FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="1" Grid.Column="0" Text="High Threshold (%):"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <TextBox x:Name="HighThresholdBox" Grid.Row="1" Grid.Column="1"
-                     Margin="0,0,0,14" Padding="4"/>
+        <TabControl Grid.Row="0" Margin="12,12,12,0" Padding="0" BorderThickness="0">
 
-            <TextBlock Grid.Row="2" Grid.Column="0" Text="Low Threshold (%):"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <TextBox x:Name="LowThresholdBox" Grid.Row="2" Grid.Column="1"
-                     Margin="0,0,0,14" Padding="4"/>
+            <!-- ================= Alerts ================= -->
+            <TabItem Header="Alerts">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Alerts fire when the battery crosses a level, and repeat while it stays there."
+                                   TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="3" Grid.Column="0" Text="Repeat Alert (sec):"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <TextBox x:Name="RepeatIntervalBox" Grid.Row="3" Grid.Column="1"
-                     Margin="0,0,0,14" Padding="4"/>
+                        <TextBlock Text="High threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBox x:Name="HighThresholdBox" Width="70" Padding="4"
+                                 HorizontalAlignment="Left" Margin="0,0,0,4"/>
+                        <TextBlock Text="Warns when the battery reaches this level — the charger should come off."
+                                   TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="4" Grid.Column="0" Text="Updates:"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <CheckBox x:Name="CheckForUpdatesCheckBox" Grid.Row="4" Grid.Column="1"
-                      VerticalAlignment="Center" Content="Automatically check on startup"
-                      Margin="0,0,0,14"/>
+                        <TextBlock Text="Low threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBox x:Name="LowThresholdBox" Width="70" Padding="4"
+                                 HorizontalAlignment="Left" Margin="0,0,0,4"/>
+                        <TextBlock Text="Warns when the battery falls to this level — the charger should go on."
+                                   TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="5" Grid.Column="0" Text="Diagnostics:"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,20"/>
-            <CheckBox x:Name="DiagnosticLoggingCheckBox" Grid.Row="5" Grid.Column="1"
-                      VerticalAlignment="Center" Content="Enable diagnostic logging"
-                      Margin="0,0,0,20"/>
+                        <TextBlock Text="Repeat alert every (seconds)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBox x:Name="RepeatIntervalBox" Width="70" Padding="4"
+                                 HorizontalAlignment="Left" Margin="0,0,0,4"/>
+                        <TextBlock Text="While the battery stays past a level, the alert repeats at this interval."
+                                   TextWrapping="Wrap" Foreground="#888888"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
-            <!-- ==== Battery history ==== -->
-            <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="Battery History"
-                       FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+            <!-- ================= Quiet hours ================= -->
+            <TabItem Header="Quiet hours">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Silence the reminders for part of the day. The smart plug keeps protecting the battery — a quiet hour is not a holiday."
+                                   TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="7" Grid.Column="0" Text="Recording:"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <CheckBox x:Name="HistoryEnabledCheckBox" Grid.Row="7" Grid.Column="1"
-                      VerticalAlignment="Center" Content="Record charge history for trends"
-                      Margin="0,0,0,14"/>
+                        <CheckBox x:Name="QuietHoursEnabledCheckBox" Content="Enable quiet hours" Margin="0,0,0,12"/>
 
-            <TextBlock Grid.Row="8" Grid.Column="0" Text="Ideal zone (%):"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,20"/>
-            <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,20">
-                <TextBox x:Name="IdealZoneLowBox" Width="50" Padding="4"/>
-                <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
-                <TextBox x:Name="IdealZoneHighBox" Width="50" Padding="4"/>
-            </StackPanel>
+                        <TextBlock Text="From and to (HH:mm)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <TextBox x:Name="QuietStartBox" Width="60" Padding="4"/>
+                            <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
+                            <TextBox x:Name="QuietEndBox" Width="60" Padding="4"/>
+                        </StackPanel>
 
-            <!-- ==== Quiet hours ==== -->
-            <TextBlock Grid.Row="9" Grid.ColumnSpan="2" Text="Quiet Hours"
-                       FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="RespectFocusAssistCheckBox" Margin="0,0,0,4">
+                            <TextBlock Text="Also stay quiet when Windows Focus Assist is on" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
-            <TextBlock Grid.Row="10" Grid.Column="0" Text="Quiet hours:"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <CheckBox x:Name="QuietHoursEnabledCheckBox" Grid.Row="10" Grid.Column="1"
-                      VerticalAlignment="Center" Content="Silence audible alerts during a window"
-                      Margin="0,0,0,14"/>
+            <!-- ================= History ================= -->
+            <TabItem Header="History">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Readings are recorded so the app can tell you how the battery is actually treated."
+                                   TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="11" Grid.Column="0" Text="Window (HH:mm):"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,14"/>
-            <StackPanel Grid.Row="11" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,14">
-                <TextBox x:Name="QuietStartBox" Width="60" Padding="4"/>
-                <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
-                <TextBox x:Name="QuietEndBox" Width="60" Padding="4"/>
-            </StackPanel>
+                        <CheckBox x:Name="HistoryEnabledCheckBox" Content="Record battery history" Margin="0,0,0,16"/>
 
-            <TextBlock Grid.Row="12" Grid.Column="0" Text="Focus Assist:"
-                       VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,20"/>
-            <CheckBox x:Name="RespectFocusAssistCheckBox" Grid.Row="12" Grid.Column="1"
-                      VerticalAlignment="Center" Content="Also silence while Windows Focus Assist is on"
-                      Margin="0,0,0,20"/>
+                        <TextBlock Text="Ideal zone (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <TextBox x:Name="IdealZoneLowBox" Width="50" Padding="4"/>
+                            <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
+                            <TextBox x:Name="IdealZoneHighBox" Width="50" Padding="4"/>
+                        </StackPanel>
+                        <TextBlock Text="Time inside this band counts as good treatment. Outside it counts against the battery."
+                                   TextWrapping="Wrap" Foreground="#888888"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
-            <!-- ==== Smart plug ==== -->
-            <StackPanel Grid.Row="13" Grid.ColumnSpan="2" Margin="0,0,0,20">
-                <TextBlock Text="Smart Plug" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+            <!-- ================= Smart plug ================= -->
+            <TabItem Header="Smart plug">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <CheckBox x:Name="PlugEnabledCheckBox"
+                                  Content="Switch the charger through a Tuya plug" Margin="0,0,0,10"/>
 
-                <CheckBox x:Name="PlugEnabledCheckBox"
-                          Content="Switch the charger through a Tuya plug"
-                          Margin="0,0,0,10"/>
+                        <CheckBox x:Name="PlugSleepCheckBox" Margin="0,0,0,16"
+                                  ToolTip="The state is put back when the laptop wakes or starts again.">
+                            <TextBlock Text="Switch the plug off when the laptop sleeps or shuts down" TextWrapping="Wrap"/>
+                        </CheckBox>
 
-                <CheckBox x:Name="PlugSleepCheckBox"
-                          Content="Switch the plug off when the laptop sleeps or shuts down"
-                          ToolTip="The state is put back when the laptop wakes or starts again."
-                          Margin="0,0,0,10"/>
+                        <TextBlock Text="The plug follows the High and Low levels set on the Alerts tab."
+                                   TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                        <TextBlock Text="Device ID" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBox x:Name="PlugDeviceIdBox" Padding="4" Margin="0,0,0,12"/>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Device ID:"
-                               VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,10"/>
-                    <TextBox x:Name="PlugDeviceIdBox" Grid.Row="0" Grid.Column="1"
-                             Margin="0,0,0,10" Padding="4"/>
+                        <TextBlock Text="IP address" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBox x:Name="PlugHostBox" Padding="4" Margin="0,0,0,12"/>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="IP address:"
-                               VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,10"/>
-                    <TextBox x:Name="PlugHostBox" Grid.Row="1" Grid.Column="1"
-                             Margin="0,0,0,10" Padding="4"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Port" Foreground="#333333" Margin="0,0,0,4"/>
+                                <TextBox x:Name="PlugPortBox" Width="70" Padding="4"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Relay datapoint" Foreground="#333333" Margin="0,0,0,4"/>
+                                <TextBox x:Name="PlugRelayDpBox" Width="70" Padding="4"/>
+                            </StackPanel>
+                        </StackPanel>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Port:"
-                               VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,10"/>
-                    <TextBox x:Name="PlugPortBox" Grid.Row="2" Grid.Column="1" Width="70"
-                             HorizontalAlignment="Left" Margin="0,0,0,10" Padding="4"/>
+                        <TextBlock Text="Local key" Foreground="#333333" Margin="0,0,0,4"/>
+                        <PasswordBox x:Name="PlugKeyBox" Padding="4" Margin="0,0,0,12"/>
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Relay data point:"
-                               VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,10"/>
-                    <TextBox x:Name="PlugRelayDpBox" Grid.Row="3" Grid.Column="1" Width="50"
-                             HorizontalAlignment="Left" Margin="0,0,0,10" Padding="4"/>
+                        <Button x:Name="TestPlugButton" Content="Test connection"
+                                Width="130" Height="28" HorizontalAlignment="Left"
+                                Margin="0,0,0,8" Click="TestPlugButton_Click"/>
 
-                    <TextBlock Grid.Row="4" Grid.ColumnSpan="2"
-                               Text="The plug follows the High and Low levels set at the top of this window."
-                               TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="PlugStatusText" Foreground="#666666" TextWrapping="Wrap"
+                                   Text="The key is stored encrypted for your Windows account only."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
-                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Local key:"
-                               VerticalAlignment="Center" Foreground="#333333" Margin="0,0,10,10"/>
-                    <PasswordBox x:Name="PlugKeyBox" Grid.Row="6" Grid.Column="1"
-                                 Margin="0,0,0,10" Padding="4"/>
-                </Grid>
+            <!-- ================= Advanced ================= -->
+            <TabItem Header="Advanced">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <CheckBox x:Name="CheckForUpdatesCheckBox"
+                                  Content="Check for updates automatically" Margin="0,0,0,12"/>
 
-                <Button x:Name="TestPlugButton" Content="Test connection"
-                        Width="130" Height="28" HorizontalAlignment="Left"
-                        Margin="0,0,0,6" Click="TestPlugButton_Click"/>
+                        <CheckBox x:Name="DiagnosticLoggingCheckBox"
+                                  Content="Write a diagnostic log" Margin="0,0,0,4"/>
+                        <TextBlock Text="Needed when reporting a problem. Failures in the smart plug and sleep paths are logged whether this is on or not."
+                                   TextWrapping="Wrap" Foreground="#888888"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
 
-                <TextBlock x:Name="PlugStatusText" Foreground="#666666" TextWrapping="Wrap"
-                           Text="The key is stored encrypted for your Windows account only."/>
-            </StackPanel>
-
-            <Button Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="2"
-                    Content="Save Settings"
+        <Border Grid.Row="1" Background="#ECECEC" Padding="12">
+            <Button Content="Save Settings"
                     Width="120" Height="32"
-                    HorizontalAlignment="Center"
+                    HorizontalAlignment="Right"
                     Click="SaveButton_Click"/>
-        </Grid>
-    </ScrollViewer>
+        </Border>
+    </Grid>
 </Window>
