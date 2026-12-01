@@ -86,7 +86,7 @@ namespace BatteryGuardian
             // The parent Border stretches; the window is resizable, so the width is
             // set as a fraction of the row it sits in rather than in pixels.
             bar.Width = Math.Max(2, minutes / total * 1000);
-            bar.HorizontalAlignment = HorizontalAlignment.Left;
+            bar.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
         }
 
         private void RenderStrip(BatteryHistoryStats stats, int lowZone, int highZone)
@@ -103,21 +103,21 @@ namespace BatteryGuardian
                 var track = new Border
                 {
                     Height = 84,
-                    Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xE8, 0xE8)),
-                    VerticalAlignment = VerticalAlignment.Bottom,
+                    Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE8, 0xE8, 0xE8)),
+                    VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
                 };
 
-                Color fill = day.AveragePercent > highZone
-                    ? Color.FromRgb(0xE6, 0x7E, 0x22)   // above the ideal zone
+                System.Windows.Media.Color fill = day.AveragePercent > highZone
+                    ? System.Windows.Media.Color.FromRgb(0xE6, 0x7E, 0x22)   // above the ideal zone
                     : day.AveragePercent < lowZone
-                        ? Color.FromRgb(0xC0, 0x39, 0x2B) // below it
-                        : Color.FromRgb(0x4C, 0xAF, 0x50);
+                        ? System.Windows.Media.Color.FromRgb(0xC0, 0x39, 0x2B) // below it
+                        : System.Windows.Media.Color.FromRgb(0x4C, 0xAF, 0x50);
 
                 var bar = new Rectangle
                 {
                     Fill = new SolidColorBrush(fill),
                     Height = Math.Max(3, day.AveragePercent / 100.0 * 84),
-                    VerticalAlignment = VerticalAlignment.Bottom,
+                    VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
                 };
 
                 track.Child = bar;
@@ -126,15 +126,15 @@ namespace BatteryGuardian
                 {
                     Text = day.Date.ToString("ddd"),
                     FontSize = 11,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x66)),
-                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x66, 0x66, 0x66)),
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                     Margin = new Thickness(0, 4, 0, 0),
                 });
                 column.Children.Add(new TextBlock
                 {
                     Text = $"{day.AveragePercent}%",
                     FontSize = 11,
-                    HorizontalAlignment = HorizontalAlignment.Center,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 });
 
                 DayStrip.Children.Add(column);
