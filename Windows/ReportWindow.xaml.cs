@@ -3,7 +3,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
+// The project also references System.Drawing, so Rectangle is ambiguous.
+using Rectangle = System.Windows.Shapes.Rectangle;
 using BatteryGuardian.History;
 
 namespace BatteryGuardian
