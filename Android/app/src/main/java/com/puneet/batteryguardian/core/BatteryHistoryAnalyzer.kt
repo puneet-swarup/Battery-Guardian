@@ -15,7 +15,32 @@ data class BatteryHistoryStats(
     val timeAboveHighZone: Duration = Duration.ZERO,
     val timeBelowLowZone: Duration = Duration.ZERO,
     val timeInIdealZone: Duration = Duration.ZERO,
-    val estimatedAnnualWearPercent: Double = 0.0
+    val estimatedAnnualWearPercent: Double = 0.0,
+
+    /** One entry per calendar day, oldest first. The report draws a strip from these. */
+    val days: List<DailyStat> = emptyList(),
+
+    /**
+     * Percent lost per hour while on battery, over the recent readings only. Null
+     * when the battery was not discharging - a phone on charge has no drain rate,
+     * and an invented one is worse than none.
+     */
+    val drainRatePerHour: Double? = null,
+
+    /**
+     * How long until the low threshold is reached at that rate. Null when
+     * charging, when the rate is unknown, or when the battery is already low.
+     */
+    val estimatedTimeToEmpty: Duration? = null
+)
+
+/** One calendar day of readings. */
+data class DailyStat(
+    val date: java.time.LocalDate,
+    val averagePercent: Int,
+    val minPercent: Int,
+    val maxPercent: Int,
+    val entryCount: Int
 )
 
 /**
@@ -30,6 +55,14 @@ object BatteryHistoryAnalyzer {
     // Heuristic wear coefficients (% capacity lost per hour spent in each zone).
     private const val WEAR_PER_HOUR_ABOVE_HIGH = 0.0040
     private const val WEAR_PER_HOUR_BELOW_LOW = 0.0030
+
+    // Drain is measured over the last few hours, not the whole history: what
+    // happened last week says nothing about now.
+    private val DRAIN_WINDOW: Duration = Duration.ofHours(6)
+
+    // Two readings further apart than this were separated by a sleep or a
+    // shutdown, so the gap is not a drain and must not be counted as one.
+    private val MAX_READING_GAP: Duration = Duration.ofMinutes(90)
 
     /**
      * Analyse the given readings. Entries are sorted by timestamp internally.
@@ -67,6 +100,54 @@ object BatteryHistoryAnalyzer {
             }
         }
 
+        // Per calendar day, oldest first. UTC is what the entries record, so that
+        // is what a "day" means here - the report says so rather than pretending
+        // to know the user's time zone.
+        val daily = ordered
+            .groupBy { it.utc.atZone(java.time.ZoneOffset.UTC).toLocalDate() }
+            .toSortedMap()
+            .map { (date, group) ->
+                DailyStat(
+                    date = date,
+                    averagePercent = Math.round(group.map { it.percent }.average()).toInt(),
+                    minPercent = group.minOf { it.percent },
+                    maxPercent = group.maxOf { it.percent },
+                    entryCount = group.size
+                )
+            }
+
+        // Drain rate over the last few hours of discharging readings only.
+        var drainPerHour: Double? = null
+        var timeToEmpty: Duration? = null
+
+        val windowStart = ordered.last().utc.minus(DRAIN_WINDOW)
+        val recent = ordered.filter { !it.utc.isBefore(windowStart) }
+
+        var drop = 0.0
+        var hours = 0.0
+        for (i in 0 until recent.size - 1) {
+            val current = recent[i]
+            val next = recent[i + 1]
+            if (current.isOnAcPower) continue                 // plugged in: not a drain
+            if (next.percent >= current.percent) continue      // not falling
+
+            val span = Duration.between(current.utc, next.utc)
+            if (span.isZero || span.isNegative || span > MAX_READING_GAP) continue // a sleep gap
+
+            drop += (current.percent - next.percent).toDouble()
+            hours += span.toMillis() / 3_600_000.0
+        }
+
+        if (hours > 0.0 && drop > 0.0) {
+            drainPerHour = Math.round((drop / hours) * 100.0) / 100.0
+
+            val last = ordered.last()
+            if (!last.isOnAcPower && drainPerHour!! > 0.0 && last.percent > lowZoneThreshold) {
+                val remaining = (last.percent - lowZoneThreshold).toDouble()
+                timeToEmpty = Duration.ofMillis((remaining / drainPerHour!! * 3_600_000.0).toLong())
+            }
+        }
+
         val totalSpanDays = Duration.between(ordered.first().utc, ordered.last().utc).toDays()
         val days = maxOf(1, Math.ceil(totalSpanDays.toDouble()).toInt())
 
@@ -84,7 +165,10 @@ object BatteryHistoryAnalyzer {
             timeAboveHighZone = Duration.ofMillis(aboveMillis),
             timeBelowLowZone = Duration.ofMillis(belowMillis),
             timeInIdealZone = Duration.ofMillis(idealMillis),
-            estimatedAnnualWearPercent = Math.round(annualWear * 100.0) / 100.0
+            estimatedAnnualWearPercent = Math.round(annualWear * 100.0) / 100.0,
+            days = daily,
+            drainRatePerHour = drainPerHour,
+            estimatedTimeToEmpty = timeToEmpty
         )
     }
 }

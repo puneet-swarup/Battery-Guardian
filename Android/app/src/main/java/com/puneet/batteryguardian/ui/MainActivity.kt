@@ -108,7 +108,9 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AboutActivity::class.java))
         }
         binding.checkUpdateButton.setOnClickListener { checkForUpdateManually() }
-        binding.historyButton.setOnClickListener { showHistoryDialog() }
+        binding.historyButton.setOnClickListener {
+            startActivity(android.content.Intent(this, ReportActivity::class.java))
+        }
         binding.chargeLimitButton.setOnClickListener { showChargeLimitDialog() }
         binding.healthBannerDismiss.setOnClickListener { binding.healthBanner.visibility = View.GONE }
         binding.healthBannerAction.setOnClickListener { onHealthBannerAction() }

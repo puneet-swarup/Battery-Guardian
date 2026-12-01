@@ -34,17 +34,21 @@ namespace BatteryGuardian.Tests
             return dir.FullName;
         }
 
-        private static string WindowXaml()
+        private static string WindowXaml() => Xaml("SettingsWindow.xaml");
+
+        private static string Xaml(string fileName)
         {
-            var path = Path.Combine(RepoRoot(), "Windows", "SettingsWindow.xaml");
-            Assert.True(File.Exists(path), $"SettingsWindow.xaml not found at {path}");
+            var path = Path.Combine(RepoRoot(), "Windows", fileName);
+            Assert.True(File.Exists(path), $"{fileName} not found at {path}");
             return File.ReadAllText(path);
         }
 
-        private static string WindowCodeBehind()
+        private static string WindowCodeBehind() => CodeBehind("SettingsWindow.xaml.cs");
+
+        private static string CodeBehind(string fileName)
         {
-            var path = Path.Combine(RepoRoot(), "Windows", "SettingsWindow.xaml.cs");
-            Assert.True(File.Exists(path), $"SettingsWindow.xaml.cs not found at {path}");
+            var path = Path.Combine(RepoRoot(), "Windows", fileName);
+            Assert.True(File.Exists(path), $"{fileName} not found at {path}");
             return File.ReadAllText(path);
         }
 
@@ -124,6 +128,34 @@ namespace BatteryGuardian.Tests
 
             Assert.True(stranded.Count == 0,
                 "controls not inside any tab, so never visible: " + string.Join(", ", stranded));
+        }
+
+        [Fact]
+        public void TheReportWindowHasUniqueControlNames()
+        {
+            var names = ControlNames(Xaml("ReportWindow.xaml"));
+            var duplicates = names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+
+            Assert.True(duplicates.Count == 0, "duplicate x:Name values: " + string.Join(", ", duplicates));
+            Assert.NotEmpty(names);
+        }
+
+        [Fact]
+        public void TheReportWindowsHandlersExist()
+        {
+            var handlers = Regex.Matches(Xaml("ReportWindow.xaml"), "Click=\"([^\"]+)\"")
+                .Select(m => m.Groups[1].Value)
+                .Distinct()
+                .ToList();
+
+            Assert.NotEmpty(handlers);
+
+            var code = CodeBehind("ReportWindow.xaml.cs");
+            var missing = handlers
+                .Where(h => !Regex.IsMatch(code, $@"\b(void|Task)\s+{Regex.Escape(h)}\s*\("))
+                .ToList();
+
+            Assert.True(missing.Count == 0, "Click handlers with no method: " + string.Join(", ", missing));
         }
     }
 }

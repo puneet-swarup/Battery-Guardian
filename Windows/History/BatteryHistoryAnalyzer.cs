@@ -31,7 +31,34 @@ namespace BatteryGuardian.History
         /// useful, not precise.
         /// </summary>
         public double EstimatedAnnualWearPercent { get; init; }
+
+        /// <summary>
+        /// One entry per calendar day, oldest first. The report draws a strip from
+        /// these; the summary above is the whole window.
+        /// </summary>
+        public IReadOnlyList<DailyStat> Days { get; init; } = Array.Empty<DailyStat>();
+
+        /// <summary>
+        /// Percent lost per hour while on battery, measured over the recent
+        /// readings only. Null when the battery was not discharging - a laptop on
+        /// mains has no drain rate, and a made-up one would be worse than none.
+        /// </summary>
+        public double? DrainRatePerHour { get; init; }
+
+        /// <summary>
+        /// How long until the low threshold is reached at that rate. Null when
+        /// charging, when the rate is unknown, or when the battery is already low.
+        /// </summary>
+        public TimeSpan? EstimatedTimeToEmpty { get; init; }
     }
+
+    /// <summary>One calendar day of readings.</summary>
+    public sealed record DailyStat(
+        DateOnly Date,
+        int AveragePercent,
+        int MinPercent,
+        int MaxPercent,
+        int EntryCount);
 
     /// <summary>
     /// Pure analytics over battery history. No I/O, no WPF, no timers — fully
@@ -45,6 +72,14 @@ namespace BatteryGuardian.History
         // lithium-ion degradation curves, not a physics model.
         private const double WearPerHourAboveHigh = 0.0040;
         private const double WearPerHourBelowLow = 0.0030;
+
+        // Drain is measured over the last few hours, not the whole history: a
+        // laptop that drained slowly last week says nothing about now.
+        private static readonly TimeSpan DrainWindow = TimeSpan.FromHours(6);
+
+        // Two readings further apart than this are separated by a sleep or a
+        // shutdown, so the gap is not a drain and must not be counted as one.
+        private static readonly TimeSpan MaxReadingGap = TimeSpan.FromMinutes(90);
 
         /// <summary>
         /// Analyse the given readings. Entries are sorted by timestamp internally.
@@ -90,6 +125,55 @@ namespace BatteryGuardian.History
                     ideal += span;
             }
 
+            // Per calendar day, oldest first. UTC is what the entries record, so
+            // that is what a "day" means here - the report says so rather than
+            // pretending to know the user's time zone.
+            var daily = ordered
+                .GroupBy(e => DateOnly.FromDateTime(e.Utc))
+                .OrderBy(g => g.Key)
+                .Select(g => new DailyStat(
+                    g.Key,
+                    (int)Math.Round(g.Average(e => e.Percent)),
+                    g.Min(e => e.Percent),
+                    g.Max(e => e.Percent),
+                    g.Count()))
+                .ToList();
+
+            // Drain rate over the last few hours of discharging readings only.
+            double? drainPerHour = null;
+            TimeSpan? timeToEmpty = null;
+
+            var windowStart = ordered.Last().Utc - DrainWindow;
+            var recent = ordered.Where(e => e.Utc >= windowStart).ToList();
+
+            double drop = 0;
+            double hours = 0;
+            for (int i = 0; i < recent.Count - 1; i++)
+            {
+                var current = recent[i];
+                var next = recent[i + 1];
+                if (current.IsOnAcPower) continue;          // plugged in: not a drain
+                if (next.Percent >= current.Percent) continue; // not falling
+
+                var span = next.Utc - current.Utc;
+                if (span <= TimeSpan.Zero || span > MaxReadingGap) continue; // a sleep gap, not a drain
+
+                drop += current.Percent - next.Percent;
+                hours += span.TotalHours;
+            }
+
+            if (hours > 0 && drop > 0)
+            {
+                drainPerHour = Math.Round(drop / hours, 2);
+
+                var last = ordered.Last();
+                if (!last.IsOnAcPower && drainPerHour > 0 && last.Percent > lowZoneThreshold)
+                {
+                    double remaining = last.Percent - lowZoneThreshold;
+                    timeToEmpty = TimeSpan.FromHours(remaining / drainPerHour.Value);
+                }
+            }
+
             var days = (int)Math.Max(1, Math.Ceiling((ordered.Last().Utc - ordered.First().Utc).TotalDays));
 
             double wear = above.TotalHours * WearPerHourAboveHigh
@@ -106,7 +190,10 @@ namespace BatteryGuardian.History
                 TimeAboveHighZone = above,
                 TimeBelowLowZone = below,
                 TimeInIdealZone = ideal,
-                EstimatedAnnualWearPercent = Math.Round(annualWear, 2)
+                EstimatedAnnualWearPercent = Math.Round(annualWear, 2),
+                Days = daily,
+                DrainRatePerHour = drainPerHour,
+                EstimatedTimeToEmpty = timeToEmpty
             };
         }
     }

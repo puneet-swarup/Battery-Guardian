@@ -253,16 +253,24 @@ namespace BatteryGuardian
             _notifyIcon.TrayMouseDoubleClick += (s, e) => RestoreWindow();
         }
 
-        /// <summary>Shows the aggregated battery history summary.</summary>
+        /// <summary>
+        /// Opens the battery report. It used to be a message box, which showed the
+        /// numbers as a wall of text and made the app's whole point invisible.
+        /// </summary>
         private void ShowHistorySummary()
         {
             try
             {
-                System.Windows.MessageBox.Show(
-                    BuildHistorySummary(),
-                    "Battery History & Trends",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Information);
+                var stats = _historyAnalyzer.Analyze(
+                    _historyStore.GetAll(),
+                    _settings.IdealZoneHighPercent,
+                    _settings.IdealZoneLowPercent);
+
+                var report = new ReportWindow(stats, _settings.IdealZoneLowPercent, _settings.IdealZoneHighPercent)
+                {
+                    Owner = this,
+                };
+                report.ShowDialog();
             }
             catch (Exception ex)
             {
@@ -1029,42 +1037,6 @@ namespace BatteryGuardian
             {
                 DiagnosticLog.WriteException("RecordHistory", ex);
             }
-        }
-
-        /// <summary>
-        /// Builds a short, human-readable summary of the recorded battery history
-        /// for display in a message box.
-        /// </summary>
-        private string BuildHistorySummary()
-        {
-            var entries = _historyStore.GetAll();
-            var stats = _historyAnalyzer.Analyze(
-                entries,
-                _settings.IdealZoneHighPercent,
-                _settings.IdealZoneLowPercent);
-
-            if (stats.TotalEntries == 0)
-            {
-                return "No battery history has been recorded yet. " +
-                       "Leave the app running and readings will accumulate over time.";
-            }
-
-            return
-                $"Recorded readings: {stats.TotalEntries}\n" +
-                $"Days covered: {stats.DaysCovered}\n" +
-                $"Average charge: {stats.AveragePercent}%\n" +
-                $"Range: {stats.MinPercent}% - {stats.MaxPercent}%\n\n" +
-                $"Ideal zone ({_settings.IdealZoneLowPercent}-{_settings.IdealZoneHighPercent}%): " +
-                $"{FormatHours(stats.TimeInIdealZone)}\n" +
-                $"Above {_settings.IdealZoneHighPercent}%: {FormatHours(stats.TimeAboveHighZone)}\n" +
-                $"Below {_settings.IdealZoneLowPercent}%: {FormatHours(stats.TimeBelowLowZone)}\n\n" +
-                $"Estimated wear from current habits: ~{stats.EstimatedAnnualWearPercent}% per year";
-        }
-
-        private static string FormatHours(TimeSpan span)
-        {
-            if (span.TotalHours >= 1) return $"{(int)span.TotalHours}h {span.Minutes}m";
-            return $"{span.Minutes}m";
         }
 
         private void PlayAudibleAlert(string message)

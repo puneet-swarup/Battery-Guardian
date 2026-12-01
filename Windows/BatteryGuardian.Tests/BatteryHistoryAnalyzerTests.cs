@@ -165,4 +165,126 @@ namespace BatteryGuardian.Tests
             Assert.Equal(TimeSpan.FromMinutes(10), relaxed.TimeInIdealZone);
         }
     }
+
+    /// <summary>
+    /// The report's two new numbers: a per-day summary and a drain rate. Both are
+    /// easy to get subtly wrong - a charging reading counted as drain, a sleep gap
+    /// read as a fast discharge - so they are pinned here.
+    /// </summary>
+    public class BatteryReportStatsTests
+    {
+        private static BatteryHistoryEntry At(int hourOffset, int percent, bool onAc = false)
+            => new(new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc).AddHours(hourOffset), percent, onAc);
+
+        [Fact]
+        public void ReadingsAreGroupedByCalendarDay()
+        {
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[]
+            {
+                At(0, 80), At(2, 70), At(4, 60),        // day one
+                At(24, 50), At(26, 40),                 // day two
+            });
+
+            Assert.Equal(2, stats.Days.Count);
+            Assert.Equal(new DateOnly(2026, 12, 1), stats.Days[0].Date);
+            Assert.Equal(70, stats.Days[0].AveragePercent);
+            Assert.Equal(60, stats.Days[0].MinPercent);
+            Assert.Equal(80, stats.Days[0].MaxPercent);
+            Assert.Equal(3, stats.Days[0].EntryCount);
+            Assert.Equal(2, stats.Days[1].EntryCount);
+        }
+
+        [Fact]
+        public void DaysAreOldestFirst()
+        {
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[]
+            {
+                At(24, 50), At(0, 80),
+            });
+
+            Assert.True(stats.Days[0].Date < stats.Days[1].Date);
+        }
+
+        [Fact]
+        public void DrainRateIsPercentPerHourWhileOnBattery()
+        {
+            // 80 -> 70 over one hour, on battery.
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[] { At(0, 80), At(1, 70) });
+
+            Assert.Equal(10.0, stats.DrainRatePerHour);
+        }
+
+        [Fact]
+        public void ChargingReadingsAreNotADrainRate()
+        {
+            // Falling percentage while plugged in is not discharge - it is a
+            // reading from before the charger took effect.
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[]
+            {
+                At(0, 80, onAc: true), At(1, 70, onAc: true),
+            });
+
+            Assert.Null(stats.DrainRatePerHour);
+            Assert.Null(stats.EstimatedTimeToEmpty);
+        }
+
+        [Fact]
+        public void ASleepGapIsNotADrainRate()
+        {
+            // Five hours between readings: the machine was asleep, not draining.
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[] { At(0, 80), At(5, 60) });
+
+            Assert.Null(stats.DrainRatePerHour);
+        }
+
+        [Fact]
+        public void RisingReadingsAreNotADrainRate()
+        {
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[] { At(0, 60), At(1, 70) });
+
+            Assert.Null(stats.DrainRatePerHour);
+        }
+
+        [Fact]
+        public void TimeToEmptyUsesTheLowThreshold()
+        {
+            // 40% now, 10%/hour, low threshold 20% -> two hours.
+            var stats = new BatteryHistoryAnalyzer().Analyze(
+                new[] { At(0, 50), At(1, 40) }, lowZoneThreshold: 20);
+
+            Assert.Equal(TimeSpan.FromHours(2), stats.EstimatedTimeToEmpty!.Value);
+        }
+
+        [Fact]
+        public void TimeToEmptyIsNullWhenAlreadyAtOrBelowTheThreshold()
+        {
+            var stats = new BatteryHistoryAnalyzer().Analyze(
+                new[] { At(0, 30), At(1, 20) }, lowZoneThreshold: 20);
+
+            Assert.Null(stats.EstimatedTimeToEmpty);
+        }
+
+        [Fact]
+        public void TimeToEmptyIsNullWhileCharging()
+        {
+            // A drain rate from earlier, but the latest reading is on mains.
+            var stats = new BatteryHistoryAnalyzer().Analyze(new[]
+            {
+                At(0, 80), At(1, 70), At(2, 72, onAc: true),
+            });
+
+            Assert.NotNull(stats.DrainRatePerHour);
+            Assert.Null(stats.EstimatedTimeToEmpty);
+        }
+
+        [Fact]
+        public void AnEmptyHistoryProducesNoDaysAndNoRate()
+        {
+            var stats = new BatteryHistoryAnalyzer().Analyze(Array.Empty<BatteryHistoryEntry>());
+
+            Assert.Empty(stats.Days);
+            Assert.Null(stats.DrainRatePerHour);
+            Assert.Null(stats.EstimatedTimeToEmpty);
+        }
+    }
 }
