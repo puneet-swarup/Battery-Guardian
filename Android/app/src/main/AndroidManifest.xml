@@ -59,6 +59,12 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.ReportActivity"
+            android:exported="false"
+            android:label="Battery report"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.AboutActivity"
             android:exported="false"
             android:label="@string/about_title"
