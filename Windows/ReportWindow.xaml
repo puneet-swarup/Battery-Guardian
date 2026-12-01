@@ -1,0 +1,61 @@
+<Window x:Class="BatteryGuardian.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="Assets/app.ico"
+        Title="Battery report"
+        Height="560" Width="520"
+        MinHeight="480" MinWidth="460"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F5F5">
+
+    <!--
+      The report answers one question: is this app actually helping the battery?
+      Everything here is computed already - the analyser produced these numbers and
+      they used to be shown in a message box.
+    -->
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" Foreground="#333333" Margin="0,0,0,4"/>
+            <TextBlock x:Name="DrainText" TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,12"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Where the time went" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="IdealLabel" Foreground="#333333" Margin="0,0,0,2"/>
+                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,10" HorizontalAlignment="Stretch">
+                    <Rectangle x:Name="IdealBar" HorizontalAlignment="Left" Fill="#4CAF50"/>
+                </Border>
+
+                <TextBlock x:Name="AboveLabel" Foreground="#333333" Margin="0,0,0,2"/>
+                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,10" HorizontalAlignment="Stretch">
+                    <Rectangle x:Name="AboveBar" HorizontalAlignment="Left" Fill="#E67E22"/>
+                </Border>
+
+                <TextBlock x:Name="BelowLabel" Foreground="#333333" Margin="0,0,0,2"/>
+                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,16" HorizontalAlignment="Stretch">
+                    <Rectangle x:Name="BelowBar" HorizontalAlignment="Left" Fill="#C0392B"/>
+                </Border>
+
+                <TextBlock x:Name="WearText" TextWrapping="Wrap" FontWeight="SemiBold"
+                           Foreground="#333333" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Last seven days" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
+                <StackPanel x:Name="DayStrip" Orientation="Horizontal" Height="120"/>
+                <TextBlock Text="Each column is one day; the filled part is the average charge. Days outside the ideal zone are marked."
+                           TextWrapping="Wrap" Foreground="#888888" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="2" Content="Close" Width="100" Height="30"
+                HorizontalAlignment="Right" Margin="0,12,0,0" Click="CloseButton_Click"/>
+    </Grid>
+</Window>
