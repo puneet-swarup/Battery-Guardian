@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-02
+
+### Added
+- **Battery report, on both platforms.** The app has been recording readings and computing statistics that nobody could see - they were shown as a wall of text in a message box. They now have a screen:
+  - where the time went: ideal zone, above the high level, below the low level, as proportional bars;
+  - a drain rate measured over the last few hours of discharging, and roughly how long until the low threshold;
+  - the estimated annual wear from your habits;
+  - the last seven days as a strip, one column per day, coloured by whether that day sat inside the ideal zone.
+
+### Added (analysis)
+- `BatteryHistoryStats.Days` / `days`: one entry per calendar day, oldest first.
+- `DrainRatePerHour` / `drainRatePerHour` and `EstimatedTimeToEmpty` / `estimatedTimeToEmpty`, measured over the last six hours of discharging readings only. A charging reading is not a drain, a rising reading is not a drain, and a gap longer than 90 minutes is a sleep rather than a fast discharge - ten tests per platform pin exactly those cases.
+
+### Changed
+- Windows: the history message box and its formatter are gone; the tray item opens the report window.
+- Android: the history dialog is gone; the button opens the report screen, and *Clear history* moved there behind a confirmation instead of sitting one mis-tap away on a dialog.
+
 ## [2.5.24] - 2026-11-29
 
 ### Documented

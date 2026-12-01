@@ -72,7 +72,7 @@ Both are built and tested automatically on every push and pull request by GitHub
 - **Automatic Update Check**: Notifies you when a newer version is available and offers a one-click link to the download page.
 - **Snooze**: Temporarily silence alerts for 30 minutes or 1 hour. Useful during meetings or presentations. Alerts resume automatically when the snooze expires. Snoozing silences the reminders only - smart plug control keeps running.
 - **Diagnostic logging**: Optional toggle in Settings for troubleshooting.
-- **Battery history & trends**: Records periodic readings locally and shows average/range, time spent in the ideal charge zone, and an estimated annual wear from your habits.
+- **Battery report**: Records periodic readings locally and turns them into a report - where the time went (ideal zone, above, below), a drain rate with an estimate of how long until the low threshold, an estimated annual wear from your habits, and the last seven days as a strip. No cloud, no account.
 - **Quiet hours / Focus Assist aware**: Silence audible alerts during a configurable daily window or while Windows Focus Assist is on (the notification still appears).
 - **Charge-limit integration**: On supported laptops (Lenovo, Dell, ASUS), set a battery charge limit (e.g. 80%) straight from the tray menu.
 - **Sleep-aware plug control (optional)**: switch the plug off when the laptop sleeps, hibernates or shuts down, and put it back the way it was on wake or next start - so a sleeping laptop is never left charging at 100%.
@@ -202,7 +202,7 @@ The debug APK is written to `Android/app/build/outputs/apk/debug/app-debug.apk`.
 - **Battery health** (wear level) where the device exposes design capacity.
 - **Battery-optimisation exemption** button for reliable background monitoring.
 - **In-app update check** against GitHub Releases.
-- **Battery history & trends** with a summary view.
+- **Battery report** with a summary view.
 - **Quiet hours / Do Not Disturb aware** audible-alert suppression.
 - **Charge-limit guidance** — detects the OEM battery-protection setting and deep-links to it.
 - **Home-screen widget** showing live level, status and health.
