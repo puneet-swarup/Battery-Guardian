@@ -1,9 +1,7 @@
 package com.puneet.batteryguardian.ui
 
 import android.app.AlertDialog
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -11,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.core.BatteryHistoryAnalyzer
 import com.puneet.batteryguardian.core.BatteryHistoryStats
-import com.puneet.batteryguardian.core.DailyStat
 import com.puneet.batteryguardian.data.BatteryHistoryStore
 import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.SettingsRepository
@@ -78,7 +75,7 @@ class ReportActivity : AppCompatActivity() {
             wear.text = ""
             findViewById<TextView>(R.id.reportLevels).text =
                 "Levels: ideal zone $lowZone–$highZone% (from Settings). " +
-                    "Once there are readings, each bar shows how much time went into it."
+                    "Once there are readings, each zone shows how much time went into it."
             return
         }
 
@@ -117,7 +114,7 @@ class ReportActivity : AppCompatActivity() {
             "No wear to report — the battery has stayed inside the ideal zone."
         }
 
-        renderStrip(stats, lowZone, highZone)
+        renderDays(stats)
     }
 
     /** "62%" of the recorded time, or "0%" when nothing was recorded. */
@@ -129,9 +126,10 @@ class ReportActivity : AppCompatActivity() {
 
     /**
      * One line per day. Text, not a chart: a column of colour told the user nothing
-     * they could read, and this says the numbers.
+     * they could read, and this says the numbers. lowZone and highZone are not
+     * needed any more - they only chose the column's colour.
      */
-    private fun renderStrip(stats: BatteryHistoryStats, lowZone: Int, highZone: Int) {
+    private fun renderDays(stats: BatteryHistoryStats) {
         val list = findViewById<LinearLayout>(R.id.reportDays)
         list.removeAllViews()
 
@@ -140,8 +138,12 @@ class ReportActivity : AppCompatActivity() {
 
         recent.forEach { day ->
             val line = TextView(this).apply {
-                text = "${day.date.dayOfWeek.name.take(3)} ${day.date.dayOfMonth} " +
-                    "${day.date.month.name.take(3).lowercase()} — " +
+                // A formatter, not enum .name: that is always UPPERCASE and always
+                // English, so the line read "MON 1 dec".
+                val when_ = day.date.format(
+                    java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.getDefault())
+                )
+                text = "$when_ — " +
                     "average ${day.averagePercent}%, " +
                     "lowest ${day.minPercent}%, highest ${day.maxPercent}%"
                 textSize = 13f

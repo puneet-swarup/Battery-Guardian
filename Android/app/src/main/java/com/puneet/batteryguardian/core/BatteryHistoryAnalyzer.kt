@@ -17,7 +17,7 @@ data class BatteryHistoryStats(
     val timeInIdealZone: Duration = Duration.ZERO,
     val estimatedAnnualWearPercent: Double = 0.0,
 
-    /** One entry per calendar day, oldest first. The report draws a strip from these. */
+    /** One entry per calendar day, oldest first. The report lists these as lines. */
     val days: List<DailyStat> = emptyList(),
 
     /**

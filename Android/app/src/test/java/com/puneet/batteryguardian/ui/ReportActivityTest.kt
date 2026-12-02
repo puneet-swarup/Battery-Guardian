@@ -52,7 +52,9 @@ class ReportActivityTest {
 
         // All three zones were visited, so none of the rows may report zero time.
         texts.forEach { text ->
-            assertTrue("a zone that was visited reports no time: '$text'", !text.contains(": 0m"))
+            // The old check was !contains(": 0m"), and the label contains no ": "
+            // at all - it could never fail. This asserts the real zero pattern.
+            assertTrue("a zone that was visited reports no time: '$text'", !text.contains("0m · 0% of the time"))
         }
     }
 
@@ -113,6 +115,13 @@ class ReportActivityTest {
         assertTrue("no day lines were rendered", days.childCount > 0)
 
         val first = (days.getChildAt(0) as TextView).text.toString()
+
+        // The date prefix was the part that was wrong ("MON 1 dec"), and nothing
+        // asserted it: three letters, the day number, three letters, then the dash.
+        assertTrue(
+            "a day line does not start with a date: '$first'",
+            Regex("""^\p{L}{3} \d{1,2} \p{L}{3} — """).containsMatchIn(first),
+        )
         assertTrue("a day line does not give the average: '$first'", first.contains("average"))
         assertTrue("a day line does not give the range: '$first'", first.contains("lowest"))
         assertTrue("a day line does not give the range: '$first'", first.contains("highest"))
@@ -131,14 +140,15 @@ class ReportActivityTest {
     }
 
     @Test
-    fun theReportListsTheDaysWhenThereIsHistory() {
+    fun thereIsOneLineForEachDayOfHistory() {
         seed(6)
 
         val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
 
         val days = activity.findViewById<LinearLayout>(R.id.reportDays)
         assertNotNull("reportDays is missing from the layout", days)
-        assertTrue("the seven-day list is empty", days.childCount > 0)
+        // Six readings half an hour apart all fall on one day, so one line.
+        assertEquals("one line per calendar day", 1, days.childCount)
     }
 
     @Test
