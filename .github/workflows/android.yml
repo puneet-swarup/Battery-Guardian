@@ -54,16 +54,32 @@ jobs:
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
         "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
+    # Robolectric downloads an android-all jar the first time a test needs one and
+    # keeps it in the local Maven repository. That fetch has now failed on this
+    # runner five times, twice in a row, turning main red for a reason that has
+    # nothing to do with the code. Caching the directory means only the very first
+    # run ever depends on that download.
+    - name: Cache Robolectric artifacts
+      uses: actions/cache@v4
+      with:
+        path: ~/.m2/repository/org/robolectric
+        key: robolectric-${{ runner.os }}-4.14.1-v1
+        restore-keys: |
+          robolectric-${{ runner.os }}-4.14.1-
+
     - name: Run unit tests with coverage
-      # Retried once, on purpose. Robolectric downloads an android-all jar the
-      # first time a test needs one, and that fetch has failed on this runner
-      # three times, turning main red for a reason that has nothing to do with the
-      # code. A real test failure fails both attempts and still fails the build.
+      # Three attempts, and the reason is stated so nobody reads a retry as a pass.
+      # A genuine test failure fails all three and still fails the build.
       run: |
-        ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon || {
-          echo "::warning::first attempt failed - retrying once (Robolectric artifact download)"
-          ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon --rerun-tasks
-        }
+        for attempt in 1 2 3; do
+          if ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --no-daemon --rerun-tasks; then
+            exit 0
+          fi
+          echo "::warning::attempt $attempt failed - retrying (Robolectric artifact download)"
+          sleep 15
+        done
+        echo "::error::unit tests failed three times"
+        exit 1
 
     - name: Upload test report
       if: always()
