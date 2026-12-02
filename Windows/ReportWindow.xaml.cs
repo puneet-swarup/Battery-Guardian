@@ -9,7 +9,7 @@ namespace BatteryGuardian
 {
     /// <summary>
     /// The battery report: where the time went, what it is costing, and the last
-    /// seven days as a strip.
+    /// seven days as a list.
     /// </summary>
     /// <remarks>
     /// Presentation only. Every number here comes from <see cref="BatteryHistoryAnalyzer"/>,
@@ -37,7 +37,7 @@ namespace BatteryGuardian
                 WearText.Text = string.Empty;
                 LevelsText.Text =
                     $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
-                    "Once there are readings, each bar shows how much time went into it.";
+                    "Once there are readings, each zone shows how much time went into it.";
                 return;
             }
 
@@ -56,8 +56,8 @@ namespace BatteryGuardian
                          + stats.TimeAboveHighZone.TotalMinutes
                          + stats.TimeBelowLowZone.TotalMinutes;
 
-            // A bar without its number is decoration: the length means nothing
-            // unless the row says how long it was and what share of the time.
+            // Each row states the duration and the share of recorded time. There is
+            // no bar: a length in pixels told the user nothing they could read.
             IdealLabel.Text =
                 $"In the ideal zone ({lowZone}–{highZone}%): " +
                 $"{FormatDuration(stats.TimeInIdealZone)} · {ShareOf(stats.TimeInIdealZone, total)} of the time";
@@ -77,7 +77,7 @@ namespace BatteryGuardian
                   "A rough guide, not a measurement."
                 : "No wear to report — the battery has stayed inside the ideal zone.";
 
-            RenderStrip(stats, lowZone, highZone);
+            RenderDays(stats);
         }
 
         /// <summary>"62%" of the recorded time, or "0%" when nothing was recorded.</summary>
@@ -91,7 +91,7 @@ namespace BatteryGuardian
         /// One line per day. Text, not a chart: a column of colour told the user
         /// nothing they could read, and this says the numbers.
         /// </summary>
-        private void RenderStrip(BatteryHistoryStats stats, int lowZone, int highZone)
+        private void RenderDays(BatteryHistoryStats stats)
         {
             DayLines.Children.Clear();
 
