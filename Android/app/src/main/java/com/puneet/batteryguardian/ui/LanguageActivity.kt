@@ -212,7 +212,7 @@ class LanguageActivity : AppCompatActivity() {
 
         // The sliders run 0..150 and map to the engine's 0.5..2.0.
         findViewById<SeekBar>(R.id.pitchBar).apply {
-            progress = ((settings.voicePitch - 0.5f) * 100).toInt().coerceIn(0, 150)
+            progress = Math.round((settings.voicePitch - 0.5f) * 100).coerceIn(0, 150)
             setOnSeekBarChangeListener(object : SimpleSeekListener() {
                 override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                     val pitch = 0.5f + value / 100f
@@ -232,7 +232,9 @@ class LanguageActivity : AppCompatActivity() {
         }
 
         findViewById<SeekBar>(R.id.rateBar).apply {
-            progress = ((settings.voiceRate - 0.5f) * 100).toInt().coerceIn(0, 150)
+            // Rounded, not truncated: 0.9f - 0.5f is 0.39999998, which truncates to
+            // 39 and puts the thumb one step left of the value actually saved.
+            progress = Math.round((settings.voiceRate - 0.5f) * 100).coerceIn(0, 150)
             setOnSeekBarChangeListener(object : SimpleSeekListener() {
                 override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                     val rate = 0.5f + value / 100f

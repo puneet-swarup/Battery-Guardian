@@ -84,8 +84,9 @@ class ReportActivityTest {
 
         // A regex, not contains("m"): "time" contains an "m", so the old assertion
         // passed even with the duration deleted.
-        // "5h 10m · 62% of the time" - the separator is a middle dot.
-        val pattern = Regex("""\d+h?\s?(\d+m)?\s·\s\d+% of the time""")
+        // Matches both "5h 10m · 62% of the time" and "0m · 0% of the time":
+        // durations under an hour carry no hour part.
+        val pattern = Regex("""(\d+h )?\d+m · \d+% of the time""")
         labels.forEach { text ->
             assertTrue("a bar's row does not say how long it was and what share: '$text'", pattern.containsMatchIn(text))
         }
