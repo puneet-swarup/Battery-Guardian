@@ -7,6 +7,7 @@ import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.core.BatteryHistoryEntry
 import com.puneet.batteryguardian.data.BatteryHistoryStore
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
