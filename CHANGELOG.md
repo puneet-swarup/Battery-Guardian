@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-02
+
+### Fixed
+- **The report now explains itself.** 2.6.0 drew three bars and a few lines and left the user to guess. Nothing said what the length of a bar meant, all three bars were the same colour, and the levels were never explained.
+  - Every row carries the duration and the share of recorded time: *In the ideal zone (20–80%): 5h 10m · 62% of the time*.
+  - The above and below rows say what they mean — *held full* and *running out* — not just the number.
+  - The three bars are tinted green, orange and red, matching the seven-day strip.
+  - A levels line states the zones and says they come from Settings.
+  - The strip caption says its columns run 0% at the bottom to 100% at the top.
+
+### Added (tests)
+- Tests now assert meaning instead of presence, which is what the 2.6.0 ones missed: each row must contain a duration and a share, the levels must name Settings, the bars must differ in colour, and the three shares must add to about 100%.
+
+### Fixed (CI)
+- The Android test task caches Robolectric's artifacts and retries three times. The android-all download failed five times in a row on the runner, twice after the previous one-retry change, each time turning `main` red for a reason unrelated to the code.
+
 ## [2.6.0] - 2026-12-02
 
 ### Added
