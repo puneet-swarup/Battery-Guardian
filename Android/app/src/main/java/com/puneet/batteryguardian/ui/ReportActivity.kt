@@ -58,7 +58,7 @@ class ReportActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.reportLevels).text =
                 "Levels: ideal zone $settings.idealZoneLowPercent–${settings.idealZoneHighPercent}% " +
                     "(from Settings). Above ${settings.idealZoneHighPercent}% the battery sits full; " +
-                    "below ${settings.idealZoneLowPercent}% it is running out.
+                    "below ${settings.idealZoneLowPercent}% it is running out."
         } catch (t: Throwable) {
             log.writeException("ReportActivity.render", t)
             findViewById<TextView>(R.id.reportSummary).text = "The report could not be read."
