@@ -51,8 +51,19 @@ object VoiceSelector {
 
         if (gender == VoiceGender.ANY) return ordered.firstOrNull()
 
-        val wanted = gender.name.lowercase()
-        return ordered.firstOrNull { it.name.lowercase().contains(wanted) } ?: ordered.firstOrNull()
+        // "female" contains "male", so a plain contains() check answers a request
+        // for a male voice with the female one. The female check comes first for
+        // that reason, and a male match must exclude it.
+        val match = ordered.firstOrNull { voice ->
+            val name = voice.name.lowercase()
+            when (gender) {
+                VoiceGender.FEMALE -> name.contains("female")
+                VoiceGender.MALE -> name.contains("male") && !name.contains("female")
+                VoiceGender.ANY -> true
+            }
+        }
+
+        return match ?: ordered.firstOrNull()
     }
 
     /** The engine's name for a voice, used to confirm what was chosen. */

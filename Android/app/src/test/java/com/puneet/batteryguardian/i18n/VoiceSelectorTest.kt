@@ -43,8 +43,11 @@ class VoiceSelectorTest {
     @Test
     fun aMaleVoiceIsChosenWhenAsked() {
         val chosen = VoiceSelector.choose(voices, Locale.forLanguageTag("en-IN"), VoiceGender.MALE)
-        assertTrue(chosen!!.name.contains("male"))
-        assertTrue(!chosen.name.contains("female"))
+
+        // "female" contains "male": a contains() check would answer this request
+        // with the female voice, which is the bug this pins.
+        assertTrue("chose a female voice when asked for a male one: ${chosen!!.name}", !chosen.name.contains("female"))
+        assertTrue("did not choose a male voice: ${chosen.name}", chosen.name.contains("male"))
     }
 
     @Test
