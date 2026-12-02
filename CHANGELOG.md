@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.2] - 2026-12-02
+
+### Changed
+- **The battery report is text, not bars.** The three proportional zone bars and the seven-day strip of coloured columns are gone on both platforms. A length in pixels told the user nothing they could read, and the numbers were already in the label above each bar. Every value is now written out:
+  - each zone row gives the duration and the share of recorded time;
+  - the last seven days are one line each — *Mon 1 Dec — average 78%, lowest 60%, highest 95%*.
+
+### Fixed (found by review of the change above)
+- The empty-history state still said "each bar shows how much time went into it", on the first screen a new user sees. Both platforms say "each zone" now.
+- A day line read **MON 1 dec**: `DayOfWeek.name` and `Month.name` are enum constants — always uppercase, always English — and only the month was lowercased. A date formatter is used instead.
+- Two assertions could not fail: one looked for `": 0m"` in a label containing no `": "`, and the day-line test never checked the date, which is exactly what was wrong.
+- Dead imports and orphaned parameters left by the removal.
+
 ## [2.7.1] - 2026-12-02
 
 An independent review of 2.6.1 and 2.7.0 found two blockers and nine majors. Both blockers meant the release notes described something the code did not do.
