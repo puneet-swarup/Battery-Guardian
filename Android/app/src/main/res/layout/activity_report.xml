@@ -56,14 +56,6 @@
                 android:layout_marginTop="8dp"
                 android:textSize="13sp" />
 
-            <ProgressBar
-                android:id="@+id/reportIdealBar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:max="1000"
-                android:progress="0" />
-
             <TextView
                 android:id="@+id/reportAboveLabel"
                 android:layout_width="match_parent"
@@ -71,28 +63,12 @@
                 android:layout_marginTop="8dp"
                 android:textSize="13sp" />
 
-            <ProgressBar
-                android:id="@+id/reportAboveBar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:max="1000"
-                android:progress="0" />
-
             <TextView
                 android:id="@+id/reportBelowLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/reportBelowBar"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:max="1000"
-                android:progress="0" />
 
             <TextView
                 android:id="@+id/reportWear"
@@ -107,24 +83,18 @@
                 android:layout_marginTop="16dp"
                 android:text="Last seven days"
                 android:textStyle="bold" />
-
-            <HorizontalScrollView
+            <LinearLayout
+                android:id="@+id/reportDays"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:id="@+id/reportStrip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="One column per day. The filled part runs from 0% at the bottom to 100% at the top, and shows that day's average charge."
+                android:text="One line per day: the average charge, and the lowest and highest reading that day."
                 android:textSize="12sp"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
