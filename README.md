@@ -222,6 +222,10 @@ See the [Android testing overview](Android/README.md#testing-overview) for the f
 
 See *CHANGELOG.md* for a full history of changes.
 
+## Code review
+
+Every change is reviewed by an independent reviewer before it reaches `main` — see [docs/code-review.md](docs/code-review.md) for the rule and what is checked.
+
 ---
 
 ## 🧪 Running Tests
