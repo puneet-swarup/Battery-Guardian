@@ -7,6 +7,7 @@ import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.core.BatteryHistoryEntry
 import com.puneet.batteryguardian.data.BatteryHistoryStore
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,6 +26,35 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class ReportActivityTest {
+
+    /**
+     * Seeds readings in all three zones, so the above and below rows are not
+     * trivially "0m" and the share arithmetic is actually exercised.
+     */
+    private fun seedAllZones() {
+        val store = BatteryHistoryStore(ApplicationProvider.getApplicationContext())
+        store.clear()
+        val base = Instant.parse("2026-12-01T09:00:00Z")
+        // above 80, inside 20..80, below 20, one reading apart each half hour
+        listOf(95, 95, 50, 50, 10, 10).forEachIndexed { i, percent ->
+            store.append(BatteryHistoryEntry(base.plusSeconds(i * 1800L), percent, false))
+        }
+    }
+
+    @Test
+    fun everyZoneHasItsOwnDuration() {
+        seedAllZones()
+
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+
+        val texts = listOf(R.id.reportIdealLabel, R.id.reportAboveLabel, R.id.reportBelowLabel)
+            .map { activity.findViewById<TextView>(it).text.toString() }
+
+        // All three zones were visited, so none of the rows may report zero time.
+        texts.forEach { text ->
+            assertTrue("a zone that was visited reports no time: '$text'", !text.contains(": 0m"))
+        }
+    }
 
     private fun seed(count: Int) {
         val store = BatteryHistoryStore(
@@ -52,9 +82,13 @@ class ReportActivityTest {
         val labels = listOf(R.id.reportIdealLabel, R.id.reportAboveLabel, R.id.reportBelowLabel)
             .map { activity.findViewById<TextView>(it).text.toString() }
 
+        // A regex, not contains("m"): "time" contains an "m", so the old assertion
+        // passed even with the duration deleted.
+        // Matches both "5h 10m · 62% of the time" and "0m · 0% of the time":
+        // durations under an hour carry no hour part.
+        val pattern = Regex("""(\d+h )?\d+m · \d+% of the time""")
         labels.forEach { text ->
-            assertTrue("a bar's row does not say how long it was: '$text'", text.contains("m"))
-            assertTrue("a bar's row does not say what share of the time it is: '$text'", text.contains("% of the time"))
+            assertTrue("a bar's row does not say how long it was and what share: '$text'", pattern.containsMatchIn(text))
         }
     }
 
@@ -78,7 +112,11 @@ class ReportActivityTest {
         val tints = listOf(R.id.reportIdealBar, R.id.reportAboveBar, R.id.reportBelowBar)
             .mapNotNull { activity.findViewById<android.widget.ProgressBar>(it).progressTintList?.defaultColor }
 
-        assertTrue("the three bars are not distinguished by colour: $tints", tints.toSet().size >= 2)
+        assertEquals(
+            "the three bars must be three different colours, not two: $tints",
+            3,
+            tints.toSet().size,
+        )
     }
 
     @Test

@@ -13,6 +13,11 @@ import java.net.URL
  */
 class BundleRepository(private val context: Context) {
 
+    private companion object {
+        val LOCALE_TAG = Regex("^[a-z]{2}-[A-Z]{2}$")
+        const val MAX_BUNDLE_CHARS = 512 * 1024
+    }
+
     private val dir: File
         get() = File(context.filesDir, "translations").apply { mkdirs() }
 
@@ -44,8 +49,24 @@ class BundleRepository(private val context: Context) {
             if (bundle == null) {
                 lastError = "The file for $locale is not a translation bundle this version understands."
                 null
+            } else if (!LOCALE_TAG.matches(locale) || !bundle.locale.equals(locale, ignoreCase = true)) {
+                // The locale names a file, so it is validated rather than trusted:
+                // a value like "../../shared_prefs/x" would otherwise write outside
+                // this directory, and a bundle claiming a different language would
+                // install under a name the picker never looks for.
+                lastError = "The file for $locale declares a different language (${bundle.locale})."
+                null
             } else {
-                File(dir, "${bundle.locale}.json").writeText(text)
+                // Written via a temporary file so a process death mid-write cannot
+                // leave a truncated bundle that every later launch ignores.
+                val target = File(dir, "$locale.json")
+                val temp = File(dir, "$locale.json.tmp")
+                temp.writeText(text)
+                if (!temp.renameTo(target)) {
+                    temp.delete()
+                    lastError = "The file for $locale could not be saved."
+                    return null
+                }
                 bundle
             }
         } catch (t: Throwable) {
@@ -68,7 +89,19 @@ class BundleRepository(private val context: Context) {
             if (connection.responseCode != 200) {
                 error("The server answered ${connection.responseCode}.")
             }
-            connection.inputStream.bufferedReader().use { it.readText() }
+            // A translation is a few kilobytes. A cap means a wrong URL or a
+            // hostile response cannot exhaust memory on the download thread.
+            connection.inputStream.bufferedReader().use { reader ->
+                val buffer = CharArray(8 * 1024)
+                val out = StringBuilder()
+                while (true) {
+                    val read = reader.read(buffer)
+                    if (read <= 0) break
+                    out.append(buffer, 0, read)
+                    if (out.length > MAX_BUNDLE_CHARS) error("The file is too large to be a translation.")
+                }
+                out.toString()
+            }
         } finally {
             connection.disconnect()
         }

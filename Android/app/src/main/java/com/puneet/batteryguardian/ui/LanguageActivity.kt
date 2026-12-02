@@ -45,8 +45,12 @@ class LanguageActivity : AppCompatActivity() {
         wireVoice()
 
         tts = TextToSpeech(this) { status ->
+            if (isFinishing || isDestroyed) return@TextToSpeech
             ttsReady = status == TextToSpeech.SUCCESS
-            updateVoiceStatus()
+            // Apply what was saved, rather than waiting for the user to touch a
+            // control: otherwise the panel says "engine default" while a voice is
+            // saved, and the saved one is never used.
+            if (ttsReady) applyVoice() else updateVoiceStatus()
         }
     }
 
@@ -159,6 +163,7 @@ class LanguageActivity : AppCompatActivity() {
         thread(name = "language-download") {
             val bundle = bundles.installFromUrl(offered.locale, offered.url)
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (bundle == null) {
                     setStatus("Could not download ${offered.englishName}: ${bundles.lastError}")
                 } else {
@@ -172,8 +177,11 @@ class LanguageActivity : AppCompatActivity() {
         settingsRepo.update { it.copy(languageTag = tag) }
         renderLanguages()
         setStatus(
-            if (tag.isEmpty()) "English in use."
-            else "Language set. Some screens are still in English while they are being translated."
+            if (tag.isEmpty()) {
+                "English in use."
+            } else {
+                "Language set. The main screen is translated; the other screens are still being converted."
+            }
         )
     }
 
@@ -204,25 +212,40 @@ class LanguageActivity : AppCompatActivity() {
 
         // The sliders run 0..150 and map to the engine's 0.5..2.0.
         findViewById<SeekBar>(R.id.pitchBar).apply {
-            progress = ((settings.voicePitch - 0.5f) * 100).toInt().coerceIn(0, 150)
+            progress = Math.round((settings.voicePitch - 0.5f) * 100).coerceIn(0, 150)
             setOnSeekBarChangeListener(object : SimpleSeekListener() {
                 override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                     val pitch = 0.5f + value / 100f
-                    findViewById<TextView>(R.id.pitchLabel).text = "Pitch: ${"%.2f".format(pitch)}"
+                    findViewById<TextView>(R.id.pitchLabel).text =
+                        "Pitch: " + String.format(Locale.ROOT, "%.2f", pitch)
+                    applyVoice(pitchOverride = pitch)
+                }
+
+                override fun onStopTrackingTouch(bar: SeekBar) {
+                    // Saved once the finger lifts. Writing on every tick rewrote all
+                    // thirty settings dozens of times per drag, and could overwrite a
+                    // snooze the monitoring service had just set.
+                    val pitch = 0.5f + bar.progress / 100f
                     settingsRepo.update { it.copy(voicePitch = pitch) }
-                    applyVoice()
                 }
             })
         }
 
         findViewById<SeekBar>(R.id.rateBar).apply {
-            progress = ((settings.voiceRate - 0.5f) * 100).toInt().coerceIn(0, 150)
+            // Rounded, not truncated: 0.9f - 0.5f is 0.39999998, which truncates to
+            // 39 and puts the thumb one step left of the value actually saved.
+            progress = Math.round((settings.voiceRate - 0.5f) * 100).coerceIn(0, 150)
             setOnSeekBarChangeListener(object : SimpleSeekListener() {
                 override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                     val rate = 0.5f + value / 100f
-                    findViewById<TextView>(R.id.rateLabel).text = "Speed: ${"%.2f".format(rate)}"
+                    findViewById<TextView>(R.id.rateLabel).text =
+                        "Speed: " + String.format(Locale.ROOT, "%.2f", rate)
+                    applyVoice(rateOverride = rate)
+                }
+
+                override fun onStopTrackingTouch(bar: SeekBar) {
+                    val rate = 0.5f + bar.progress / 100f
                     settingsRepo.update { it.copy(voiceRate = rate) }
-                    applyVoice()
                 }
             })
         }
@@ -238,7 +261,7 @@ class LanguageActivity : AppCompatActivity() {
         return if (tag.isBlank()) Locale.getDefault() else Locale.forLanguageTag(tag)
     }
 
-    private fun applyVoice() {
+    private fun applyVoice(pitchOverride: Float? = null, rateOverride: Float? = null) {
         val engine = tts ?: return
         if (!ttsReady) return
 
@@ -247,8 +270,8 @@ class LanguageActivity : AppCompatActivity() {
             engine,
             currentLocale(),
             VoiceGender.of(settings.voiceGender),
-            settings.voicePitch,
-            settings.voiceRate,
+            pitchOverride ?: settings.voicePitch,
+            rateOverride ?: settings.voiceRate,
         )
         log.write("VOICE: using $chosen")
         updateVoiceStatus(chosen)

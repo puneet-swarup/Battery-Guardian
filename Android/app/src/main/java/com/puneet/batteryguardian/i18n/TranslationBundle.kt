@@ -41,8 +41,10 @@ data class TranslationBundle(
             } else {
                 val map = buildMap {
                     stringsJson.keys().forEach { key ->
-                        val value = stringsJson.optString(key)
-                        if (key.isNotBlank() && value.isNotBlank()) put(key, value)
+                        // optString turns a JSON null into the literal "null", which
+                        // would be shown to the user. Only real strings are taken.
+                        val value = stringsJson.opt(key) as? String
+                        if (key.isNotBlank() && !value.isNullOrBlank()) put(key, value)
                     }
                 }
                 if (map.isEmpty()) null else TranslationBundle(locale, name, version, map)

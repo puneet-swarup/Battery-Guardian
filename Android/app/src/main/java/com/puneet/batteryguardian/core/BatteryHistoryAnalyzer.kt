@@ -148,8 +148,13 @@ object BatteryHistoryAnalyzer {
             }
         }
 
-        val totalSpanDays = Duration.between(ordered.first().utc, ordered.last().utc).toDays()
-        val days = maxOf(1, Math.ceil(totalSpanDays.toDouble()).toInt())
+        // toDays() truncates, so ceil() of it was a no-op: a 1.6-day history became
+        // "1 day" here and "2 days" on Windows, and the annual wear is scaled by it.
+        // Measured in fractional days and rounded up, which is what the Windows
+        // analyser does.
+        val totalSpanDays =
+            Duration.between(ordered.first().utc, ordered.last().utc).toMillis() / 86_400_000.0
+        val days = maxOf(1, Math.ceil(totalSpanDays).toInt())
 
         val aboveHours = aboveMillis / 3_600_000.0
         val belowHours = belowMillis / 3_600_000.0
