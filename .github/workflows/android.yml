@@ -32,7 +32,7 @@ jobs:
         working-directory: Android
     steps:
     - name: Checkout
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       with:
         # fetch-depth 0 keeps tags available so the version derives correctly.
         fetch-depth: 0
