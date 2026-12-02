@@ -151,6 +151,8 @@ class ReportActivity : AppCompatActivity() {
         }
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun confirmClearHistory() {
         AlertDialog.Builder(this)
             .setTitle("Clear history?")
