@@ -21,6 +21,16 @@ data class Settings(
 
     val monitoringEnabled: Boolean = false,
 
+    // ---- Language and voice ----
+    /** BCP-47 tag of the language bundle in use, or empty for English. */
+    val languageTag: String = "",
+    /** "ANY", "FEMALE" or "MALE" - see VoiceGender. */
+    val voiceGender: String = "ANY",
+    /** Speech pitch, 0.5 to 2.0. */
+    val voicePitch: Float = 1.0f,
+    /** Speech rate, 0.5 to 2.0. */
+    val voiceRate: Float = 1.0f,
+
     // ---- Battery history (feature 1) ----
     val historyEnabled: Boolean = true,
     val idealZoneLowPercent: Int = 20,

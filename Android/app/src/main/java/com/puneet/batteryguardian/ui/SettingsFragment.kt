@@ -34,6 +34,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         repository = SettingsRepository(requireContext())
 
         val current = repository.load()
+        bindLanguageEntry()
         bindHighThreshold(current)
         bindLowThreshold(current)
         bindRepeatInterval(current)
@@ -93,6 +94,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (preferenceScreen === root) return false
         setPreferenceScreen(root)
         return true
+    }
+
+    private fun bindLanguageEntry() {
+        findPreference<Preference>("language_entry")?.setOnPreferenceClickListener {
+            startActivity(android.content.Intent(requireContext(), LanguageActivity::class.java))
+            true
+        }
     }
 
     private fun bindHighThreshold(settings: Settings) {
