@@ -95,10 +95,17 @@ class LanguageActivityTest {
             "the saved gender is not shown",
             activity.findViewById<android.widget.RadioButton>(R.id.voiceFemale).isChecked,
         )
+        // Literals, not the production formula: re-deriving it here would pass even
+        // if the mapping changed.
         assertEquals(
-            "the pitch slider does not match the saved pitch",
-            ((1.2f - 0.5f) * 100).toInt(),
+            "pitch 1.2 must sit at 70 on a 0..150 slider",
+            70,
             activity.findViewById<android.widget.SeekBar>(R.id.pitchBar).progress,
+        )
+        assertEquals(
+            "rate 0.9 must sit at 40 on a 0..150 slider",
+            40,
+            activity.findViewById<android.widget.SeekBar>(R.id.rateBar).progress,
         )
     }
 }

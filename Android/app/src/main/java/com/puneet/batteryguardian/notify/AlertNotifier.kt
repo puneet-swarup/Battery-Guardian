@@ -13,6 +13,9 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
+import com.puneet.batteryguardian.data.SettingsRepository
+import com.puneet.batteryguardian.i18n.VoiceGender
+import com.puneet.batteryguardian.i18n.VoiceSelector
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.puneet.batteryguardian.R
@@ -51,15 +54,39 @@ class AlertNotifier(private val context: Context) : AlertSink {
                 val ok = status == TextToSpeech.SUCCESS
                 ttsReady = ok
                 if (ok) {
-                    val result = tts?.setLanguage(Locale.getDefault())
-                    if (result == TextToSpeech.LANG_MISSING_DATA ||
+                    // The language and voice the user chose in Settings, not the
+                    // device default: a Hindi user who picked Hindi must not get an
+                    // English alert. Language comes first, then the voice that
+                    // matches it, then pitch and speed.
+                    val settings = SettingsRepository(context).load()
+                    val locale = if (settings.languageTag.isBlank()) {
+                        Locale.getDefault()
+                    } else {
+                        Locale.forLanguageTag(settings.languageTag)
+                    }
+
+                    val result = tts?.setLanguage(locale)
+                    val effectiveLocale = if (result == TextToSpeech.LANG_MISSING_DATA ||
                         result == TextToSpeech.LANG_NOT_SUPPORTED
                     ) {
-                        // Fall back to US English if the device language is not
-                        // available to the TTS engine.
+                        // The engine has no voice for the chosen language: fall back
+                        // to US English rather than speaking nothing at all.
                         tts?.language = Locale.US
+                        Locale.US
+                    } else {
+                        locale
                     }
-                    log.write("TTS ready")
+
+                    tts?.let { engine ->
+                        val chosen = VoiceSelector.apply(
+                            engine,
+                            effectiveLocale,
+                            VoiceGender.of(settings.voiceGender),
+                            settings.voicePitch,
+                            settings.voiceRate,
+                        )
+                        log.write("TTS ready, voice: $chosen")
+                    }
                     pendingUtterance?.let { queued ->
                         pendingUtterance = null
                         speakNow(queued)

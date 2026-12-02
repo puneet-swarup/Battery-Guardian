@@ -129,7 +129,7 @@ class ReportActivity : AppCompatActivity() {
         renderStrip(stats, lowZone, highZone)
     }
 
-    /** "62%" of the recorded time, or "none" when nothing was recorded. */
+    /** "62%" of the recorded time, or "0%" when nothing was recorded. */
     private fun shareOf(span: Duration, totalMillis: Double): String {
         if (totalMillis <= 0 || span.isZero) return "0%"
         val share = Math.round(span.toMillis() / totalMillis * 100.0)
@@ -238,8 +238,15 @@ class ReportActivity : AppCompatActivity() {
         return if (hours >= 1) "${hours}h ${minutes}m" else "${minutes}m"
     }
 
+    // Locale.ROOT on purpose: a device set to a comma-decimal language would
+    // otherwise print "3,5% per hour" beside an integer branch printing "4".
     private fun formatRate(rate: Double): String =
-        if (rate == rate.toLong().toDouble()) rate.toLong().toString() else String.format("%.1f", rate)
+        if (rate == rate.toLong().toDouble()) {
+            rate.toLong().toString()
+        } else {
+            String.format(java.util.Locale.ROOT, "%.1f", rate)
+        }
 
-    private fun formatWear(wear: Double): String = String.format("%.2f", wear)
+    private fun formatWear(wear: Double): String =
+        String.format(java.util.Locale.ROOT, "%.2f", wear)
 }
