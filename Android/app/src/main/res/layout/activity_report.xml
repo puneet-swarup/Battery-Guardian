@@ -35,6 +35,14 @@
                 android:textColor="?android:attr/textColorSecondary" />
 
             <TextView
+                android:id="@+id/reportLevels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="12sp"
+                android:textColor="?android:attr/textColorSecondary" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -116,7 +124,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Each column is one day; the filled part is the average charge."
+                android:text="One column per day. The filled part runs from 0% at the bottom to 100% at the top, and shows that day's average charge."
                 android:textSize="12sp"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>

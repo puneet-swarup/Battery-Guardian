@@ -28,6 +28,8 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
+                <TextBlock x:Name="LevelsText" TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,12"/>
+
                 <TextBlock Text="Where the time went" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
 
                 <TextBlock x:Name="IdealLabel" Foreground="#333333" Margin="0,0,0,2"/>
