@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-02
+
+### Added
+- **Language and voice (Android).** The app ships English; other languages are downloaded when the user picks one, so a correction never needs a new build.
+  - Ten Indian languages offered: Hindi, Tamil, Telugu, Bengali, Marathi, Kannada, Malayalam, Gujarati, Punjabi, Odia. Hindi and Tamil are translated now; the rest download as their files are added.
+  - Every downloaded file is validated before it is used. Wrong format, no strings, broken JSON or blank values mean "not offered" - never a crash and never a half-empty screen.
+  - Anything a bundle does not cover stays in English, and a translation whose placeholders do not match falls back rather than throwing.
+  - Voice: gender, pitch and speed for the spoken charge alerts, with a "test the voice" button. Android does not expose voice gender, so it is read from the voice name - and an offline voice is preferred, so the first alert is not delayed by a download.
+
+### Honest scope
+- The mechanism, the picker and the voice controls are complete and tested. The screens themselves still show English until each one is converted to look its strings up through the translator; the picker says so rather than implying the whole app has changed.
+
 ## [2.6.1] - 2026-12-02
 
 ### Fixed
