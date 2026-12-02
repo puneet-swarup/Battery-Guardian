@@ -37,6 +37,9 @@ namespace BatteryGuardian
                 AboveLabel.Text = $"Above {highZone}%";
                 BelowLabel.Text = $"Below {lowZone}%";
                 WearText.Text = string.Empty;
+                LevelsText.Text =
+                    $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
+                    "Once there are readings, each bar shows how much time went into it.";
                 return;
             }
 
@@ -55,9 +58,21 @@ namespace BatteryGuardian
                          + stats.TimeAboveHighZone.TotalMinutes
                          + stats.TimeBelowLowZone.TotalMinutes;
 
-            IdealLabel.Text = $"In the ideal zone ({lowZone}–{highZone}%): {FormatDuration(stats.TimeInIdealZone)}";
-            AboveLabel.Text = $"Above {highZone}%: {FormatDuration(stats.TimeAboveHighZone)}";
-            BelowLabel.Text = $"Below {lowZone}%: {FormatDuration(stats.TimeBelowLowZone)}";
+            // A bar without its number is decoration: the length means nothing
+            // unless the row says how long it was and what share of the time.
+            IdealLabel.Text =
+                $"In the ideal zone ({lowZone}–{highZone}%): " +
+                $"{FormatDuration(stats.TimeInIdealZone)} · {ShareOf(stats.TimeInIdealZone, total)} of the time";
+            AboveLabel.Text =
+                $"Above {highZone}% — held full: " +
+                $"{FormatDuration(stats.TimeAboveHighZone)} · {ShareOf(stats.TimeAboveHighZone, total)} of the time";
+            BelowLabel.Text =
+                $"Below {lowZone}% — running out: " +
+                $"{FormatDuration(stats.TimeBelowLowZone)} · {ShareOf(stats.TimeBelowLowZone, total)} of the time";
+
+            LevelsText.Text =
+                $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
+                $"Above {highZone}% the battery sits full; below {lowZone}% it is running out.";
 
             SetBar(IdealBar, stats.TimeInIdealZone.TotalMinutes, total);
             SetBar(AboveBar, stats.TimeAboveHighZone.TotalMinutes, total);
@@ -69,6 +84,13 @@ namespace BatteryGuardian
                 : "No wear to report — the battery has stayed inside the ideal zone.";
 
             RenderStrip(stats, lowZone, highZone);
+        }
+
+        /// <summary>"62%" of the recorded time, or "0%" when nothing was recorded.</summary>
+        private static string ShareOf(TimeSpan span, double totalMinutes)
+        {
+            if (totalMinutes <= 0 || span <= TimeSpan.Zero) return "0%";
+            return $"{Math.Round(span.TotalMinutes / totalMinutes * 100)}%";
         }
 
         /// <summary>

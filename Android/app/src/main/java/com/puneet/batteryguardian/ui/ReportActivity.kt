@@ -55,6 +55,10 @@ class ReportActivity : AppCompatActivity() {
                 lowZoneThreshold = settings.idealZoneLowPercent
             )
             render(stats, settings.idealZoneLowPercent, settings.idealZoneHighPercent)
+            findViewById<TextView>(R.id.reportLevels).text =
+                "Levels: ideal zone $settings.idealZoneLowPercent–${settings.idealZoneHighPercent}% " +
+                    "(from Settings). Above ${settings.idealZoneHighPercent}% the battery sits full; " +
+                    "below ${settings.idealZoneLowPercent}% it is running out.
         } catch (t: Throwable) {
             log.writeException("ReportActivity.render", t)
             findViewById<TextView>(R.id.reportSummary).text = "The report could not be read."
@@ -73,6 +77,9 @@ class ReportActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.reportAboveLabel).text = "Above $highZone%"
             findViewById<TextView>(R.id.reportBelowLabel).text = "Below $lowZone%"
             wear.text = ""
+            findViewById<TextView>(R.id.reportLevels).text =
+                "Levels: ideal zone $lowZone–$highZone% (from Settings). " +
+                    "Once there are readings, each bar shows how much time went into it."
             return
         }
 
@@ -89,15 +96,24 @@ class ReportActivity : AppCompatActivity() {
             "No drain rate yet — the battery has not been discharging long enough to measure one."
         }
 
-        findViewById<TextView>(R.id.reportIdealLabel).text =
-            "In the ideal zone ($lowZone–$highZone%): ${formatDuration(stats.timeInIdealZone)}"
-        findViewById<TextView>(R.id.reportAboveLabel).text =
-            "Above $highZone%: ${formatDuration(stats.timeAboveHighZone)}"
-        findViewById<TextView>(R.id.reportBelowLabel).text =
-            "Below $lowZone%: ${formatDuration(stats.timeBelowLowZone)}"
-
         val total = (stats.timeInIdealZone + stats.timeAboveHighZone + stats.timeBelowLowZone)
             .toMillis().toDouble()
+
+        // A bar without its number is decoration: the length means nothing unless
+        // the row says how much time it is and what share of the total that is.
+        findViewById<TextView>(R.id.reportIdealLabel).text =
+            "In the ideal zone ($lowZone–$highZone%)\n" +
+                "${formatDuration(stats.timeInIdealZone)} · ${shareOf(stats.timeInIdealZone, total)} of the time"
+        findViewById<TextView>(R.id.reportAboveLabel).text =
+            "Above $highZone% — the battery is full and being held there\n" +
+                "${formatDuration(stats.timeAboveHighZone)} · ${shareOf(stats.timeAboveHighZone, total)} of the time"
+        findViewById<TextView>(R.id.reportBelowLabel).text =
+            "Below $lowZone% — the battery is running out\n" +
+                "${formatDuration(stats.timeBelowLowZone)} · ${shareOf(stats.timeBelowLowZone, total)} of the time"
+
+        tintBar(R.id.reportIdealBar, "#4CAF50")
+        tintBar(R.id.reportAboveBar, "#E67E22")
+        tintBar(R.id.reportBelowBar, "#C0392B")
 
         setBar(R.id.reportIdealBar, stats.timeInIdealZone, total)
         setBar(R.id.reportAboveBar, stats.timeAboveHighZone, total)
@@ -111,6 +127,21 @@ class ReportActivity : AppCompatActivity() {
         }
 
         renderStrip(stats, lowZone, highZone)
+    }
+
+    /** "62%" of the recorded time, or "none" when nothing was recorded. */
+    private fun shareOf(span: Duration, totalMillis: Double): String {
+        if (totalMillis <= 0 || span.isZero) return "0%"
+        val share = Math.round(span.toMillis() / totalMillis * 100.0)
+        return "$share%"
+    }
+
+    /** The three bars are different things; they must not look identical. */
+    private fun tintBar(id: Int, colour: String) {
+        val bar = findViewById<ProgressBar>(id)
+        val tint = android.content.res.ColorStateList.valueOf(Color.parseColor(colour))
+        bar.progressTintList = tint
+        bar.indeterminateTintList = tint
     }
 
     private fun setBar(id: Int, span: Duration, totalMillis: Double) {

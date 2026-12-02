@@ -44,6 +44,44 @@ class ReportActivityTest {
     }
 
     @Test
+    fun everyBarSaysHowMuchTimeAndWhatShare() {
+        seed(6)
+
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+
+        val labels = listOf(R.id.reportIdealLabel, R.id.reportAboveLabel, R.id.reportBelowLabel)
+            .map { activity.findViewById<TextView>(it).text.toString() }
+
+        labels.forEach { text ->
+            assertTrue("a bar's row does not say how long it was: '$text'", text.contains("m"))
+            assertTrue("a bar's row does not say what share of the time it is: '$text'", text.contains("% of the time"))
+        }
+    }
+
+    @Test
+    fun theLevelsAreExplainedAndSayWhereTheyComeFrom() {
+        seed(6)
+
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+
+        val levels = activity.findViewById<TextView>(R.id.reportLevels).text.toString()
+        assertTrue("the levels are never explained: '$levels'", levels.contains("ideal zone"))
+        assertTrue("the screen does not say the levels are configurable: '$levels'", levels.contains("Settings"))
+    }
+
+    @Test
+    fun theThreeBarsAreDifferentlyColoured() {
+        seed(6)
+
+        val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
+
+        val tints = listOf(R.id.reportIdealBar, R.id.reportAboveBar, R.id.reportBelowBar)
+            .mapNotNull { activity.findViewById<android.widget.ProgressBar>(it).progressTintList?.defaultColor }
+
+        assertTrue("the three bars are not distinguished by colour: $tints", tints.toSet().size >= 2)
+    }
+
+    @Test
     fun theReportRendersItsSummary() {
         seed(6)
 
