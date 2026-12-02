@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-02
+
+An independent review of 2.6.1 and 2.7.0 found two blockers and nine majors. Both blockers meant the release notes described something the code did not do.
+
+### Fixed (blockers)
+- **The voice settings did nothing.** `AlertNotifier` never read `voiceGender`, `voicePitch`, `voiceRate` or `languageTag`; the three controls changed only the "Test the voice" button, and every real charge alert spoke in the device language. The alert engine now applies the chosen language and voice when the speech engine becomes ready.
+- **No language was applied anywhere.** `Translator` had no call site, so downloading Hindi or Tamil changed nothing on screen. The main screen now looks its labels up through it, on create and on resume, and the picker names that screen instead of implying all of them.
+
+### Fixed (major)
+- A bundle's `locale` was used as a filename without validation: `"../../shared_prefs/x"` wrote outside the translations directory. It is validated, must match the requested language, and is written through a temporary file so a half-written bundle cannot survive a process death.
+- A JSON `null` became the string `"null"` and was shown to the user. Only real strings are taken.
+- The speech callback did not apply the saved voice, so the panel said "engine default" while a voice was saved; it could also run against a destroyed activity.
+- A download result could be posted to a finished activity.
+- Pitch and rate were written to settings on every seek tick - thirty settings rewritten dozens of times per drag, able to overwrite a snooze the service had just set. They save when the finger lifts.
+- Android truncated the day count while Windows rounded up, so the same history read "1 day" on one platform and "2 days" on the other, and the annual wear - scaled by it - disagreed. Android rounds up now.
+- Report formatting used the default locale: a comma-decimal device printed "3,5% per hour" beside an integer branch printing "4". Locale-independent now.
+- The slider thumb landed one step off the saved value: `0.9f - 0.5f` is `0.39999998`, which truncated to 39. Rounded now.
+
+### Fixed (tests that could not fail)
+- The duration assertion checked `contains("m")`, which the word "time" satisfies - deleting the duration kept the suite green. It is a regex now, and the seed data covers all three zones.
+- The slider test re-derived the production formula instead of pinning behaviour; it uses literals and covers the rate slider that was never checked.
+- The colour test accepted two identical bars out of three; it requires three.
+
+### Added
+- `docs/code-review.md`: every change goes through an independent, read-only reviewer before `main`.
+
 ## [2.7.0] - 2026-12-02
 
 ### Added
