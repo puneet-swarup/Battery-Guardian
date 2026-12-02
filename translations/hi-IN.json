@@ -1,0 +1,25 @@
+{
+  "locale": "hi-IN",
+  "displayName": "हिन्दी",
+  "formatVersion": 1,
+  "strings": {
+    "main_subtitle": "आपकी बैटरी को ज़्यादा या कम चार्ज के तनाव से बचाता है",
+    "battery_level_label": "बैटरी लेवल",
+    "battery_status_label": "स्टेटस",
+    "battery_health_label": "बैटरी हेल्थ",
+    "battery_health_unavailable": "इस डिवाइस पर उपलब्ध नहीं",
+    "design_capacity_label": "डिज़ाइन कैपेसिटी",
+    "full_charge_capacity_label": "फुल-चार्ज कैपेसिटी",
+    "monitoring_on": "मॉनिटरिंग एक्टिव",
+    "monitoring_off": "मॉनिटरिंग पॉज़्ड",
+    "start_monitoring": "मॉनिटरिंग शुरू करें",
+    "stop_monitoring": "मॉनिटरिंग रोकें",
+    "settings_button": "सेटिंग्स",
+    "about_button": "अबाउट",
+    "exempt_battery_button": "बैटरी ऑप्टिमाइज़ेशन बंद करें",
+    "snooze_button": "अलर्ट्स स्नूज़ करें",
+    "check_update_button": "अपडेट्स चेक करें",
+    "status_charging": "चार्जिंग (प्लग इन)",
+    "status_discharging": "बैटरी पर"
+  }
+}

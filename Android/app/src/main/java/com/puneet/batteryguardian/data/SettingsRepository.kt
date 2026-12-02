@@ -28,6 +28,10 @@ class SettingsRepository(context: Context) {
         diagnosticLoggingEnabled = prefs.getBoolean(KEY_DIAG, false),
         snoozedUntilUtc = readInstant(KEY_SNOOZE_UNTIL),
         monitoringEnabled = prefs.getBoolean(KEY_MONITORING, false),
+        languageTag = prefs.getString(KEY_LANGUAGE, "") ?: "",
+        voiceGender = prefs.getString(KEY_VOICE_GENDER, "ANY") ?: "ANY",
+        voicePitch = prefs.getFloat(KEY_VOICE_PITCH, 1.0f),
+        voiceRate = prefs.getFloat(KEY_VOICE_RATE, 1.0f),
         historyEnabled = prefs.getBoolean(KEY_HISTORY_ENABLED, true),
         idealZoneLowPercent = prefs.getInt(KEY_IDEAL_LOW, 20),
         idealZoneHighPercent = prefs.getInt(KEY_IDEAL_HIGH, 80),
@@ -58,6 +62,10 @@ class SettingsRepository(context: Context) {
             putBoolean(KEY_DIAG, settings.diagnosticLoggingEnabled)
             putInstant(KEY_SNOOZE_UNTIL, settings.snoozedUntilUtc)
             putBoolean(KEY_MONITORING, settings.monitoringEnabled)
+            putString(KEY_LANGUAGE, settings.languageTag)
+            putString(KEY_VOICE_GENDER, settings.voiceGender)
+            putFloat(KEY_VOICE_PITCH, settings.voicePitch)
+            putFloat(KEY_VOICE_RATE, settings.voiceRate)
             putBoolean(KEY_HISTORY_ENABLED, settings.historyEnabled)
             putInt(KEY_IDEAL_LOW, settings.idealZoneLowPercent)
             putInt(KEY_IDEAL_HIGH, settings.idealZoneHighPercent)
@@ -108,6 +116,10 @@ class SettingsRepository(context: Context) {
         private const val KEY_DIAG = "diagnostic_logging"
         private const val KEY_SNOOZE_UNTIL = "snoozed_until"
         private const val KEY_MONITORING = "monitoring_enabled"
+        private const val KEY_LANGUAGE = "language_tag"
+        private const val KEY_VOICE_GENDER = "voice_gender"
+        private const val KEY_VOICE_PITCH = "voice_pitch"
+        private const val KEY_VOICE_RATE = "voice_rate"
         private const val KEY_HISTORY_ENABLED = "history_enabled"
         private const val KEY_IDEAL_LOW = "ideal_zone_low"
         private const val KEY_IDEAL_HIGH = "ideal_zone_high"

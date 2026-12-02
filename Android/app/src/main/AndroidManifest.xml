@@ -59,6 +59,12 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.LanguageActivity"
+            android:exported="false"
+            android:label="Language and voice"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.ReportActivity"
             android:exported="false"
             android:label="Battery report"
