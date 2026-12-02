@@ -44,8 +44,8 @@ object VoiceSelector {
         // Prefer a network-free, high-quality voice: a downloaded voice can be
         // slow to start on the first alert, which is the moment it matters.
         val ordered = forLocale.sortedWith(
-            compareByDescending<Voice> { it.quality }
-                .thenBy { it.isNetworkConnectionRequired }
+            compareBy<Voice> { it.isNetworkConnectionRequired }   // offline first
+                .thenByDescending { it.quality }
                 .thenBy { it.name }
         )
 

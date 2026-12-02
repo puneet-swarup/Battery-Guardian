@@ -43,12 +43,23 @@ class TranslatorTest {
     }
 
     @Test
-    fun aTranslationWithTheWrongPlaceholdersFallsBackRatherThanThrowing() {
-        // about_version_fmt takes two arguments. A translator that drops one would
-        // make String.format throw, and a crash in a settings screen is worse than
-        // an English sentence.
+    fun aTranslationWithTooFewPlaceholdersStillRendersInsteadOfThrowing() {
+        // String.format ignores extra arguments rather than throwing, so this does
+        // not fall back - it renders the translation with what it has. What matters
+        // is that a settings screen never dies on a bad translation.
         val key = context.resources.getResourceEntryName(R.string.about_version_fmt)
         val translator = Translator(context, bundle(mapOf(key to "संस्करण %1\$s")))
+
+        val text = translator.text(R.string.about_version_fmt, "2.6.1", 42)
+
+        assertEquals("संस्करण 2.6.1", text)
+    }
+
+    @Test
+    fun aTranslationWithABrokenPlaceholderFallsBackToEnglish() {
+        // "%d" against a String argument does throw, and that must not escape.
+        val key = context.resources.getResourceEntryName(R.string.about_version_fmt)
+        val translator = Translator(context, bundle(mapOf(key to "संस्करण %1\$d %2\$d")))
 
         val text = translator.text(R.string.about_version_fmt, "2.6.1", 42)
 

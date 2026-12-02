@@ -4,11 +4,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * A bundle arrives from a server, so it is untrusted input. Anything wrong with it
  * must mean "not offered", never "crash" and never "half-translated screen".
+ *
+ * Robolectric is required here: org.json is part of the Android framework, and in a
+ * plain JVM test the stub returns nulls, which would make these pass for the wrong
+ * reason - or, as it happened, fail.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class TranslationBundleTest {
 
     private fun bundle(strings: String = """{"settings_title":"सेटिंग्स"}""") = """
