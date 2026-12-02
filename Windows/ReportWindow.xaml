@@ -33,26 +33,17 @@
                 <TextBlock Text="Where the time went" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
 
                 <TextBlock x:Name="IdealLabel" Foreground="#333333" Margin="0,0,0,2"/>
-                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,10" HorizontalAlignment="Stretch">
-                    <Rectangle x:Name="IdealBar" HorizontalAlignment="Left" Fill="#4CAF50"/>
-                </Border>
 
                 <TextBlock x:Name="AboveLabel" Foreground="#333333" Margin="0,0,0,2"/>
-                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,10" HorizontalAlignment="Stretch">
-                    <Rectangle x:Name="AboveBar" HorizontalAlignment="Left" Fill="#E67E22"/>
-                </Border>
 
                 <TextBlock x:Name="BelowLabel" Foreground="#333333" Margin="0,0,0,2"/>
-                <Border Height="14" Background="#E8E8E8" Margin="0,0,0,16" HorizontalAlignment="Stretch">
-                    <Rectangle x:Name="BelowBar" HorizontalAlignment="Left" Fill="#C0392B"/>
-                </Border>
 
                 <TextBlock x:Name="WearText" TextWrapping="Wrap" FontWeight="SemiBold"
                            Foreground="#333333" Margin="0,0,0,16"/>
 
                 <TextBlock Text="Last seven days" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
-                <StackPanel x:Name="DayStrip" Orientation="Horizontal" Height="120"/>
-                <TextBlock Text="Each column is one day; the filled part is the average charge. Days outside the ideal zone are marked."
+                <StackPanel x:Name="DayLines"/>
+                <TextBlock Text="One line per day: the average charge, and the lowest and highest reading that day."
                            TextWrapping="Wrap" Foreground="#888888" Margin="0,8,0,0"/>
             </StackPanel>
         </ScrollViewer>

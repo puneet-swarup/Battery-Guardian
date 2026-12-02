@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.puneet.batteryguardian.R
@@ -96,28 +95,20 @@ class ReportActivity : AppCompatActivity() {
             "No drain rate yet — the battery has not been discharging long enough to measure one."
         }
 
-        val total = (stats.timeInIdealZone + stats.timeAboveHighZone + stats.timeBelowLowZone)
+        val totalMillis = (stats.timeInIdealZone + stats.timeAboveHighZone + stats.timeBelowLowZone)
             .toMillis().toDouble()
 
-        // A bar without its number is decoration: the length means nothing unless
-        // the row says how much time it is and what share of the total that is.
+        // Each row states the duration and the share of recorded time. There is no
+        // bar: a length in pixels told the user nothing they could read.
         findViewById<TextView>(R.id.reportIdealLabel).text =
             "In the ideal zone ($lowZone–$highZone%)\n" +
-                "${formatDuration(stats.timeInIdealZone)} · ${shareOf(stats.timeInIdealZone, total)} of the time"
+                "${formatDuration(stats.timeInIdealZone)} · ${shareOf(stats.timeInIdealZone, totalMillis)} of the time"
         findViewById<TextView>(R.id.reportAboveLabel).text =
             "Above $highZone% — the battery is full and being held there\n" +
-                "${formatDuration(stats.timeAboveHighZone)} · ${shareOf(stats.timeAboveHighZone, total)} of the time"
+                "${formatDuration(stats.timeAboveHighZone)} · ${shareOf(stats.timeAboveHighZone, totalMillis)} of the time"
         findViewById<TextView>(R.id.reportBelowLabel).text =
             "Below $lowZone% — the battery is running out\n" +
-                "${formatDuration(stats.timeBelowLowZone)} · ${shareOf(stats.timeBelowLowZone, total)} of the time"
-
-        tintBar(R.id.reportIdealBar, "#4CAF50")
-        tintBar(R.id.reportAboveBar, "#E67E22")
-        tintBar(R.id.reportBelowBar, "#C0392B")
-
-        setBar(R.id.reportIdealBar, stats.timeInIdealZone, total)
-        setBar(R.id.reportAboveBar, stats.timeAboveHighZone, total)
-        setBar(R.id.reportBelowBar, stats.timeBelowLowZone, total)
+                "${formatDuration(stats.timeBelowLowZone)} · ${shareOf(stats.timeBelowLowZone, totalMillis)} of the time"
 
         wear.text = if (stats.estimatedAnnualWearPercent > 0) {
             "At these habits, roughly ${formatWear(stats.estimatedAnnualWearPercent)}% of capacity " +
@@ -136,85 +127,29 @@ class ReportActivity : AppCompatActivity() {
         return "$share%"
     }
 
-    /** The three bars are different things; they must not look identical. */
-    private fun tintBar(id: Int, colour: String) {
-        val bar = findViewById<ProgressBar>(id)
-        val tint = android.content.res.ColorStateList.valueOf(Color.parseColor(colour))
-        bar.progressTintList = tint
-        bar.indeterminateTintList = tint
-    }
-
-    private fun setBar(id: Int, span: Duration, totalMillis: Double) {
-        val bar = findViewById<ProgressBar>(id)
-        val share = if (totalMillis <= 0 || span.isZero) 0.0 else span.toMillis() / totalMillis
-        bar.progress = (share * bar.max).toInt()
-    }
-
+    /**
+     * One line per day. Text, not a chart: a column of colour told the user nothing
+     * they could read, and this says the numbers.
+     */
     private fun renderStrip(stats: BatteryHistoryStats, lowZone: Int, highZone: Int) {
-        val strip = findViewById<LinearLayout>(R.id.reportStrip)
-        strip.removeAllViews()
+        val list = findViewById<LinearLayout>(R.id.reportDays)
+        list.removeAllViews()
 
         val recent = stats.days.takeLast(7)
         if (recent.isEmpty()) return
 
-        val density = resources.displayMetrics.density
-        val trackHeight = (84 * density).toInt()
-
         recent.forEach { day ->
-            strip.addView(buildDayColumn(day, lowZone, highZone, density, trackHeight))
+            val line = TextView(this).apply {
+                text = "${day.date.dayOfWeek.name.take(3)} ${day.date.dayOfMonth} " +
+                    "${day.date.month.name.take(3).lowercase()} — " +
+                    "average ${day.averagePercent}%, " +
+                    "lowest ${day.minPercent}%, highest ${day.maxPercent}%"
+                textSize = 13f
+                setPadding(0, dp(4), 0, dp(4))
+            }
+            list.addView(line)
         }
     }
-
-    private fun buildDayColumn(
-        day: DailyStat,
-        lowZone: Int,
-        highZone: Int,
-        density: Float,
-        trackHeight: Int
-    ): LinearLayout {
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams((56 * density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
-            setPadding(0, 0, (8 * density).toInt(), 0)
-        }
-
-        val track = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.BOTTOM
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                trackHeight
-            )
-            setBackgroundColor(Color.parseColor("#E8E8E8"))
-        }
-
-        val fill = View(this).apply {
-            val height = (trackHeight * (day.averagePercent / 100.0)).toInt().coerceAtLeast((3 * density).toInt())
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
-            setBackgroundColor(
-                when {
-                    day.averagePercent > highZone -> Color.parseColor("#E67E22")  // above the ideal zone
-                    day.averagePercent < lowZone -> Color.parseColor("#C0392B")   // below it
-                    else -> Color.parseColor("#4CAF50")
-                }
-            )
-        }
-
-        track.addView(fill)
-        column.addView(track)
-        column.addView(label(day.date.dayOfWeek.name.take(3), density, bold = false))
-        column.addView(label("${day.averagePercent}%", density, bold = false))
-        return column
-    }
-
-    private fun label(text: String, density: Float, bold: Boolean): TextView =
-        TextView(this).apply {
-            this.text = text
-            textSize = 11f
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, (4 * density).toInt(), 0, 0)
-            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
-        }
 
     private fun confirmClearHistory() {
         AlertDialog.Builder(this)

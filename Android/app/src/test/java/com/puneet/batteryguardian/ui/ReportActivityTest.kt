@@ -104,19 +104,19 @@ class ReportActivityTest {
     }
 
     @Test
-    fun theThreeBarsAreDifferentlyColoured() {
-        seed(6)
+    fun theDaysAreReadableText() {
+        seedAllZones()
 
         val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
 
-        val tints = listOf(R.id.reportIdealBar, R.id.reportAboveBar, R.id.reportBelowBar)
-            .mapNotNull { activity.findViewById<android.widget.ProgressBar>(it).progressTintList?.defaultColor }
+        val days = activity.findViewById<LinearLayout>(R.id.reportDays)
+        assertTrue("no day lines were rendered", days.childCount > 0)
 
-        assertEquals(
-            "the three bars must be three different colours, not two: $tints",
-            3,
-            tints.toSet().size,
-        )
+        val first = (days.getChildAt(0) as TextView).text.toString()
+        assertTrue("a day line does not give the average: '$first'", first.contains("average"))
+        assertTrue("a day line does not give the range: '$first'", first.contains("lowest"))
+        assertTrue("a day line does not give the range: '$first'", first.contains("highest"))
+        assertTrue("a day line carries no percentage: '$first'", first.contains("%"))
     }
 
     @Test
@@ -131,14 +131,14 @@ class ReportActivityTest {
     }
 
     @Test
-    fun theReportDrawsAStripWhenThereIsHistory() {
+    fun theReportListsTheDaysWhenThereIsHistory() {
         seed(6)
 
         val activity = Robolectric.buildActivity(ReportActivity::class.java).setup().get()
 
-        val strip = activity.findViewById<LinearLayout>(R.id.reportStrip)
-        assertNotNull("reportStrip is missing from the layout", strip)
-        assertTrue("the seven-day strip is empty", strip.childCount > 0)
+        val days = activity.findViewById<LinearLayout>(R.id.reportDays)
+        assertNotNull("reportDays is missing from the layout", days)
+        assertTrue("the seven-day list is empty", days.childCount > 0)
     }
 
     @Test

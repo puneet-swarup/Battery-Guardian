@@ -3,8 +3,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-// The project also references System.Drawing, so Rectangle is ambiguous.
-using Rectangle = System.Windows.Shapes.Rectangle;
 using BatteryGuardian.History;
 
 namespace BatteryGuardian
@@ -74,10 +72,6 @@ namespace BatteryGuardian
                 $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
                 $"Above {highZone}% the battery sits full; below {lowZone}% it is running out.";
 
-            SetBar(IdealBar, stats.TimeInIdealZone.TotalMinutes, total);
-            SetBar(AboveBar, stats.TimeAboveHighZone.TotalMinutes, total);
-            SetBar(BelowBar, stats.TimeBelowLowZone.TotalMinutes, total);
-
             WearText.Text = stats.EstimatedAnnualWearPercent > 0
                 ? $"At these habits, roughly {stats.EstimatedAnnualWearPercent:0.##}% of capacity per year. " +
                   "A rough guide, not a measurement."
@@ -94,72 +88,26 @@ namespace BatteryGuardian
         }
 
         /// <summary>
-        /// Widths are proportional to the time each zone took. A zone with no time
-        /// gets no bar rather than a sliver that looks like a measurement.
+        /// One line per day. Text, not a chart: a column of colour told the user
+        /// nothing they could read, and this says the numbers.
         /// </summary>
-        private static void SetBar(Rectangle bar, double minutes, double total)
-        {
-            if (total <= 0 || minutes <= 0)
-            {
-                bar.Width = 0;
-                return;
-            }
-
-            // The parent Border stretches; the window is resizable, so the width is
-            // set as a fraction of the row it sits in rather than in pixels.
-            bar.Width = Math.Max(2, minutes / total * 1000);
-            bar.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
-        }
-
         private void RenderStrip(BatteryHistoryStats stats, int lowZone, int highZone)
         {
-            DayStrip.Children.Clear();
+            DayLines.Children.Clear();
 
-            var lastDays = stats.Days.Skip(Math.Max(0, stats.Days.Count - StripDays)).ToList();
-            if (lastDays.Count == 0) return;
+            var recent = stats.Days.Skip(Math.Max(0, stats.Days.Count - StripDays)).ToList();
+            if (recent.Count == 0) return;
 
-            foreach (DailyStat day in lastDays)
+            foreach (DailyStat day in recent)
             {
-                var column = new StackPanel { Width = 56, Margin = new Thickness(0, 0, 8, 0) };
-
-                var track = new Border
+                DayLines.Children.Add(new TextBlock
                 {
-                    Height = 84,
-                    Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE8, 0xE8, 0xE8)),
-                    VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
-                };
-
-                System.Windows.Media.Color fill = day.AveragePercent > highZone
-                    ? System.Windows.Media.Color.FromRgb(0xE6, 0x7E, 0x22)   // above the ideal zone
-                    : day.AveragePercent < lowZone
-                        ? System.Windows.Media.Color.FromRgb(0xC0, 0x39, 0x2B) // below it
-                        : System.Windows.Media.Color.FromRgb(0x4C, 0xAF, 0x50);
-
-                var bar = new Rectangle
-                {
-                    Fill = new SolidColorBrush(fill),
-                    Height = Math.Max(3, day.AveragePercent / 100.0 * 84),
-                    VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
-                };
-
-                track.Child = bar;
-                column.Children.Add(track);
-                column.Children.Add(new TextBlock
-                {
-                    Text = day.Date.ToString("ddd"),
-                    FontSize = 11,
-                    Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x66, 0x66, 0x66)),
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 4, 0, 0),
+                    Text = $"{day.Date:ddd d MMM} — average {day.AveragePercent}%, " +
+                           $"lowest {day.MinPercent}%, highest {day.MaxPercent}%",
+                    FontSize = 13,
+                    Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x33, 0x33, 0x33)),
+                    Margin = new Thickness(0, 4, 0, 4),
                 });
-                column.Children.Add(new TextBlock
-                {
-                    Text = $"{day.AveragePercent}%",
-                    FontSize = 11,
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                });
-
-                DayStrip.Children.Add(column);
             }
         }
 
