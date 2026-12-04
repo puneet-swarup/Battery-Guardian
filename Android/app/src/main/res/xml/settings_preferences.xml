@@ -140,7 +140,7 @@
     <Preference
         app:key="language_entry"
         app:title="Language and voice"
-        app:summary="Choose a language to download, and the voice for spoken alerts" />
+        app:summary="Choose the language for the app, and the voice for spoken alerts" />
 
     <PreferenceScreen app:key="screen_smart_plug" app:title="Smart Plug (Tuya)">
  <SwitchPreferenceCompat

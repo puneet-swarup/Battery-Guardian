@@ -147,4 +147,7 @@
     <string name="health_tts_missing_message">Spoken alerts are enabled, but no TTS engine is installed. Install one or turn off \'Speak alert\'.</string>
     <string name="health_service_restarted">Monitoring service was restarted</string>
     <string name="voice_sample">This is how the charge alerts will sound.</string>
+    <string name="language_use">Use</string>
+    <string name="language_in_use">In use</string>
+    <string name="language_available_count">Languages available in this build</string>
 </resources>

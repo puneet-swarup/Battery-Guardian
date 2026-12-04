@@ -24,8 +24,6 @@ import com.puneet.batteryguardian.battery.BatterySnapshot
 import com.puneet.batteryguardian.battery.BatteryStatus
 import com.puneet.batteryguardian.core.BatteryHealth
 import com.puneet.batteryguardian.core.BatteryHistoryAnalyzer
-import com.puneet.batteryguardian.i18n.BundleRepository
-import com.puneet.batteryguardian.i18n.Translator
 import com.puneet.batteryguardian.core.BatteryHistoryFormatter
 import com.puneet.batteryguardian.core.ChargeLimitResolver
 import com.puneet.batteryguardian.core.HealthLabel
@@ -72,40 +70,10 @@ class MainActivity : AppCompatActivity() {
 
         wireButtons()
         ensureNotificationPermission()
-        applyTranslations()
-    }
-
-    /**
-     * Applies the downloaded language to this screen.
-     *
-     * Only the screens that have been converted look their text up this way; the
-     * rest still show the packaged English, which is why the language screen says
-     * so instead of implying the whole app has changed.
-     */
-    private fun applyTranslations() {
-        try {
-            val settings = settingsRepository.load()
-            val bundle = if (settings.languageTag.isBlank()) {
-                null
-            } else {
-                BundleRepository(this).find(settings.languageTag)
-            }
-            val translator = Translator(this, bundle)
-
-            binding.mainTitle.text = translator.text(R.string.main_title)
-            binding.mainSubtitle.text = translator.text(R.string.main_subtitle)
-            binding.settingsButton.text = translator.text(R.string.settings_button)
-            binding.snoozeButton.text = translator.text(R.string.snooze_button)
-            binding.exemptBatteryButton.text = translator.text(R.string.exempt_battery_button)
-        } catch (t: Throwable) {
-            // A missing or broken bundle must never stop the main screen opening.
-            log.writeException("MainActivity.applyTranslations", t)
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        applyTranslations()
         registerBatteryReceiver()
         refreshUi(batteryReader.read())
         refreshHealthBanner()

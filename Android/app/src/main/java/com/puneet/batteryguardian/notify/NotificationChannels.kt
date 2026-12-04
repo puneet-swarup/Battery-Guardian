@@ -1,5 +1,7 @@
 package com.puneet.batteryguardian.notify
 
+import com.puneet.batteryguardian.R
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -19,19 +21,19 @@ object NotificationChannels {
 
         val alerts = NotificationChannel(
             ALERTS,
-            "Battery alerts",
+            context.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "High and low battery warnings"
+            description = context.getString(R.string.notification_channel_description)
             enableVibration(true)
         }
 
         val service = NotificationChannel(
             SERVICE,
-            "Monitoring service",
+            context.getString(R.string.notification_channel_service_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps battery monitoring running in the background"
+            description = context.getString(R.string.notification_channel_service_description)
             setShowBadge(false)
         }
 

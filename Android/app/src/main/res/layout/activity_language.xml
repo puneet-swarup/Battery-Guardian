@@ -20,7 +20,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Languages are downloaded when you pick one, so they can be corrected without reinstalling the app. English is always available."
+            android:text="Translations are part of the app, so they work offline. English is always available."
             android:textSize="12sp"
             android:textColor="?android:attr/textColorSecondary" />
 

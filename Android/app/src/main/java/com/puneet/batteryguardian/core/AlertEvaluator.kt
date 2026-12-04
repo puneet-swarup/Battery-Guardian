@@ -1,5 +1,7 @@
 package com.puneet.batteryguardian.core
 
+import com.puneet.batteryguardian.R
+
 import com.puneet.batteryguardian.domain.signals.BatteryBand
 
 /**
@@ -37,12 +39,11 @@ object AlertEvaluator {
         return AlertState(
             highAlertShouldBeActive = highCondition,
             lowAlertShouldBeActive = lowCondition,
-            highAlertMessage = if (highCondition) {
-                "Battery is at $batteryPercent%. Consider unplugging the charger."
-            } else "",
-            lowAlertMessage = if (lowCondition) {
-                "Battery is low at $batteryPercent%. Please connect the charger."
-            } else ""
+            // Ids, not sentences: the text is resolved where a Context exists, so
+            // it can be in the user's language.
+            highAlertRes = if (highCondition) R.string.alert_high_fmt else 0,
+            lowAlertRes = if (lowCondition) R.string.alert_low_fmt else 0,
+            batteryPercent = batteryPercent
         )
     }
 }

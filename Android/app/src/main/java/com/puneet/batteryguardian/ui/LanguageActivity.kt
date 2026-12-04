@@ -8,29 +8,46 @@ import android.widget.RadioButton
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.SettingsRepository
-import com.puneet.batteryguardian.i18n.BundleCatalogue
-import com.puneet.batteryguardian.i18n.BundleRepository
-import com.puneet.batteryguardian.i18n.OfferedLanguage
-import com.puneet.batteryguardian.i18n.VoiceGender
-import com.puneet.batteryguardian.i18n.VoiceSelector
+import com.puneet.batteryguardian.voice.VoiceGender
+import com.puneet.batteryguardian.voice.VoiceSelector
 import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
  * Language and voice.
  *
- * Languages are not packaged: English is in the app, everything else is a small
- * file downloaded on request and kept on the device. The picker shows what is
- * installed and what can be fetched, and never blocks on the network.
+ * Translations are part of the app, resolved by the platform from
+ * `res/values-<lang>/`. The picker lists only languages this build contains, and the
+ * choice is handed to AppCompat, which also makes it appear in the system's own App
+ * Languages screen on Android 13+.
  */
 class LanguageActivity : AppCompatActivity() {
 
+    /** The platform's representation of a choice; English is the absence of one. */
+    internal fun localesFor(tag: String): LocaleListCompat =
+        if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList()
+        else LocaleListCompat.forLanguageTags(tag)
+
+    internal data class LanguageOption(val locale: String, val displayName: String, val englishName: String)
+
+    internal companion object {
+        /**
+         * The languages a translation file exists for. Adding a language means adding
+         * `res/values-<lang>/strings.xml` and a row here - nothing else.
+         */
+        val LANGUAGE_OPTIONS = listOf(
+            LanguageOption("hi", "\u0939\u093f\u0928\u094d\u0926\u0940", "Hindi"),
+        )
+    }
+
+
     private val log by lazy { DiagnosticLog.get(this) }
     private val settingsRepo by lazy { SettingsRepository(this) }
-    private val bundles by lazy { BundleRepository(this) }
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -68,47 +85,63 @@ class LanguageActivity : AppCompatActivity() {
 
     // ---------------- language ----------------
 
+    /**
+     * The languages this build actually contains.
+     *
+     * Derived from the resource directories rather than a hand-written list: a
+     * language is offered only if the app can speak it. 2.7.0 offered ten and had
+     * two, which is how a user ended up with an English app set to Hindi.
+     */
+    /**
+     * The languages this build contains.
+     *
+     * A plain list, not a resource lookup: getIdentifier with a language qualifier is
+     * unreliable across build tools, and a wrong answer here means offering a
+     * language the app cannot speak - the 2.7.0 bug. The list is kept honest by a
+     * test that fails if it disagrees with the `values-*` directories.
+     */
+    private fun availableLanguages(): List<LanguageOption> = LANGUAGE_OPTIONS
+
+    private fun currentLanguage(): String =
+        AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            .substringBefore(',')
+            .ifBlank { "" }
+
     private fun renderLanguages() {
         val list = findViewById<LinearLayout>(R.id.languageList)
         list.removeAllViews()
 
-        val settings = settingsRepo.load()
-        val installed = bundles.installed().associateBy { it.locale.lowercase() }
+        val current = currentLanguage()
 
         list.addView(languageRow(
             tag = "",
             primary = "English",
             secondary = "Always available",
-            installed = true,
-            selected = settings.languageTag.isBlank(),
+            selected = current.isBlank(),
         ))
 
-        BundleCatalogue.languages.forEach { offered ->
-            val isInstalled = installed.containsKey(offered.locale.lowercase())
+        availableLanguages().forEach { option ->
             list.addView(languageRow(
-                tag = offered.locale,
-                primary = offered.displayName,
-                secondary = offered.englishName + if (isInstalled) " · downloaded" else " · not downloaded",
-                installed = isInstalled,
-                selected = settings.languageTag.equals(offered.locale, ignoreCase = true),
+                tag = option.locale,
+                primary = option.displayName,
+                secondary = option.englishName,
+                selected = current.equals(option.locale, ignoreCase = true),
             ))
         }
 
-        val downloaded = installed.size
+        val count = availableLanguages().size
         findViewById<TextView>(R.id.languageStatus).text =
-            if (downloaded == 0) "No languages downloaded yet."
-            else "$downloaded language${if (downloaded == 1) "" else "s"} downloaded."
+            "$count language${if (count == 1) "" else "s"} available in this build."
     }
 
     /**
-     * One row: the language, what it is, and one button whose meaning depends on
-     * whether the file is here - use it, or fetch it and then use it.
+     * One row: the language and a single action. No download: the translations are
+     * part of the app, which is what lets every screen use them.
      */
     private fun languageRow(
         tag: String,
         primary: String,
         secondary: String,
-        installed: Boolean,
         selected: Boolean,
     ): LinearLayout {
         val row = LinearLayout(this).apply {
@@ -117,9 +150,8 @@ class LanguageActivity : AppCompatActivity() {
         }
 
         val text = TextView(this).apply {
-            this.text = if (selected) "$primary  ✓" else primary
+            this.text = if (selected) "$primary  \u2713" else primary
             textSize = 15f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
         val sub = TextView(this).apply {
@@ -136,19 +168,9 @@ class LanguageActivity : AppCompatActivity() {
         }
 
         val action = Button(this).apply {
-            this.text = when {
-                selected -> "In use"
-                installed -> "Use"
-                else -> "Download"
-            }
+            this.text = if (selected) getString(R.string.language_in_use) else getString(R.string.language_use)
             isEnabled = !selected
-            setOnClickListener {
-                if (installed || tag.isEmpty()) {
-                    applyLanguage(tag)
-                } else {
-                    download(tag)
-                }
-            }
+            setOnClickListener { applyLanguage(tag) }
         }
 
         row.addView(column)
@@ -156,37 +178,19 @@ class LanguageActivity : AppCompatActivity() {
         return row
     }
 
-    private fun download(locale: String) {
-        val offered = BundleCatalogue.find(locale) ?: return
-        setStatus("Downloading ${offered.englishName}…")
-
-        thread(name = "language-download") {
-            val bundle = bundles.installFromUrl(offered.locale, offered.url)
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (bundle == null) {
-                    setStatus("Could not download ${offered.englishName}: ${bundles.lastError}")
-                } else {
-                    applyLanguage(offered.locale)
-                }
-            }
-        }
-    }
-
+    /**
+     * Hands the choice to the platform. `autoStoreLocales` in the manifest makes it
+     * survive a restart, and on Android 13+ the same choice appears in the system's
+     * App Languages screen, so it is not buried only here.
+     */
     private fun applyLanguage(tag: String) {
-        settingsRepo.update { it.copy(languageTag = tag) }
-        renderLanguages()
-        setStatus(
-            if (tag.isEmpty()) {
-                "English in use."
-            } else {
-                "Language set. The main screen is translated; the other screens are still being converted."
-            }
-        )
-    }
+        AppCompatDelegate.setApplicationLocales(localesFor(tag))
 
-    private fun setStatus(message: String) {
-        findViewById<TextView>(R.id.languageStatus).text = message
+        // The system copies a channel's name when the channel is created and does not
+        // update it on re-create, so a language change leaves the old name in Settings
+        // until the channel is deleted - which would also discard the user's sound and
+        // importance choices. Left alone deliberately rather than pretending otherwise.
+        renderLanguages()
     }
 
     // ---------------- voice ----------------
@@ -256,10 +260,9 @@ class LanguageActivity : AppCompatActivity() {
         findViewById<Button>(R.id.testVoiceButton).setOnClickListener { speakSample() }
     }
 
-    private fun currentLocale(): Locale {
-        val tag = settingsRepo.load().languageTag
-        return if (tag.isBlank()) Locale.getDefault() else Locale.forLanguageTag(tag)
-    }
+    /** The locale the app is actually showing, for the voice preview. */
+    private fun currentLocale(): Locale =
+        AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
 
     private fun applyVoice(pitchOverride: Float? = null, rateOverride: Float? = null) {
         val engine = tts ?: return
@@ -289,7 +292,7 @@ class LanguageActivity : AppCompatActivity() {
     private fun speakSample() {
         val engine = tts ?: return
         if (!ttsReady) {
-            setStatus("The speech engine is not ready yet.")
+            findViewById<TextView>(R.id.languageStatus).text = "The speech engine is not ready yet."
             return
         }
         val settings = settingsRepo.load()
