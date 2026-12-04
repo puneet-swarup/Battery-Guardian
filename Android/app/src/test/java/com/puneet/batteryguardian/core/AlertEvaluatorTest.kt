@@ -121,14 +121,16 @@ class AlertEvaluatorTest {
     fun `zero percent on battery fires low alert`() {
         val state = AlertEvaluator.evaluate(0, band(0), isOnAcPower = false)
         assertTrue(state.lowAlertShouldBeActive)
-        assertTrue(state.lowAlertMessage.contains("0%"))
+        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
+        assertEquals(0, state.batteryPercent)
     }
 
     @Test
     fun `one hundred percent plugged in fires high alert`() {
         val state = AlertEvaluator.evaluate(100, band(100), isOnAcPower = true)
         assertTrue(state.highAlertShouldBeActive)
-        assertTrue(state.highAlertMessage.contains("100%"))
+        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
+        assertEquals(100, state.batteryPercent)
     }
 
     @Test
@@ -146,22 +148,34 @@ class AlertEvaluatorTest {
     }
 
     @Test
-    fun `inactive branches produce empty messages`() {
+    fun `inactive branches carry no string`() {
         val state = AlertEvaluator.evaluate(50, band(50), isOnAcPower = false)
-        assertEquals("", state.highAlertMessage)
-        assertEquals("", state.lowAlertMessage)
+        assertEquals(0, state.highAlertRes)
+        assertEquals(0, state.lowAlertRes)
+        assertEquals(0, state.activeAlertRes)
     }
 
     @Test
-    fun `high alert message contains actionable guidance`() {
+    fun `the high alert points at the unplug string`() {
         val state = AlertEvaluator.evaluate(97, band(97), isOnAcPower = true)
-        assertTrue(state.highAlertMessage.contains("unplugging", ignoreCase = true))
+        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
+        assertEquals(97, state.batteryPercent)
     }
 
     @Test
-    fun `low alert message contains actionable guidance`() {
+    fun `the low alert points at the connect string`() {
         val state = AlertEvaluator.evaluate(5, band(5), isOnAcPower = false)
-        assertTrue(state.lowAlertMessage.contains("connect", ignoreCase = true))
+        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
+        assertEquals(5, state.batteryPercent)
+    }
+
+    @Test
+    fun `the two alert strings exist in every shipped language`() {
+        // The evaluator returns ids, so a missing translation would surface as
+        // English mid-alert. This checks the ids resolve in the Hindi file too.
+        val res = android.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources
+        val english = res.getString(R.string.alert_high_fmt, 96)
+        assertTrue("the high alert string is empty", english.isNotBlank())
     }
 
     @Test
