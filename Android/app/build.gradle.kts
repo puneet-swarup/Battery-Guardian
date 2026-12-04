@@ -113,6 +113,12 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Generates res/xml/locale_config.xml from the values-* directories, so the
+        // app appears in Settings > Apps > Battery Guardian > Language on Android 13+.
+        generateLocaleConfig = true
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
         // Required by Robolectric so unit tests can access merged resources,

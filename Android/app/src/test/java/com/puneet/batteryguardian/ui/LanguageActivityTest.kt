@@ -1,11 +1,15 @@
 package com.puneet.batteryguardian.ui
 
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.SeekBar
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.core.app.ApplicationProvider
 import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.data.SettingsRepository
-import com.puneet.batteryguardian.i18n.BundleCatalogue
+import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,73 +19,69 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The picker must be usable before anything is downloaded: English plus every
- * offered language, each with an action, and no network needed to render.
+ * The picker offers only languages the build actually contains, and the choice goes
+ * to the platform rather than into an app-specific setting.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class LanguageActivityTest {
 
+    @After
+    fun resetLocale() {
+        AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.getEmptyLocaleList())
+    }
+
     private fun launch() = Robolectric.buildActivity(LanguageActivity::class.java).setup().get()
 
+    private fun shippedLanguages(): Int {
+        val res = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        return res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
+            ?.size ?: 0
+    }
+
     @Test
-    fun englishAndEveryOfferedLanguageAreListed() {
+    fun englishAndEveryShippedLanguageAreListed() {
         val activity = launch()
         val list = activity.findViewById<LinearLayout>(R.id.languageList)
 
         assertEquals(
-            "one row for English plus one per offered language",
-            BundleCatalogue.languages.size + 1,
+            "one row for English plus one per language that ships",
+            shippedLanguages() + 1,
             list.childCount,
         )
     }
 
     @Test
-    fun eachRowShowsItsLanguageNameAndAnAction() {
+    fun aLanguageWithNoFileIsNeverOffered() {
         val activity = launch()
         val list = activity.findViewById<LinearLayout>(R.id.languageList)
 
-        repeat(list.childCount) { index ->
+        val names = (0 until list.childCount).map { index ->
             val row = list.getChildAt(index) as LinearLayout
-            assertEquals("a row has no action button", 2, row.childCount)
-
-            val text = ((row.getChildAt(0) as LinearLayout).getChildAt(0) as TextView).text.toString()
-            val action = (row.getChildAt(1) as android.widget.Button).text.toString()
-
-            assertTrue("a row has no language name", text.isNotBlank())
-            assertTrue("unexpected action '$action' in row $index", action in setOf("In use", "Use", "Download"))
+            ((row.getChildAt(0) as LinearLayout).getChildAt(0) as TextView).text.toString()
         }
+
+        // Tamil was offered in 2.7.0 with no complete file behind it. It must not
+        // appear until values-ta exists.
+        val tamilShipped = File("src/main/res/values-ta").exists() || File("app/src/main/res/values-ta").exists()
+        assertEquals(
+            "Tamil is offered without a translation file",
+            tamilShipped,
+            names.any { it.contains("தமிழ்") },
+        )
     }
 
     @Test
-    fun englishIsSelectedByDefaultAndSaysSo() {
+    fun choosingALanguageGoesToThePlatform() {
         val activity = launch()
         val list = activity.findViewById<LinearLayout>(R.id.languageList)
-        val firstRow = list.getChildAt(0) as LinearLayout
 
-        val name = ((firstRow.getChildAt(0) as LinearLayout).getChildAt(0) as TextView).text.toString()
-        val action = (firstRow.getChildAt(1) as android.widget.Button).text.toString()
+        // The last row is the shipped language when there is one.
+        val row = list.getChildAt(list.childCount - 1) as LinearLayout
+        (row.getChildAt(1) as android.widget.Button).performClick()
 
-        assertTrue("English should be marked as in use: '$name' / '$action'", name.contains("English"))
-        assertEquals("In use", action)
-    }
-
-    @Test
-    fun choosingEnglishClearsTheLanguageSetting() {
-        val activity = launch()
-        SettingsRepository(ApplicationProvider.getApplicationContext())
-            .update { it.copy(languageTag = "hi-IN") }
-
-        // Re-launch so the screen reads the changed setting.
-        val reopened = launch()
-        val list = reopened.findViewById<LinearLayout>(R.id.languageList)
-        val englishRow = list.getChildAt(0) as LinearLayout
-        val action = englishRow.getChildAt(1) as android.widget.Button
-
-        action.performClick()
-
-        val saved = SettingsRepository(ApplicationProvider.getApplicationContext()).load()
-        assertEquals("English is the absence of a bundle", "", saved.languageTag)
+        val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        assertTrue("the platform was not told about the choice: '$applied'", applied.isNotBlank())
     }
 
     @Test
@@ -93,19 +93,17 @@ class LanguageActivityTest {
 
         assertTrue(
             "the saved gender is not shown",
-            activity.findViewById<android.widget.RadioButton>(R.id.voiceFemale).isChecked,
+            activity.findViewById<RadioButton>(R.id.voiceFemale).isChecked,
         )
-        // Literals, not the production formula: re-deriving it here would pass even
-        // if the mapping changed.
         assertEquals(
             "pitch 1.2 must sit at 70 on a 0..150 slider",
             70,
-            activity.findViewById<android.widget.SeekBar>(R.id.pitchBar).progress,
+            activity.findViewById<SeekBar>(R.id.pitchBar).progress,
         )
         assertEquals(
             "rate 0.9 must sit at 40 on a 0..150 slider",
             40,
-            activity.findViewById<android.widget.SeekBar>(R.id.rateBar).progress,
+            activity.findViewById<SeekBar>(R.id.rateBar).progress,
         )
     }
 }

@@ -14,8 +14,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import com.puneet.batteryguardian.data.SettingsRepository
-import com.puneet.batteryguardian.i18n.VoiceGender
-import com.puneet.batteryguardian.i18n.VoiceSelector
+import com.puneet.batteryguardian.voice.VoiceGender
+import com.puneet.batteryguardian.voice.VoiceSelector
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.puneet.batteryguardian.R
