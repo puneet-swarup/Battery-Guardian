@@ -33,7 +33,7 @@ class LanguageActivity : AppCompatActivity() {
         if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList()
         else LocaleListCompat.forLanguageTags(tag)
 
-    private data class LanguageOption(val locale: String, val displayName: String, val englishName: String)
+    internal data class LanguageOption(val locale: String, val displayName: String, val englishName: String)
 
     internal companion object {
         /**
