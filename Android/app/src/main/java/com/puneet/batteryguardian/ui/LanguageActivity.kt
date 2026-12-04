@@ -10,7 +10,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.puneet.batteryguardian.notify.NotificationChannels
 import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.SettingsRepository
@@ -22,9 +21,10 @@ import kotlin.concurrent.thread
 /**
  * Language and voice.
  *
- * Languages are not packaged: English is in the app, everything else is a small
- * file downloaded on request and kept on the device. The picker shows what is
- * installed and what can be fetched, and never blocks on the network.
+ * Translations are part of the app, resolved by the platform from
+ * `res/values-<lang>/`. The picker lists only languages this build contains, and the
+ * choice is handed to AppCompat, which also makes it appear in the system's own App
+ * Languages screen on Android 13+.
  */
 class LanguageActivity : AppCompatActivity() {
 
@@ -186,10 +186,10 @@ class LanguageActivity : AppCompatActivity() {
     private fun applyLanguage(tag: String) {
         AppCompatDelegate.setApplicationLocales(localesFor(tag))
 
-        // Channel names are copied by the system when the channel is created, so they
-        // are re-applied or Settings keeps showing the previous language.
-        NotificationChannels.ensureCreated(this)
-
+        // The system copies a channel's name when the channel is created and does not
+        // update it on re-create, so a language change leaves the old name in Settings
+        // until the channel is deleted - which would also discard the user's sound and
+        // importance choices. Left alone deliberately rather than pretending otherwise.
         renderLanguages()
     }
 
@@ -260,10 +260,9 @@ class LanguageActivity : AppCompatActivity() {
         findViewById<Button>(R.id.testVoiceButton).setOnClickListener { speakSample() }
     }
 
-    private fun currentLocale(): Locale {
-        val tag = settingsRepo.load().languageTag
-        return if (tag.isBlank()) Locale.getDefault() else Locale.forLanguageTag(tag)
-    }
+    /** The locale the app is actually showing, for the voice preview. */
+    private fun currentLocale(): Locale =
+        AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
 
     private fun applyVoice(pitchOverride: Float? = null, rateOverride: Float? = null) {
         val engine = tts ?: return

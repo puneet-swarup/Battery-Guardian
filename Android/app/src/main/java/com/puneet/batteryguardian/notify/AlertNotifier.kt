@@ -13,6 +13,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
+import androidx.appcompat.app.AppCompatDelegate
 import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.voice.VoiceGender
 import com.puneet.batteryguardian.voice.VoiceSelector
@@ -59,11 +60,11 @@ class AlertNotifier(private val context: Context) : AlertSink {
                     // English alert. Language comes first, then the voice that
                     // matches it, then pitch and speed.
                     val settings = SettingsRepository(context).load()
-                    val locale = if (settings.languageTag.isBlank()) {
-                        Locale.getDefault()
-                    } else {
-                        Locale.forLanguageTag(settings.languageTag)
-                    }
+                    // The app locale, which is what the picker sets. Settings.languageTag
+                    // is a leftover from the removed bundle system and nothing writes it,
+                    // so reading it here meant a Hindi user was spoken to in English.
+                    val chosen = AppCompatDelegate.getApplicationLocales()[0]
+                    val locale = chosen ?: Locale.getDefault()
 
                     val result = tts?.setLanguage(locale)
                     val effectiveLocale = if (result == TextToSpeech.LANG_MISSING_DATA ||

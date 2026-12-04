@@ -74,7 +74,13 @@ class AlertCoordinator(
         highAlertActive = state.highAlertShouldBeActive
         lowAlertActive = state.lowAlertShouldBeActive
 
-        val message = state.activeMessage
+        // Resolved here, where a Context exists, so the alert is in the language the
+        // user chose rather than in English.
+        val message = if (state.activeAlertRes != 0) {
+            context.getString(state.activeAlertRes, state.batteryPercent)
+        } else {
+            ""
+        }
 
         if (!highAlertActive && !lowAlertActive) {
             // No active alert: reset repeat bookkeeping.
