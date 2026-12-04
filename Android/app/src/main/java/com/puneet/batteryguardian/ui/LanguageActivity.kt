@@ -88,8 +88,9 @@ class LanguageActivity : AppCompatActivity() {
      * two, which is how a user ended up with an English app set to Hindi.
      */
     private fun availableLanguages(): List<LanguageOption> =
-        LANGUAGE_OPTIONS.filter { locale ->
-            resources.getIdentifier("app_name", "string", locale) != 0
+        LANGUAGE_OPTIONS.filter { option ->
+            // A language counts as available only if its strings are in this build.
+            resources.getIdentifier("app_name", "string", option.locale) != 0
         }
 
     private fun currentLanguage(): String =
@@ -289,7 +290,7 @@ class LanguageActivity : AppCompatActivity() {
     private fun speakSample() {
         val engine = tts ?: return
         if (!ttsReady) {
-            setStatus("The speech engine is not ready yet.")
+            findViewById<TextView>(R.id.languageStatus).text = "The speech engine is not ready yet."
             return
         }
         val settings = settingsRepo.load()
