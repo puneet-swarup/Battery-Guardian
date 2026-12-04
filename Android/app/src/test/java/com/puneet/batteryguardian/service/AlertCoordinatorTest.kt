@@ -13,13 +13,23 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.Instant
 
 /**
  * Tests the repeat and snooze logic of [AlertCoordinator] using a fake clock and
- * a recording [AlertSink]. This replaces the Windows app's runtime-only alert
+ * a recording [AlertSink].
+ *
+ * Robolectric is required since the alert text became a string resource: the
+ * coordinator resolves it with getString, and a plain JVM test would see nothing.
+ *
+ * This replaces the Windows app's runtime-only alert
  * timer behaviour with deterministic unit tests.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class AlertCoordinatorTest {
 
     private class RecordingSink : AlertSink {
