@@ -43,7 +43,7 @@ class BatteryGuardianApp : Application() {
      */
     private fun migrateChosenLanguage(legacyTag: String) {
         if (legacyTag.isBlank()) return
-        if (AppCompatDelegate.getApplicationLocales().isNotEmpty) return
+        if (!AppCompatDelegate.getApplicationLocales().isEmpty) return
 
         runCatching {
             AppCompatDelegate.setApplicationLocales(
