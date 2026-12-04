@@ -33,11 +33,7 @@ class LanguageActivityTest {
 
     private fun launch() = Robolectric.buildActivity(LanguageActivity::class.java).setup().get()
 
-    private fun shippedLanguages(): Int {
-        val res = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
-        return res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
-            ?.size ?: 0
-    }
+    private fun shippedLanguages(): Int = LanguageActivity.LANGUAGE_OPTIONS.size
 
     @Test
     fun englishAndEveryShippedLanguageAreListed() {
@@ -72,16 +68,34 @@ class LanguageActivityTest {
     }
 
     @Test
-    fun choosingALanguageGoesToThePlatform() {
+    fun theChoiceIsExpressedAsAPlatformLocaleList() {
         val activity = launch()
-        val list = activity.findViewById<LinearLayout>(R.id.languageList)
 
-        // The last row is the shipped language when there is one.
-        val row = list.getChildAt(list.childCount - 1) as LinearLayout
-        (row.getChildAt(1) as android.widget.Button).performClick()
+        // Robolectric does not round-trip setApplicationLocales, so the conversion is
+        // tested directly: a blank tag means English, which is an empty list.
+        assertEquals("", activity.localesFor("").toLanguageTags())
 
-        val applied = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        assertTrue("the platform was not told about the choice: '$applied'", applied.isNotBlank())
+        val hindi = activity.localesFor("hi")
+        assertEquals("hi", hindi.toLanguageTags())
+        assertEquals("Hindi", hindi[0]?.displayLanguage)
+    }
+
+    @Test
+    fun everyOfferedLanguageHasAResourceDirectory() {
+        val res = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        val dirs = res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
+            ?.map { it.name.removePrefix("values-") }
+            ?.toSet()
+            ?: emptySet()
+
+        val offered = LanguageActivity.LANGUAGE_OPTIONS.map { it.locale }.toSet()
+
+        assertEquals(
+            "the picker and the translation files disagree - a language offered without " +
+                "a file is the 2.7.0 bug, and a file without a row is dead weight",
+            dirs,
+            offered,
+        )
     }
 
     @Test

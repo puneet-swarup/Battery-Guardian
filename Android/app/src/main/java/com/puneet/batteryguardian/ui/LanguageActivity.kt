@@ -28,9 +28,14 @@ import kotlin.concurrent.thread
  */
 class LanguageActivity : AppCompatActivity() {
 
+    /** The platform's representation of a choice; English is the absence of one. */
+    internal fun localesFor(tag: String): LocaleListCompat =
+        if (tag.isBlank()) LocaleListCompat.getEmptyLocaleList()
+        else LocaleListCompat.forLanguageTags(tag)
+
     private data class LanguageOption(val locale: String, val displayName: String, val englishName: String)
 
-    private companion object {
+    internal companion object {
         /**
          * The languages a translation file exists for. Adding a language means adding
          * `res/values-<lang>/strings.xml` and a row here - nothing else.
@@ -87,11 +92,15 @@ class LanguageActivity : AppCompatActivity() {
      * language is offered only if the app can speak it. 2.7.0 offered ten and had
      * two, which is how a user ended up with an English app set to Hindi.
      */
-    private fun availableLanguages(): List<LanguageOption> =
-        LANGUAGE_OPTIONS.filter { option ->
-            // A language counts as available only if its strings are in this build.
-            resources.getIdentifier("app_name", "string", option.locale) != 0
-        }
+    /**
+     * The languages this build contains.
+     *
+     * A plain list, not a resource lookup: getIdentifier with a language qualifier is
+     * unreliable across build tools, and a wrong answer here means offering a
+     * language the app cannot speak - the 2.7.0 bug. The list is kept honest by a
+     * test that fails if it disagrees with the `values-*` directories.
+     */
+    private fun availableLanguages(): List<LanguageOption> = LANGUAGE_OPTIONS
 
     private fun currentLanguage(): String =
         AppCompatDelegate.getApplicationLocales().toLanguageTags()
@@ -175,13 +184,7 @@ class LanguageActivity : AppCompatActivity() {
      * App Languages screen, so it is not buried only here.
      */
     private fun applyLanguage(tag: String) {
-        val locales = if (tag.isBlank()) {
-            LocaleListCompat.getEmptyLocaleList()
-        } else {
-            LocaleListCompat.forLanguageTags(tag)
-        }
-
-        AppCompatDelegate.setApplicationLocales(locales)
+        AppCompatDelegate.setApplicationLocales(localesFor(tag))
 
         // Channel names are copied by the system when the channel is created, so they
         // are re-applied or Settings keeps showing the previous language.
