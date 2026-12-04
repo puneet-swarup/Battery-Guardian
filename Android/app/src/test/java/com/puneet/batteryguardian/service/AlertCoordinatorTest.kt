@@ -60,7 +60,10 @@ class AlertCoordinatorTest {
 
     @Before
     fun setUp() {
-        context = mockk(relaxed = true)
+        // A real context, not a relaxed mock: the alert text is resolved from
+        // resources now, and a mock answers getString with nothing, which would make
+        // the assertions below pass on empty strings.
+        context = androidx.test.core.app.ApplicationProvider.getApplicationContext()
         repository = mockk(relaxed = true)
         sink = RecordingSink()
         stored = Settings(
