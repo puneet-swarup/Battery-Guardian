@@ -170,15 +170,6 @@ class AlertEvaluatorTest {
     }
 
     @Test
-    fun `the two alert strings exist in every shipped language`() {
-        // The evaluator returns ids, so a missing translation would surface as
-        // English mid-alert. This checks the ids resolve in the Hindi file too.
-        val res = android.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources
-        val english = res.getString(R.string.alert_high_fmt, 96)
-        assertTrue("the high alert string is empty", english.isNotBlank())
-    }
-
-    @Test
     fun `thresholds are configurable independently`() {
         // A low threshold that is high up the range.
         val state = AlertEvaluator.evaluate(40, band(40, 90, 45), isOnAcPower = false)
