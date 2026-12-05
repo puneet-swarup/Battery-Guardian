@@ -67,6 +67,9 @@
   <data name="SettingsSave" xml:space="preserve">
     <value>सेटिंग्स सेव करें</value>
   </data>
+  <data name="SettingsLanguageHeading" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
   <data name="SettingsLanguageExplain" xml:space="preserve">
     <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के दोबारा शुरू होने तक अपनी मौजूदा भाषा में ही रहती है।</value>
   </data>
