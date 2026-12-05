@@ -128,9 +128,6 @@ android {
             "StringFormatCount",
             "StringFormatInvalid",
         )
-        // The baseline starts at the size it was when the rule was written and may
-        // only shrink.
-        baseline = file("lint-baseline.xml")
     }
 
     androidResources {
