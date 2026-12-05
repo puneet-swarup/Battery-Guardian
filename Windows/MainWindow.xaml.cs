@@ -156,37 +156,37 @@ namespace BatteryGuardian
 
             var contextMenu = new System.Windows.Controls.ContextMenu();
 
-            var openItem = new System.Windows.Controls.MenuItem { Header = "Open" };
+            var openItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayOpen };
             openItem.Click += (s, e) => RestoreWindow();
             contextMenu.Items.Add(openItem);
 
-            var settingsItem = new System.Windows.Controls.MenuItem { Header = "Settings" };
+            var settingsItem = new System.Windows.Controls.MenuItem { Header = Strings.TraySettings };
             settingsItem.Click += (s, e) => OpenSettingsWindow();
             contextMenu.Items.Add(settingsItem);
 
             contextMenu.Items.Add(new System.Windows.Controls.Separator());
 
-            var testHighItem = new System.Windows.Controls.MenuItem { Header = "Test High Alert" };
+            var testHighItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestHigh };
             testHighItem.Click += (s, e) => TriggerTestAlert(high: true);
             contextMenu.Items.Add(testHighItem);
 
-            var testLowItem = new System.Windows.Controls.MenuItem { Header = "Test Low Alert" };
+            var testLowItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestLow };
             testLowItem.Click += (s, e) => TriggerTestAlert(high: false);
             contextMenu.Items.Add(testLowItem);
 
-            var plugStatusItem = new System.Windows.Controls.MenuItem { Header = "Read Smart Plug Now" };
+            var plugStatusItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayReadPlug };
             plugStatusItem.ToolTip = "Asks the plug for its relay state and shows what it answered.";
             plugStatusItem.Click += async (s, e) => await ShowPlugStatusAsync();
             contextMenu.Items.Add(plugStatusItem);
 
-            var testSleepItem = new System.Windows.Controls.MenuItem { Header = "Test Sleep Handling" };
+            var testSleepItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestSleep };
             testSleepItem.ToolTip = "Cuts the plug, waits three seconds, puts it back, and logs what happened.";
             testSleepItem.Click += async (s, e) => await TestSleepHandlingAsync();
             contextMenu.Items.Add(testSleepItem);
 
             contextMenu.Items.Add(new System.Windows.Controls.Separator());
 
-            var diagItem = new System.Windows.Controls.MenuItem { Header = "Open Diagnostic Log" };
+            var diagItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayDiagnostics };
             diagItem.Click += (s, e) =>
             {
                 try
@@ -201,11 +201,11 @@ namespace BatteryGuardian
             };
             contextMenu.Items.Add(diagItem);
 
-            var historyItem = new System.Windows.Controls.MenuItem { Header = "Battery History & Trends" };
+            var historyItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayHistory };
             historyItem.Click += (s, e) => ShowHistorySummary();
             contextMenu.Items.Add(historyItem);
 
-            var chargeLimitItem = new System.Windows.Controls.MenuItem { Header = "Set Charge Limit..." };
+            var chargeLimitItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayChargeLimit };
             chargeLimitItem.Click += (s, e) => ShowChargeLimitDialog();
             contextMenu.Items.Add(chargeLimitItem);
 
@@ -213,7 +213,7 @@ namespace BatteryGuardian
 
             _snooze30Item = new System.Windows.Controls.MenuItem
             {
-                Header = "Snooze 30 minutes",
+                Header = Strings.TraySnooze30,
                 ToolTip = "Silences alerts. Smart plug control keeps running."
             };
             _snooze30Item.Click += (s, e) => Snooze(TimeSpan.FromMinutes(30));
@@ -221,13 +221,13 @@ namespace BatteryGuardian
 
             _snooze1hItem = new System.Windows.Controls.MenuItem
             {
-                Header = "Snooze 1 hour",
+                Header = Strings.TraySnooze60,
                 ToolTip = "Silences alerts. Smart plug control keeps running."
             };
             _snooze1hItem.Click += (s, e) => Snooze(TimeSpan.FromHours(1));
             contextMenu.Items.Add(_snooze1hItem);
 
-            _resumeAlertsItem = new System.Windows.Controls.MenuItem { Header = "Resume Alerts" };
+            _resumeAlertsItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayResume };
             _resumeAlertsItem.Click += (s, e) => CancelSnooze();
             contextMenu.Items.Add(_resumeAlertsItem);
 

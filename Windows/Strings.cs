@@ -47,6 +47,13 @@ namespace BatteryGuardian
         public static string TraySnooze => Get(nameof(TraySnooze));
         public static string TrayReadPlug => Get(nameof(TrayReadPlug));
         public static string TrayTestSleep => Get(nameof(TrayTestSleep));
+        public static string TrayTestHigh => Get(nameof(TrayTestHigh));
+        public static string TrayTestLow => Get(nameof(TrayTestLow));
+        public static string TrayDiagnostics => Get(nameof(TrayDiagnostics));
+        public static string TrayChargeLimit => Get(nameof(TrayChargeLimit));
+        public static string TraySnooze30 => Get(nameof(TraySnooze30));
+        public static string TraySnooze60 => Get(nameof(TraySnooze60));
+        public static string TrayResume => Get(nameof(TrayResume));
         public static string SettingsTitle => Get(nameof(SettingsTitle));
         public static string SettingsTabAlerts => Get(nameof(SettingsTabAlerts));
         public static string SettingsTabQuietHours => Get(nameof(SettingsTabQuietHours));
