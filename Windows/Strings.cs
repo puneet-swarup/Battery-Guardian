@@ -29,6 +29,14 @@ namespace BatteryGuardian
         private static string Get(string key) =>
             Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
+        /// <summary>
+        /// Text for a key, falling back to the key name.
+        ///
+        /// Public so the fallback can be tested: a blank label is a bug nobody
+        /// notices, a label reading "SettingsTabAlerts" is one somebody reports.
+        /// </summary>
+        public static string Text(string key) => Get(key);
+
         public static string AppName => Get(nameof(AppName));
         public static string MainWindowTitle => Get(nameof(MainWindowTitle));
         public static string TrayOpen => Get(nameof(TrayOpen));

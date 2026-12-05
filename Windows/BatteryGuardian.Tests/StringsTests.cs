@@ -74,8 +74,9 @@ namespace BatteryGuardian.Tests
         [Fact]
         public void AnUnknownKeyReturnsTheKeyRatherThanNull()
         {
-            // A blank label is a bug nobody notices; the key name is visible.
-            Assert.Equal("NoSuchKey", Read("NoSuchKey", "en"));
+            // The fallback lives in Strings, not in ResourceManager: read through the
+            // class, which is what the windows do.
+            Assert.Equal("NoSuchKey", Strings.Text("NoSuchKey"));
         }
 
         [Fact]
