@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.Instant
+import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Runs a background update check when triggered (e.g. by WorkManager or an
@@ -60,10 +61,10 @@ class UpdateCheckReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.ALERTS)
             .setSmallIcon(R.drawable.ic_update)
-            .setContentTitle(context.getString(R.string.update_available_title))
-            .setContentText(context.getString(R.string.update_available_fmt, info.latestVersion))
+            .setContentTitle(LocaleResources.string(context, R.string.update_available_title))
+            .setContentText(LocaleResources.string(context, R.string.update_available_fmt, info.latestVersion))
             .setStyle(NotificationCompat.BigTextStyle().bigText(info.releaseNotes.ifBlank {
-                context.getString(R.string.update_available_fmt, info.latestVersion)
+                LocaleResources.string(context, R.string.update_available_fmt, info.latestVersion)
             }))
             .setAutoCancel(true)
             .setContentIntent(contentIntent)

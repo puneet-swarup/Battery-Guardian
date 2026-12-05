@@ -24,6 +24,7 @@ import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.Settings
 import com.puneet.batteryguardian.ui.MainActivity
 import java.util.Locale
+import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Delivers an alert through every channel the user has enabled: notification,
@@ -155,7 +156,7 @@ class AlertNotifier(private val context: Context) : AlertSink {
 
             val notification = NotificationCompat.Builder(context, NotificationChannels.ALERTS)
                 .setSmallIcon(R.drawable.ic_battery_alert)
-                .setContentTitle(context.getString(R.string.notification_title))
+                .setContentTitle(LocaleResources.string(context, R.string.notification_title))
                 .setContentText(message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

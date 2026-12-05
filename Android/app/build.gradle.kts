@@ -113,6 +113,26 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // Rule 1 of docs/localisation.md, made mechanical: a user-visible string in
+        // code or a layout fails the build rather than being a convention.
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = false
+
+        error += setOf(
+            "HardcodedText",
+            "SetTextI18n",
+            "MissingTranslation",
+            "ExtraTranslation",
+            "StringFormatCount",
+            "StringFormatInvalid",
+        )
+        // The baseline starts at the size it was when the rule was written and may
+        // only shrink.
+        baseline = file("lint-baseline.xml")
+    }
+
     androidResources {
         // Generates res/xml/locale_config.xml from the values-* directories, so the
         // app appears in Settings > Apps > Battery Guardian > Language on Android 13+.

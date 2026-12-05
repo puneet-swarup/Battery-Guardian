@@ -9,6 +9,7 @@ import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.battery.BatterySnapshot
 import com.puneet.batteryguardian.notify.NotificationChannels
 import com.puneet.batteryguardian.ui.MainActivity
+import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Builds the persistent notification that represents the foreground service and
@@ -58,15 +59,15 @@ object OngoingNotification {
         )
 
         val statusText = when {
-            snapshot.percent < 0 -> context.getString(R.string.status_unknown)
-            snapshot.isCharging -> context.getString(R.string.status_charging)
-            snapshot.isFull -> context.getString(R.string.status_full)
-            snapshot.isOnAcPower -> context.getString(R.string.status_not_charging)
-            else -> context.getString(R.string.status_discharging)
+            snapshot.percent < 0 -> LocaleResources.string(context, R.string.status_unknown)
+            snapshot.isCharging -> LocaleResources.string(context, R.string.status_charging)
+            snapshot.isFull -> LocaleResources.string(context, R.string.status_full)
+            snapshot.isOnAcPower -> LocaleResources.string(context, R.string.status_not_charging)
+            else -> LocaleResources.string(context, R.string.status_discharging)
         }
 
         val text = if (snapshot.percent >= 0) {
-            context.getString(R.string.notification_service_text_fmt, snapshot.percent, statusText)
+            LocaleResources.string(context, R.string.notification_service_text_fmt, snapshot.percent, statusText)
         } else {
             statusText
         }
