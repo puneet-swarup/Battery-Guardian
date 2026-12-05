@@ -1,6 +1,7 @@
 <Window x:Class="BatteryGuardian.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
         Title="Battery Guardian Settings"
         Height="520"
@@ -27,25 +28,25 @@
         <TabControl Grid.Row="0" Margin="12,12,12,0" Padding="0" BorderThickness="0">
 
             <!-- ================= Alerts ================= -->
-            <TabItem Header="Alerts">
+            <TabItem Header="{x:Static local:Strings.SettingsTabAlerts}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <TextBlock Text="Alerts fire when the battery crosses a level, and repeat while it stays there."
                                    TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="High threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsHighThreshold}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="HighThresholdBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
                         <TextBlock Text="Warns when the battery reaches this level — the charger should come off."
                                    TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Low threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsLowThreshold}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="LowThresholdBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
                         <TextBlock Text="Warns when the battery falls to this level — the charger should go on."
                                    TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Repeat alert every (seconds)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsRepeatInterval}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="RepeatIntervalBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
                         <TextBlock Text="While the battery stays past a level, the alert repeats at this interval."
@@ -55,7 +56,7 @@
             </TabItem>
 
             <!-- ================= Quiet hours ================= -->
-            <TabItem Header="Quiet hours">
+            <TabItem Header="{x:Static local:Strings.SettingsTabQuietHours}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <TextBlock Text="Silence the reminders for part of the day. The smart plug keeps protecting the battery — a quiet hour is not a holiday."
@@ -78,7 +79,7 @@
             </TabItem>
 
             <!-- ================= History ================= -->
-            <TabItem Header="History">
+            <TabItem Header="{x:Static local:Strings.SettingsTabHistory}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <TextBlock Text="Readings are recorded so the app can tell you how the battery is actually treated."
@@ -99,7 +100,7 @@
             </TabItem>
 
             <!-- ================= Smart plug ================= -->
-            <TabItem Header="Smart plug">
+            <TabItem Header="{x:Static local:Strings.SettingsTabSmartPlug}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <CheckBox x:Name="PlugEnabledCheckBox"
@@ -144,7 +145,7 @@
             </TabItem>
 
             <!-- ================= Language ================= -->
-            <TabItem Header="Language">
+            <TabItem Header="{x:Static local:Strings.SettingsTabLanguage}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <TextBlock Text="Language" FontWeight="Bold" Margin="0,0,0,8"/>
@@ -164,7 +165,7 @@
             </TabItem>
 
             <!-- ================= Advanced ================= -->
-            <TabItem Header="Advanced">
+            <TabItem Header="{x:Static local:Strings.SettingsTabAdvanced}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <CheckBox x:Name="CheckForUpdatesCheckBox"
@@ -180,7 +181,7 @@
         </TabControl>
 
         <Border Grid.Row="1" Background="#ECECEC" Padding="12">
-            <Button Content="Save Settings"
+            <Button Content="{x:Static local:Strings.SettingsSave}"
                     Width="120" Height="32"
                     HorizontalAlignment="Right"
                     Click="SaveButton_Click"/>
