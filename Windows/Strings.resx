@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open Battery Guardian</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TrayAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="TrayHistory" xml:space="preserve">
+    <value>Battery History &amp;&amp; Trends</value>
+  </data>
+  <data name="TraySnooze" xml:space="preserve">
+    <value>Snooze alerts</value>
+  </data>
+  <data name="TrayReadPlug" xml:space="preserve">
+    <value>Read Smart Plug Now</value>
+  </data>
+  <data name="TrayTestSleep" xml:space="preserve">
+    <value>Test Sleep Handling</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Battery Guardian Settings</value>
+  </data>
+  <data name="SettingsTabAlerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="SettingsTabQuietHours" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="SettingsTabHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="SettingsTabSmartPlug" xml:space="preserve">
+    <value>Smart plug</value>
+  </data>
+  <data name="SettingsTabAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="SettingsTabLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsHighThreshold" xml:space="preserve">
+    <value>High threshold (%)</value>
+  </data>
+  <data name="SettingsLowThreshold" xml:space="preserve">
+    <value>Low threshold (%)</value>
+  </data>
+  <data name="SettingsRepeatInterval" xml:space="preserve">
+    <value>Repeat alert every (seconds)</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Save Settings</value>
+  </data>
+  <data name="SettingsLanguageHeading" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsLanguageExplain" xml:space="preserve">
+    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+  </data>
+  <data name="SettingsLanguageRestartNote" xml:space="preserve">
+    <value>Restart Battery Guardian to apply the language to the main window and the tray menu.</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LanguageHindi" xml:space="preserve">
+    <value>Hindi</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Battery report</value>
+  </data>
+  <data name="ReportClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ReportLastSevenDays" xml:space="preserve">
+    <value>Last seven days</value>
+  </data>
+  <data name="ReportWhereTimeWent" xml:space="preserve">
+    <value>Where the time went</value>
+  </data>
+</root>

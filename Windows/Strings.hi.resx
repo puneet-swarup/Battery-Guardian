@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>ओपन बैटरी गार्डियन</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>सेटिंग्स</value>
+  </data>
+  <data name="TrayAbout" xml:space="preserve">
+    <value>के बारे में</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="TrayHistory" xml:space="preserve">
+    <value>बैटरी हिस्ट्री और ट्रेंड्स</value>
+  </data>
+  <data name="TraySnooze" xml:space="preserve">
+    <value>अलर्ट्स को स्नूज़ करें</value>
+  </data>
+  <data name="TrayReadPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग अभी पढ़ें</value>
+  </data>
+  <data name="TrayTestSleep" xml:space="preserve">
+    <value>स्लीप हैंडलिंग टेस्ट करें</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन सेटिंग्स</value>
+  </data>
+  <data name="SettingsTabAlerts" xml:space="preserve">
+    <value>अलर्ट्स</value>
+  </data>
+  <data name="SettingsTabQuietHours" xml:space="preserve">
+    <value>शांत समय</value>
+  </data>
+  <data name="SettingsTabHistory" xml:space="preserve">
+    <value>हिस्ट्री</value>
+  </data>
+  <data name="SettingsTabSmartPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग</value>
+  </data>
+  <data name="SettingsTabAdvanced" xml:space="preserve">
+    <value>एडवांस्ड</value>
+  </data>
+  <data name="SettingsTabLanguage" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="SettingsHighThreshold" xml:space="preserve">
+    <value>हाई थ्रेशोल्ड (%)</value>
+  </data>
+  <data name="SettingsLowThreshold" xml:space="preserve">
+    <value>लो थ्रेसहोल्ड (%)</value>
+  </data>
+  <data name="SettingsRepeatInterval" xml:space="preserve">
+    <value>हर (सेकंड) पर अलर्ट दोहराएं</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>सेटिंग्स सेव करें</value>
+  </data>
+  <data name="SettingsLanguageExplain" xml:space="preserve">
+    <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के दोबारा शुरू होने तक अपनी मौजूदा भाषा में ही रहती है।</value>
+  </data>
+  <data name="SettingsLanguageRestartNote" xml:space="preserve">
+    <value>मुख्य विंडो और ट्रे मेनू पर भाषा लागू करने के लिए बैटरी गार्डियन को रीस्टार्ट करें।</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>अंग्रेज़ी</value>
+  </data>
+  <data name="LanguageHindi" xml:space="preserve">
+    <value>हिंदी</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>बैटरी रिपोर्ट</value>
+  </data>
+  <data name="ReportClose" xml:space="preserve">
+    <value>बंद करें</value>
+  </data>
+  <data name="ReportLastSevenDays" xml:space="preserve">
+    <value>पिछले सात दिन</value>
+  </data>
+  <data name="ReportWhereTimeWent" xml:space="preserve">
+    <value>समय कहाँ चला गया</value>
+  </data>
+</root>

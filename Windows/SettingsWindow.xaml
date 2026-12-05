@@ -143,6 +143,26 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- ================= Language ================= -->
+            <TabItem Header="Language">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="Language" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,12"
+                                   Text="The language applies to this window immediately. The main window keeps its current language until the app is restarted."/>
+
+                        <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="English" Tag="en"/>
+                            <ComboBoxItem Content="&#2361;&#2367;&#2306;&#2342;&#2368;" Tag="hi"/>
+                        </ComboBox>
+
+                        <TextBlock x:Name="LanguageNote" TextWrapping="Wrap" Foreground="#888888"
+                                   Text="Restart Battery Guardian to apply the language to the main window and the tray menu."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- ================= Advanced ================= -->
             <TabItem Header="Advanced">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

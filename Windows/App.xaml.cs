@@ -16,6 +16,10 @@ namespace BatteryGuardian
 
             try
             {
+                // Before base.OnStartup: App.xaml's StartupUri creates MainWindow
+                // inside it, and a window reads its strings once, when it loads.
+                ApplySavedLanguage();
+
                 base.OnStartup(e);
 
                 ToastNotificationManagerCompat.OnActivated += toastArgs =>
@@ -56,5 +60,32 @@ namespace BatteryGuardian
             }
             catch { /* nothing we can do */ }
         }
+        /// <summary>
+        /// Applies the language chosen in settings, before any window exists.
+        /// </summary>
+        private static void ApplySavedLanguage()
+        {
+            try
+            {
+                var path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "BatteryGuardian",
+                    "Settings.json");
+
+                if (File.Exists(path))
+                {
+                    var json = File.ReadAllText(path);
+                    var settings = System.Text.Json.JsonSerializer.Deserialize<Settings>(json);
+                    Strings.ApplyCulture(settings?.LanguageTag ?? string.Empty);
+                }
+            }
+            catch (Exception ex)
+            {
+                // A broken settings file must not stop the app starting; English is
+                // a fine default.
+                DiagnosticLog.WriteException("ApplySavedLanguage", ex);
+            }
+        }
+
     }
 }

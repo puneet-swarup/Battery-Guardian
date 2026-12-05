@@ -37,6 +37,17 @@ namespace BatteryGuardian
             IdealZoneLowBox.Text = Settings.IdealZoneLowPercent.ToString();
             IdealZoneHighBox.Text = Settings.IdealZoneHighPercent.ToString();
 
+            // The picker reflects the saved tag; an unknown or empty tag means English.
+            foreach (System.Windows.Controls.ComboBoxItem item in LanguageBox.Items)
+            {
+                if (string.Equals(item.Tag as string, Settings.LanguageTag, StringComparison.OrdinalIgnoreCase))
+                {
+                    LanguageBox.SelectedItem = item;
+                    break;
+                }
+            }
+            if (LanguageBox.SelectedItem == null) LanguageBox.SelectedIndex = 0;
+
             QuietHoursEnabledCheckBox.IsChecked = Settings.QuietHoursEnabled;
             QuietStartBox.Text = TimeOfDayText.Format(Settings.QuietHoursStartMinutes);
             QuietEndBox.Text = TimeOfDayText.Format(Settings.QuietHoursEndMinutes);
@@ -69,6 +80,11 @@ namespace BatteryGuardian
             {
                 Warn("Please enter valid numeric values for the alert settings.");
                 return;
+            }
+
+            if (LanguageBox.SelectedItem is System.Windows.Controls.ComboBoxItem chosen)
+            {
+                Settings.LanguageTag = (chosen.Tag as string) ?? string.Empty;
             }
 
             if (low >= high)
