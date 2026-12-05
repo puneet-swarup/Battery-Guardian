@@ -4,8 +4,6 @@
   fails the build if this file falls behind.
 -->
 <resources>
-    <string name="app_name">Battery Guardian</string>
-    <string name="main_title">Battery Guardian</string>
     <string name="main_subtitle">आपके बैटरी को हाई और लो चार्ज के तनाव से बचाता है</string>
     <string name="battery_level_label">बैटरी लेवल</string>
     <string name="battery_status_label">स्टेटस</string>
@@ -64,7 +62,6 @@
     <string name="notification_channel_description">हाई और लो बैटरी वार्निंग</string>
     <string name="notification_channel_service_name">मॉनिटरिंग सर्विस</string>
     <string name="notification_channel_service_description">बैकग्राउंड में बैटरी मॉनिटरिंग चालू रखती है</string>
-    <string name="notification_title">Battery Guardian</string>
     <string name="notification_service_title">बैटरी गार्डियन मॉनिटरिंग कर रहा है</string>
     <string name="notification_action_snooze">स्नूज़</string>
     <string name="notification_action_stop">स्टॉप</string>
@@ -73,7 +70,6 @@
     <string name="update_check_failed">अपडेट चेक नहीं हो सका।</string>
     <string name="update_download_button">डाउनलोड</string>
     <string name="update_open_release_button">रिलीज़ पेज खोलें</string>
-    <string name="widget_name">Battery Guardian</string>
     <string name="widget_description">लाइव बैटरी लेवल, स्टेटस और हेल्थ</string>
     <string name="widget_level_unknown">--</string>
     <string name="widget_charging">चार्जिंग</string>
@@ -128,5 +124,8 @@
     <string name="settings_ideal_high_title">आइडियल ज़ोन अपर बाउंड (%%)</string>
     <string name="language_use">इस्तेमाल करें</string>
     <string name="language_in_use">इस्तेमाल में</string>
-    <string name="language_available_count">इस बिल्ड में उपलब्ध भाषाएं</string>
+    <plurals name="language_available_count">
+        <item quantity="one">इस बिल्ड में %1$d भाषा उपलब्ध है</item>
+        <item quantity="other">इस बिल्ड में %1$d भाषाएं उपलब्ध हैं</item>
+    </plurals>
 </resources>

@@ -32,7 +32,11 @@ class TranslationCoverageTest {
 
         val nodes = root.getElementsByTagName("string")
         return (0 until nodes.length)
-            .map { (nodes.item(it) as Element).getAttribute("name") }
+            .map { nodes.item(it) as Element }
+            // A string marked translatable="false" is the same in every language and
+            // must not be required of a translation file.
+            .filter { it.getAttribute("translatable") != "false" }
+            .map { it.getAttribute("name") }
             .toSet()
     }
 
@@ -51,7 +55,12 @@ class TranslationCoverageTest {
         languageDirs().forEach { dir ->
             val language = dir.name.removePrefix("values-")
             val translated = keysIn(dir)
-            if (translated.isEmpty()) return@forEach
+            if (translated.isEmpty()) {
+                // A language directory with no strings.xml translates nothing, so it
+                // must fail rather than be skipped.
+                failures += "$language has a directory but no readable strings.xml"
+                return@forEach
+            }
 
             val missing = english - translated
             if (missing.isNotEmpty()) {

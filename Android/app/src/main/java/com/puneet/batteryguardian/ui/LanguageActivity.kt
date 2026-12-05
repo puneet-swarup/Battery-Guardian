@@ -102,10 +102,17 @@ class LanguageActivity : AppCompatActivity() {
      */
     private fun availableLanguages(): List<LanguageOption> = LANGUAGE_OPTIONS
 
-    private fun currentLanguage(): String =
-        AppCompatDelegate.getApplicationLocales().toLanguageTags()
-            .substringBefore(',')
-            .ifBlank { "" }
+    /**
+     * The language code in force, without a region.
+     *
+     * A device set to hi-IN reports "hi-IN", which never equals the "hi" in the list,
+     * so no row looked selected and Hindi was offered as if it were not in use.
+     */
+    private fun currentLanguage(): String {
+        val tag = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore(',')
+        if (tag.isBlank()) return ""
+        return runCatching { Locale.forLanguageTag(tag).language }.getOrDefault(tag)
+    }
 
     private fun renderLanguages() {
         val list = findViewById<LinearLayout>(R.id.languageList)
@@ -131,7 +138,7 @@ class LanguageActivity : AppCompatActivity() {
 
         val count = availableLanguages().size
         findViewById<TextView>(R.id.languageStatus).text =
-            "$count language${if (count == 1) "" else "s"} available in this build."
+            resources.getQuantityString(R.plurals.language_available_count, count, count)
     }
 
     /**
