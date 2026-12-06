@@ -1197,7 +1197,7 @@ namespace BatteryGuardian
    // On the dispatcher, not here: this handler runs on a SystemEvents thread, and
    // RefreshBatteryStatus touches controls. Calling it directly threw
    // InvalidOperationException on every wake, and the blanket handler swallowed it.
-   Current.Dispatcher.BeginInvoke(new Action(() => RefreshBatteryStatus()));
+   Dispatcher.BeginInvoke(new Action(() => RefreshBatteryStatus()));
   }
  }
 

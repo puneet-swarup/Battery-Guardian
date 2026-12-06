@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using BatteryGuardian.QuietHours;
 using BatteryGuardian.SmartPlug;
+using BatteryGuardian.Signals;
 
 namespace BatteryGuardian
 {
