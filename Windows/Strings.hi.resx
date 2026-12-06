@@ -394,4 +394,22 @@
   <data name="WidgetHealthFmt" xml:space="preserve">
     <value>स्थिति: {0}%</value>
   </data>
+  <data name="BatteryPercentFmt" xml:space="preserve">
+    <value>बैटरी: {0}%</value>
+  </data>
+  <data name="HealthGood" xml:space="preserve">
+    <value>अच्छी</value>
+  </data>
+  <data name="HealthFair" xml:space="preserve">
+    <value>ठीक-ठाक</value>
+  </data>
+  <data name="HealthPoor" xml:space="preserve">
+    <value>खराब</value>
+  </data>
+  <data name="HealthUnavailableLabel" xml:space="preserve">
+    <value>उपलब्ध नहीं</value>
+  </data>
+  <data name="SettingsButton" xml:space="preserve">
+    <value>⚙  सेटिंग्स</value>
+  </data>
 </root>

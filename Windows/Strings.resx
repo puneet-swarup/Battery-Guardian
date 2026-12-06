@@ -394,4 +394,22 @@
   <data name="WidgetHealthFmt" xml:space="preserve">
     <value>Health: {0}%</value>
   </data>
+  <data name="BatteryPercentFmt" xml:space="preserve">
+    <value>Battery: {0}%</value>
+  </data>
+  <data name="HealthGood" xml:space="preserve">
+    <value>Good</value>
+  </data>
+  <data name="HealthFair" xml:space="preserve">
+    <value>Fair</value>
+  </data>
+  <data name="HealthPoor" xml:space="preserve">
+    <value>Poor</value>
+  </data>
+  <data name="HealthUnavailableLabel" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="SettingsButton" xml:space="preserve">
+    <value>⚙  Settings</value>
+  </data>
 </root>

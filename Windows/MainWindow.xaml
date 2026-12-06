@@ -82,7 +82,7 @@
                     FontSize="14"
                     Click="RefreshButton_Click"/>
             <Button x:Name="SettingsButton"
-                    Content="⚙  Settings"
+                    Content="{x:Static local:Strings.SettingsButton}"
                     Width="110"
                     Height="34"
                     FontSize="14"

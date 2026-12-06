@@ -792,9 +792,22 @@ namespace BatteryGuardian
             }
 
             BatteryHealthText.Text =
-                Strings.Format(nameof(Strings.HealthFmt), _batteryHealth.HealthPercent, _batteryHealth.HealthLabel) + " — " +
+                Strings.Format(nameof(Strings.HealthFmt), _batteryHealth.HealthPercent, HealthLabelText(_batteryHealth)) + " — " +
                 $"{_batteryHealth.FullChargeCapacityMwh:N0} / {_batteryHealth.DesignCapacityMwh:N0} mWh";
         }
+
+        /// <summary>
+        /// The health word in the user's language.
+        /// </summary>
+        /// <remarks>
+        /// BatteryHealthInfo returns an English label because it is a pure model with
+        /// no resources; the mapping belongs where the text is shown.
+        /// </remarks>
+        private static string HealthLabelText(BatteryHealthInfo health) =>
+            health.HealthPercent < 0 ? Strings.HealthUnavailableLabel
+            : health.HealthPercent >= 80 ? Strings.HealthGood
+            : health.HealthPercent >= 60 ? Strings.HealthFair
+            : Strings.HealthPoor;
 
         // ------- Battery Logic -------
 
@@ -819,8 +832,8 @@ namespace BatteryGuardian
             bool isCharging = isOnAcPower && (status.BatteryFlag & BATTERY_FLAG_CHARGING) == BATTERY_FLAG_CHARGING;
 
             string percentageText = status.BatteryLifePercent == BATTERY_PERCENT_UNKNOWN
-                ? "Battery: N/A"
-                : $"Battery: {status.BatteryLifePercent}%";
+                ? Strings.BatteryNa
+                : Strings.Format(nameof(Strings.BatteryPercentFmt), status.BatteryLifePercent);
 
             string statusText;
             if (status.BatteryFlag == BATTERY_FLAG_UNKNOWN) statusText = Strings.StatusUnknown;

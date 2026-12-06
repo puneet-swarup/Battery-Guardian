@@ -178,6 +178,13 @@ namespace BatteryGuardian
         public static string WordNotCharging => Get(nameof(WordNotCharging));
         public static string WidgetHealthFmt => Get(nameof(WidgetHealthFmt));
 
+        public static string BatteryPercentFmt => Get(nameof(BatteryPercentFmt));
+        public static string HealthGood => Get(nameof(HealthGood));
+        public static string HealthFair => Get(nameof(HealthFair));
+        public static string HealthPoor => Get(nameof(HealthPoor));
+        public static string HealthUnavailableLabel => Get(nameof(HealthUnavailableLabel));
+        public static string SettingsButton => Get(nameof(SettingsButton));
+
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
         {
