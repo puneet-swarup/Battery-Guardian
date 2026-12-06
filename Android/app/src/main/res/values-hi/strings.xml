@@ -128,4 +128,32 @@
         <item quantity="one">इस बिल्ड में %1$d भाषा उपलब्ध है</item>
         <item quantity="other">इस बिल्ड में %1$d भाषाएं उपलब्ध हैं</item>
     </plurals>
+    <string name="language_heading">भाषा</string>
+    <string name="language_explain">अनुवाद ऐप का हिस्सा हैं, इसलिए वे ऑफ़लाइन काम करते हैं। अंग्रेज़ी हमेशा उपलब्ध रहती है।</string>
+    <string name="voice_heading">आवाज़</string>
+    <string name="voice_explain">बोलकर आने वाले चार्ज अलर्ट के लिए इस्तेमाल होती है। दी गई आवाज़ें आपके डिवाइस के स्पीच इंजन से आती हैं।</string>
+    <string name="voice_any">कोई भी</string>
+    <string name="voice_female">महिला</string>
+    <string name="voice_male">पुरुष</string>
+    <string name="voice_pitch">पिच</string>
+    <string name="voice_speed">स्पीड</string>
+    <string name="voice_test">आवाज़ का परीक्षण करें</string>
+    <string name="report_where_time">समय कहाँ चला गया</string>
+    <string name="report_last_days">पिछले सात दिन</string>
+    <string name="report_days_explain">प्रति दिन एक लाइन: औसत चार्ज, और उस दिन की सबसे कम और सबसे ज़्यादा रीडिंग।</string>
+    <string name="report_clear_history">इतिहास साफ़ करें</string>
+    <string name="report_close">बंद करें</string>
+    <string name="settings_language_title">भाषा और आवाज़</string>
+    <string name="settings_language_summary">ऐप के लिए भाषा, और बोलकर आने वाले अलर्ट के लिए आवाज़ चुनें</string>
+    <string name="settings_plug_title">स्मार्ट प्लग (Tuya)</string>
+    <string name="settings_plug_enable">स्मार्ट-प्लग कंट्रोल चालू करें</string>
+    <string name="settings_plug_enable_summary">बैटरी लेवल के हिसाब से Tuya प्लग को अपने आप स्विच करें</string>
+    <string name="settings_plug_device_id">डिवाइस आईडी</string>
+    <string name="settings_plug_host">डिवाइस आईपी एड्रेस</string>
+    <string name="settings_plug_key">लोकल की</string>
+    <string name="settings_plug_key_summary">Android Keystore में सुरक्षित रूप से स्टोर</string>
+    <string name="settings_plug_port">पोर्ट</string>
+    <string name="settings_plug_dp">रिले डेटापॉइंट</string>
+    <string name="settings_plug_levels_note">प्लग अलर्ट के तहत हाई और लो लेवल का पालन करता है।</string>
+    <string name="settings_plug_levels_title">लेवल स्विच करें</string>
 </resources>

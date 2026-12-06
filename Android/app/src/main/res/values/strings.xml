@@ -153,4 +153,32 @@
         <item quantity="one">%1$d language available in this build</item>
         <item quantity="other">%1$d languages available in this build</item>
     </plurals>
+    <string name="language_heading">Language</string>
+    <string name="language_explain">Translations are part of the app, so they work offline. English is always available.</string>
+    <string name="voice_heading">Voice</string>
+    <string name="voice_explain">Used for the spoken charge alerts. The voices offered come from your device's speech engine.</string>
+    <string name="voice_any">Any</string>
+    <string name="voice_female">Female</string>
+    <string name="voice_male">Male</string>
+    <string name="voice_pitch">Pitch</string>
+    <string name="voice_speed">Speed</string>
+    <string name="voice_test">Test the voice</string>
+    <string name="report_where_time">Where the time went</string>
+    <string name="report_last_days">Last seven days</string>
+    <string name="report_days_explain">One line per day: the average charge, and the lowest and highest reading that day.</string>
+    <string name="report_clear_history">Clear history</string>
+    <string name="report_close">Close</string>
+    <string name="settings_language_title">Language and voice</string>
+    <string name="settings_language_summary">Choose the language for the app, and the voice for spoken alerts</string>
+    <string name="settings_plug_title">Smart Plug (Tuya)</string>
+    <string name="settings_plug_enable">Enable smart-plug control</string>
+    <string name="settings_plug_enable_summary">Automatically switch the Tuya plug by battery level</string>
+    <string name="settings_plug_device_id">Device ID</string>
+    <string name="settings_plug_host">Device IP address</string>
+    <string name="settings_plug_key">Local Key</string>
+    <string name="settings_plug_key_summary">Stored securely in the Android Keystore</string>
+    <string name="settings_plug_port">Port</string>
+    <string name="settings_plug_dp">Relay datapoint</string>
+    <string name="settings_plug_levels_note">The plug follows the High and Low levels under Alerts.</string>
+    <string name="settings_plug_levels_title">Switch levels</string>
 </resources>

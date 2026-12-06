@@ -6,34 +6,3 @@
 # fails if the count goes up. Delete a line when the string moves to strings.xml.
 #
 # format: <file>|<the literal>
-
-activity_language.xml|Language
-activity_language.xml|Translations are part of the app, so they work offline. English is always available.
-activity_language.xml|Voice
-activity_language.xml|Used for the spoken charge alerts. The voices offered come from your device's speech engine.
-activity_language.xml|Any
-activity_language.xml|Female
-activity_language.xml|Male
-activity_language.xml|Pitch
-activity_language.xml|Speed
-activity_language.xml|Test the voice
-activity_main.xml|--%
-activity_report.xml|Where the time went
-activity_report.xml|Last seven days
-activity_report.xml|One line per day: the average charge, and the lowest and highest reading that day.
-activity_report.xml|Clear history
-activity_report.xml|Close
-dialog_time_picker.xml|:
-settings_preferences.xml|Language and voice
-settings_preferences.xml|Choose the language for the app, and the voice for spoken alerts
-settings_preferences.xml|Smart Plug (Tuya)
-settings_preferences.xml|Enable smart-plug control
-settings_preferences.xml|Automatically switch the Tuya plug by battery level
-settings_preferences.xml|Device ID
-settings_preferences.xml|Device IP address
-settings_preferences.xml|Local Key
-settings_preferences.xml|Stored securely in the Android Keystore
-settings_preferences.xml|Port
-settings_preferences.xml|Relay datapoint
-settings_preferences.xml|The plug follows the High and Low levels under Alerts.
-settings_preferences.xml|Switch levels
