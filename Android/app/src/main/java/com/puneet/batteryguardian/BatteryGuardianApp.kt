@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.puneet.batteryguardian.data.DiagnosticLog
+import com.puneet.batteryguardian.data.Settings
 import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.notify.NotificationChannels
 
