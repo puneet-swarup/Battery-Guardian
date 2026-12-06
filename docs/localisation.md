@@ -31,8 +31,9 @@ kilobytes each - and a correction needs a release. That is the accepted trade.
 Deleted: `Translator`, `BundleRepository`, `BundleCatalogue`, `TranslationBundle`,
 their tests, and the download UI.
 
-Kept: the translations themselves. Hindi and Tamil were produced for 2.7.0 and are
-reused as `values-hi/` and `values-ta/`.
+Kept: the Hindi translation. Tamil was produced for 2.7.0 but came back with two
+dozen lines still in English, so it is **not** shipped: a partial file is the failure
+this release exists to prevent. It ships when it is complete.
 
 ## Rules
 
@@ -128,8 +129,17 @@ API 32 and below do not inherit the AppCompat locale. They resolve through
 - the Windows equivalent: a test that fails on any literal `Text=`, `Content=`,
   `Header=`, `ToolTip=` or `Title=` not in the allowlist.
 
-The baseline is dirty - roughly 166 findings - so the allowlist starts at that size
-and may only shrink.
+**What is actually enforced today**, stated precisely because an earlier draft
+overstated it:
+
+- `HardcodedStringScanTest` (Android) scans `res/layout/*.xml` and
+  `res/xml/settings_preferences.xml`. It does **not** scan Kotlin sources or the
+  manifest - those still carry literals, and the report screen is the largest
+  offender.
+- `TranslationCoverageTest` (Android) fails if a language file falls behind.
+- `StringsTests` (Windows) fails if a key is missing from either `.resx`.
+- The lint block exists in `build.gradle.kts` but **no workflow runs lint**, so it
+  enforces nothing in CI, and there is no baseline file.
 
 ## Android platform work the first plan did not list
 
@@ -166,9 +176,11 @@ and may only shrink.
 - **Migration**: `Settings.languageTag` is the only record of a 2.7.x user's choice.
   It is read once on upgrade, applied, then the field and its repository lines are
   deleted.
-- **Notification channels** keep their names until re-created; the language change
-  must re-run `ensureCreated`, or Settings > Apps > Notifications shows the old
-  language.
+- **Notification channels** keep their names until deleted. `createNotificationChannel`
+  on an existing id does not rename it, and deleting it would discard the user's
+  sound and importance choices - so the app does not try, and the limitation is
+  stated rather than worked around. (An earlier draft of this document told the
+  implementer to re-run `ensureCreated`; that was wrong and is superseded here.)
 - **Windows speech** stays English unless a voice is chosen for the UI culture -
   Android has gender, pitch and rate; Windows has nothing. In scope now, because
   `docs/code-review.md` requires the two implementations to agree.

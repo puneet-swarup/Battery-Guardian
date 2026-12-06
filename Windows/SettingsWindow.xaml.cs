@@ -84,7 +84,20 @@ namespace BatteryGuardian
 
             if (LanguageBox.SelectedItem is System.Windows.Controls.ComboBoxItem chosen)
             {
-                Settings.LanguageTag = (chosen.Tag as string) ?? string.Empty;
+                var tag = (chosen.Tag as string) ?? string.Empty;
+                if (!string.Equals(tag, Settings.LanguageTag, StringComparison.OrdinalIgnoreCase))
+                {
+                    Settings.LanguageTag = tag;
+                    // Applied now, because the tab tells the user it applies to this
+                    // window immediately. The main window cannot be reloaded in place,
+                    // and the note says so.
+                    Strings.ApplyCulture(tag);
+                    System.Windows.MessageBox.Show(
+                        Strings.SettingsLanguageRestartNote,
+                        Strings.SettingsTabLanguage,
+                        System.Windows.MessageBoxButton.OK,
+                        System.Windows.MessageBoxImage.Information);
+                }
             }
 
             if (low >= high)
