@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-06
+
+### Added
+- **Hindi, on both apps.** Every user-visible string now comes from the platform's own resource system: `res/values-hi/strings.xml` on Android, `Strings.hi.resx` on Windows. The language picker is in Settings on both, and on Android 13+ the app also appears in the system's App Languages screen.
+  - Android: 148 of 152 keys translated; the four that are not are the product name, marked `translatable="false"`. Tamil is **not** included - its translation came back with two dozen lines still in English, and a partial language file is the failure this release exists to prevent.
+  - Windows: 113 keys, English and Hindi, no gaps.
+  - Voice: the alert speech follows the chosen language on both platforms.
+
+### Removed
+- **The runtime translation system from 2.7.0**: `Translator`, `BundleRepository`, `BundleCatalogue`, `TranslationBundle` and the download UI. It was built to avoid packaging translations and cost a thousand lines of lookup, validation and fallback code that most screens never used. The platform mechanism replaced it. `VoicePreference` was not part of it and moved to `voice/`.
+
+### Fixed (found by review before release)
+- The alert text was built as a Kotlin string, so the one thing a user reads in the shade and hears spoken stayed English in every language.
+- Below Android 13, notifications, the widget and receivers resolved English whatever the user picked; they go through `createConfigurationContext` now.
+- Both apps indexed an empty locale list on the default English path.
+- The 2.7.x language migration re-applied itself on every launch, so a user who chose English was put back on Hindi each start.
+- The Windows picker saved a language and applied nothing, while its own note said it applied immediately.
+- Notification channel names were hardcoded, and the picker claimed re-creating a channel renames it - it does not.
+- The report screen on both platforms was entirely English.
+
+### Known gap
+- **Windows speech has no voice-per-language selection.** Android has gender, pitch and rate; Windows still uses the system default voice. The plan listed it as in scope and it was not done.
+
 ## [2.7.2] - 2026-12-02
 
 ### Changed
