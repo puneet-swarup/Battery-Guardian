@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.3] - 2026-12-07
+
+### Fixed - Android
+- **The monitor crashed after six hours of background running.** The service is
+  declared `dataSync`, and Android 15 allows that type six hours in twenty-four; a
+  service that does not stop itself is killed. It now stops cleanly and the watchdog
+  restarts it.
+- **A malformed Tuya local key crashed the app on every battery change.** The key was
+  stored unvalidated and parsed inside the battery broadcast, outside any guard, so a
+  pasted key that lost one character became a crash loop. A bad key means no plug, not
+  no app.
+- **A destroyed service still looked alive**, so after the system killed it the
+  watchdog restarted nothing and monitoring stopped until the app was opened.
+- **Quick-boot shutdown left the charger live** on devices whose power-off is not
+  `ACTION_SHUTDOWN` - the plug stayed on at 100% overnight.
+- **The backup rules were never applied.** The Tuya credentials are encrypted with a
+  key that stays on the device, so restoring them produced a plug that could never
+  work again. They are excluded; settings and history still transfer.
+- The settings entry still offered to "choose a language to download", three releases
+  after the picker was removed.
+
+### Fixed - release pipeline
+- The AAB workflow called `sdkmanager` without a path; it now uses the same
+  invocation as the APK workflow.
+
 ## [2.8.2] - 2026-12-07
 
 ### Fixed - crashes and silent failures
