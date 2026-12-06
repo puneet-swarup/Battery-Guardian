@@ -63,7 +63,7 @@ Both are built and tested automatically on every push and pull request by GitHub
   - **Low Charge Alert**: When the charger is **not plugged in** and battery drops to the Low threshold (default 15%), it plays a beep, shows a notification, and speaks *"Battery is low at X%. Please connect the charger."*
 - **Repeat Reminders**: If you ignore an alert, the voice message and beep will **repeat automatically** after a configurable interval (default: 5 minutes) until you act.
 - **Auto-Stop**: The alert stops **immediately** when you plug in/unplug the charger, even if the battery percentage hasn't crossed the threshold yet.
-- **Voice Notifications**: Uses Windows built-in Text-to-Speech for clear audio alerts.
+- **Voice Notifications**: Uses Windows built-in Text-to-Speech for clear audio alerts. On Android the voice can be chosen in Settings - gender, pitch and speed, with a test button - and the spoken alerts use it.
 - **Native Windows Toasts**: Alerts appear as real Windows 10/11 Action Center notifications (the same style as Outlook/Teams). They persist in the Action Center so you don't miss them.
 - **System Tray Icon**: Uses the battery-themed application icon; tooltip shows current percentage and charging status.- **Fully Configurable**: Customize the High threshold, Low threshold, and Repeat interval via the Settings window.
 - **Auto-Start**: Registers itself to launch automatically when you sign into Windows (on first run).
@@ -72,10 +72,10 @@ Both are built and tested automatically on every push and pull request by GitHub
 - **Automatic Update Check**: Notifies you when a newer version is available and offers a one-click link to the download page.
 - **Snooze**: Temporarily silence alerts for 30 minutes or 1 hour. Useful during meetings or presentations. Alerts resume automatically when the snooze expires. Snoozing silences the reminders only - smart plug control keeps running.
 - **Diagnostic logging**: Optional toggle in Settings for troubleshooting.
-- **Battery report**: Records periodic readings locally and turns them into a report - where the time went (ideal zone, above, below), a drain rate with an estimate of how long until the low threshold, an estimated annual wear from your habits, and the last seven days as a strip. No cloud, no account.
+- **Battery report**: Records periodic readings locally and turns them into a report - where the time went (ideal zone, above, below), a drain rate with an estimate of how long until the low threshold, an estimated annual wear from your habits, and the last seven days, one line per day with the average, lowest and highest reading. Values are written as numbers, not drawn as bars, so they can be read at a glance. No cloud, no account.
 - **Quiet hours / Focus Assist aware**: Silence audible alerts during a configurable daily window or while Windows Focus Assist is on (the notification still appears).
 - **Charge-limit integration**: On supported laptops (Lenovo, Dell, ASUS), set a battery charge limit (e.g. 80%) straight from the tray menu.
-- **Sleep-aware plug control (optional)**: switch the plug off when the laptop sleeps, hibernates or shuts down, and put it back the way it was on wake or next start - so a sleeping laptop is never left charging at 100%.
+- **Sleep-aware plug control (optional)**: switch the plug off when the laptop sleeps, hibernates or shuts down, so a sleeping laptop is never left charging at 100%. Nothing is remembered across sleep: on return the app reads the battery and the relay and decides again from what is actually true, which cannot go stale.
 - **Smart plug control (optional)**: Point the app at a [Tuya](https://www.google.com/search?q=tuya+smart+plug+what+is) Wi-Fi socket, put your charger on it, and it switches the socket **off** at your high threshold and **on** at your low threshold. The alerts stop being a reminder and become an action - useful when the laptop charges overnight or while you are away. Separate thresholds from the alerts, so changing when you are told never changes when it acts. Works on both Windows and Android; see [docs/smart-plug.md](docs/smart-plug.md).
 ---
 

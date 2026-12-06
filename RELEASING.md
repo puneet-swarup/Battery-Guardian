@@ -108,4 +108,13 @@ Windows code signing is separate and not part of CI — see
 | Android job failed at "Build release APK" | keystore secrets missing or wrong — the keystore decodes to an empty file |
 | Windows version is `0.0.0-alpha.0` | the checkout had no tags; `fetch-depth: 0` is required |
 | release has no APK | the Android job failed before "Upload release APK" |
-| release has no AAB | "Build and Sign Android Release" failed, usually at the keystore decode |
+| release has no AAB | "Build and Sign Android Release" failed. Check that job's log first: at v2.8.1 the cause was Maven Central answering `429 Too Many Requests` during `bundleRelease`, not the keystore. That workflow now caches Gradle, so a cold resolve should not happen again. |
+
+## A release is not done until all four assets exist
+
+Three workflows write to one release and none waits for the others, so a release can
+publish while an asset is still missing - which is what happened at v2.8.1. The
+`verify-release` job in `build.yml` exists for that: it waits for the APK, the AAB and
+both zips, and fails the build if any is absent after ten minutes. If it goes red, the
+release is incomplete; re-run the failed workflow rather than editing the release by
+hand.
