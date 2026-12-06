@@ -30,9 +30,6 @@ namespace BatteryGuardian
  public bool SmartPlugEnabled { get; set; } = false;
  // The plug uses the same High/Low levels as the alerts. It had its own pair,
  // which let the app alert at one level and switch at another.
- /// <summary>BCP-47 tag of the chosen UI language; empty means English.</summary>
- public string LanguageTag { get; set; } = string.Empty;
-
  public string SmartPlugDeviceId { get; set; } = string.Empty;
  public string SmartPlugHost { get; set; } = string.Empty;
  public int SmartPlugPort { get; set; } = 6668;

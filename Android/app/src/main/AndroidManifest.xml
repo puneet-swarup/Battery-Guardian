@@ -61,13 +61,13 @@
         <activity
             android:name=".ui.LanguageActivity"
             android:exported="false"
-            android:label="@string/settings_language_title"
+            android:label="Language and voice"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
             android:name=".ui.ReportActivity"
             android:exported="false"
-            android:label="@string/report_title"
+            android:label="Battery report"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
@@ -144,20 +144,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
         </receiver>
-
-
-        <!--
-          Persists the chosen language below API 33, where the platform does not
-          store a per-app locale for us. Without this the choice is lost on restart.
-        -->
-        <service
-            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
-            android:enabled="false"
-            android:exported="false">
-            <meta-data
-                android:name="autoStoreLocales"
-                android:value="true" />
-        </service>
 
     </application>
 

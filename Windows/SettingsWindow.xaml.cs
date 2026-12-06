@@ -37,17 +37,6 @@ namespace BatteryGuardian
             IdealZoneLowBox.Text = Settings.IdealZoneLowPercent.ToString();
             IdealZoneHighBox.Text = Settings.IdealZoneHighPercent.ToString();
 
-            // The picker reflects the saved tag; an unknown or empty tag means English.
-            foreach (System.Windows.Controls.ComboBoxItem item in LanguageBox.Items)
-            {
-                if (string.Equals(item.Tag as string, Settings.LanguageTag, StringComparison.OrdinalIgnoreCase))
-                {
-                    LanguageBox.SelectedItem = item;
-                    break;
-                }
-            }
-            if (LanguageBox.SelectedItem == null) LanguageBox.SelectedIndex = 0;
-
             QuietHoursEnabledCheckBox.IsChecked = Settings.QuietHoursEnabled;
             QuietStartBox.Text = TimeOfDayText.Format(Settings.QuietHoursStartMinutes);
             QuietEndBox.Text = TimeOfDayText.Format(Settings.QuietHoursEndMinutes);
@@ -78,31 +67,13 @@ namespace BatteryGuardian
                 !int.TryParse(LowThresholdBox.Text, out int low) ||
                 !int.TryParse(RepeatIntervalBox.Text, out int repeatSec) || repeatSec <= 0)
             {
-                Warn(Strings.WarnInvalidNumbers);
+                Warn("Please enter valid numeric values for the alert settings.");
                 return;
-            }
-
-            if (LanguageBox.SelectedItem is System.Windows.Controls.ComboBoxItem chosen)
-            {
-                var tag = (chosen.Tag as string) ?? string.Empty;
-                if (!string.Equals(tag, Settings.LanguageTag, StringComparison.OrdinalIgnoreCase))
-                {
-                    Settings.LanguageTag = tag;
-                    // Applied now, because the tab tells the user it applies to this
-                    // window immediately. The main window cannot be reloaded in place,
-                    // and the note says so.
-                    Strings.ApplyCulture(tag);
-                    System.Windows.MessageBox.Show(
-                        Strings.SettingsLanguageRestartNote,
-                        Strings.SettingsTabLanguage,
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Information);
-                }
             }
 
             if (low >= high)
             {
-                Warn(Strings.WarnLowBelowHigh);
+                Warn("Low threshold must be strictly lower than High threshold.");
                 return;
             }
 
@@ -110,26 +81,26 @@ namespace BatteryGuardian
                 !int.TryParse(IdealZoneHighBox.Text, out int idealHigh) ||
                 idealLow < 0 || idealHigh > 100 || idealLow >= idealHigh)
             {
-                Warn(Strings.WarnIdealZone);
+                Warn("Ideal zone must be two numbers between 0 and 100, with the low value below the high value.");
                 return;
             }
 
             bool quietEnabled = QuietHoursEnabledCheckBox.IsChecked == true;
             if (!TimeOfDayText.TryParse(QuietStartBox.Text, out int quietStart))
             {
-                Warn(Strings.WarnQuietStart);
+                Warn("Quiet-hours start must be a time in HH:mm format (e.g. 22:00).");
                 return;
             }
 
             if (!TimeOfDayText.TryParse(QuietEndBox.Text, out int quietEnd))
             {
-                Warn(Strings.WarnQuietEnd);
+                Warn("Quiet-hours end must be a time in HH:mm format (e.g. 07:00).");
                 return;
             }
 
             if (quietEnabled && quietStart == quietEnd)
             {
-                Warn(Strings.WarnQuietSame);
+                Warn("Quiet-hours start and end must not be identical.");
                 return;
             }
 
@@ -171,7 +142,7 @@ namespace BatteryGuardian
                 }
                 catch (Exception ex)
                 {
-                    Warn(Strings.WarnKeyNotStored + ex.Message);
+                    Warn("The local key could not be stored: " + ex.Message);
                     return;
                 }
             }
@@ -300,7 +271,7 @@ namespace BatteryGuardian
 
         private static void Warn(string message)
         {
-            System.Windows.MessageBox.Show(message, Strings.TitleInvalidInput,
+            System.Windows.MessageBox.Show(message, "Invalid Input",
                 System.Windows.MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

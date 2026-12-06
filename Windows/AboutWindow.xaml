@@ -1,9 +1,8 @@
 <Window x:Class="BatteryGuardian.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
-        Title="{x:Static local:Strings.X01}"
+        Title="About Battery Guardian"
         Height="Auto"
         Width="440"
         SizeToContent="Height"
@@ -24,7 +23,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="{x:Static local:Strings.BrandName}"
+                   Text="Battery Guardian"
                    FontSize="24"
                    FontWeight="Bold"
                    HorizontalAlignment="Center"
@@ -39,7 +38,7 @@
                    Margin="0,0,0,20"/>
 
         <StackPanel Grid.Row="2" Margin="0,0,0,18">
-            <TextBlock Text="{x:Static local:Strings.X03}"
+            <TextBlock Text="A lightweight utility that protects battery health by telling you when to plug in or unplug - and, with a Tuya smart plug, by switching the charger itself."
                        TextWrapping="Wrap"
                        FontSize="13"
                        HorizontalAlignment="Center"
@@ -58,7 +57,7 @@
 
             <TextBlock HorizontalAlignment="Center" FontSize="12">
                 <Hyperlink Click="TuyaLink_Click"
-                           ToolTip="{x:Static local:Strings.TipGoogleSearch}">
+                           ToolTip="Opens a Google search in your browser">
                     What is a Tuya smart plug?
                 </Hyperlink>
             </TextBlock>
@@ -87,14 +86,14 @@
 
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
             <Button x:Name="GitHubButton"
-                    Content="{x:Static local:Strings.X04}"
+                    Content="GitHub Repository"
                     Width="140"
                     Height="30"
                     FontSize="12"
                     Margin="0,0,8,0"
                     Click="GitHubButton_Click"/>
             <Button x:Name="ReleasesButton"
-                    Content="{x:Static local:Strings.X05}"
+                    Content="Latest Release"
                     Width="140"
                     Height="30"
                     FontSize="12"
@@ -102,7 +101,7 @@
         </StackPanel>
 
         <Button Grid.Row="7"
-                Content="{x:Static local:Strings.X06}"
+                Content="Close"
                 Width="100"
                 Height="30"
                 FontSize="13"

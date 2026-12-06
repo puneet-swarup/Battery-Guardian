@@ -1,7 +1,5 @@
 package com.puneet.batteryguardian.core
 
-import com.puneet.batteryguardian.R
-
 import com.puneet.batteryguardian.domain.signals.BatteryBand
 import com.puneet.batteryguardian.domain.signals.ThresholdMonitor
 import com.puneet.batteryguardian.domain.signals.ThresholdPair
@@ -26,8 +24,7 @@ class AlertEvaluatorTest {
         val state = AlertEvaluator.evaluate(96, band(96, 95, 15), isOnAcPower = true)
         assertTrue(state.highAlertShouldBeActive)
         assertFalse(state.lowAlertShouldBeActive)
-        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
-        assertEquals(96, state.batteryPercent)
+        assertTrue(state.highAlertMessage.contains("96%"))
     }
 
     @Test
@@ -53,8 +50,7 @@ class AlertEvaluatorTest {
         val state = AlertEvaluator.evaluate(14, band(14, 95, 15), isOnAcPower = false)
         assertFalse(state.highAlertShouldBeActive)
         assertTrue(state.lowAlertShouldBeActive)
-        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
-        assertEquals(14, state.batteryPercent)
+        assertTrue(state.lowAlertMessage.contains("14%"))
     }
 
     @Test
@@ -79,7 +75,7 @@ class AlertEvaluatorTest {
     fun `no alert in the safe middle band`() {
         val state = AlertEvaluator.evaluate(50, band(50, 95, 15), isOnAcPower = false)
         assertFalse(state.anyActive)
-        assertEquals(0, state.activeAlertRes)
+        assertEquals("", state.activeMessage)
     }
 
     @Test
@@ -88,11 +84,10 @@ class AlertEvaluatorTest {
         val state = AlertState(
             highAlertShouldBeActive = true,
             lowAlertShouldBeActive = true,
-            highAlertRes = 1,
-            lowAlertRes = 2,
-            batteryPercent = 50
+            highAlertMessage = "HIGH",
+            lowAlertMessage = "LOW"
         )
-        assertEquals(1, state.activeAlertRes)
+        assertEquals("HIGH", state.activeMessage)
     }
 
     // ---- Additional edge-case coverage ----
@@ -121,16 +116,14 @@ class AlertEvaluatorTest {
     fun `zero percent on battery fires low alert`() {
         val state = AlertEvaluator.evaluate(0, band(0), isOnAcPower = false)
         assertTrue(state.lowAlertShouldBeActive)
-        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
-        assertEquals(0, state.batteryPercent)
+        assertTrue(state.lowAlertMessage.contains("0%"))
     }
 
     @Test
     fun `one hundred percent plugged in fires high alert`() {
         val state = AlertEvaluator.evaluate(100, band(100), isOnAcPower = true)
         assertTrue(state.highAlertShouldBeActive)
-        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
-        assertEquals(100, state.batteryPercent)
+        assertTrue(state.highAlertMessage.contains("100%"))
     }
 
     @Test
@@ -148,25 +141,22 @@ class AlertEvaluatorTest {
     }
 
     @Test
-    fun `inactive branches carry no string`() {
+    fun `inactive branches produce empty messages`() {
         val state = AlertEvaluator.evaluate(50, band(50), isOnAcPower = false)
-        assertEquals(0, state.highAlertRes)
-        assertEquals(0, state.lowAlertRes)
-        assertEquals(0, state.activeAlertRes)
+        assertEquals("", state.highAlertMessage)
+        assertEquals("", state.lowAlertMessage)
     }
 
     @Test
-    fun `the high alert points at the unplug string`() {
+    fun `high alert message contains actionable guidance`() {
         val state = AlertEvaluator.evaluate(97, band(97), isOnAcPower = true)
-        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
-        assertEquals(97, state.batteryPercent)
+        assertTrue(state.highAlertMessage.contains("unplugging", ignoreCase = true))
     }
 
     @Test
-    fun `the low alert points at the connect string`() {
+    fun `low alert message contains actionable guidance`() {
         val state = AlertEvaluator.evaluate(5, band(5), isOnAcPower = false)
-        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
-        assertEquals(5, state.batteryPercent)
+        assertTrue(state.lowAlertMessage.contains("connect", ignoreCase = true))
     }
 
     @Test

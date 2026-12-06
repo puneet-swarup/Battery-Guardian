@@ -29,14 +29,15 @@ namespace BatteryGuardian
         {
             if (stats.TotalEntries == 0)
             {
-                SummaryText.Text = Strings.RptEmpty;
-                DrainText.Text = Strings.RptEmptyExplain;
-                IdealLabel.Text = Strings.RptIdeal;
-                AboveLabel.Text = Strings.Format(nameof(Strings.RptAbove), highZone);
-                BelowLabel.Text = Strings.Format(nameof(Strings.RptBelow), lowZone);
+                SummaryText.Text = "No readings yet.";
+                DrainText.Text = "Leave the app running and the report fills in over a day or two.";
+                IdealLabel.Text = "In the ideal zone";
+                AboveLabel.Text = $"Above {highZone}%";
+                BelowLabel.Text = $"Below {lowZone}%";
                 WearText.Text = string.Empty;
-                LevelsText.Text = Strings.Format(nameof(Strings.RptLevelsHead), lowZone, highZone) +
-                    " " + Strings.RptLevelsEmptyNote;
+                LevelsText.Text =
+                    $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
+                    "Once there are readings, each zone shows how much time went into it.";
                 return;
             }
 
@@ -45,11 +46,11 @@ namespace BatteryGuardian
                 $"average {stats.AveragePercent}% · range {stats.MinPercent}–{stats.MaxPercent}%";
 
             DrainText.Text = stats.DrainRatePerHour is double rate
-                ? Strings.Format(nameof(Strings.RptDrainFmt), rate.ToString("0.#")) +
+                ? $"Draining about {rate:0.#}% per hour" +
                   (stats.EstimatedTimeToEmpty is TimeSpan left
                       ? $", so roughly {FormatDuration(left)} until {lowZone}%."
                       : ".")
-                : Strings.RptNoDrain;
+                : "No drain rate yet — the battery has not been discharging long enough to measure one.";
 
             double total = stats.TimeInIdealZone.TotalMinutes
                          + stats.TimeAboveHighZone.TotalMinutes
@@ -58,21 +59,23 @@ namespace BatteryGuardian
             // Each row states the duration and the share of recorded time. There is
             // no bar: a length in pixels told the user nothing they could read.
             IdealLabel.Text =
-                Strings.RptIdeal + $" ({lowZone}–{highZone}%): " +
+                $"In the ideal zone ({lowZone}–{highZone}%): " +
                 $"{FormatDuration(stats.TimeInIdealZone)} · {ShareOf(stats.TimeInIdealZone, total)} of the time";
             AboveLabel.Text =
-                Strings.Format(nameof(Strings.RptAboveHeld), highZone) +
+                $"Above {highZone}% — held full: " +
                 $"{FormatDuration(stats.TimeAboveHighZone)} · {ShareOf(stats.TimeAboveHighZone, total)} of the time";
             BelowLabel.Text =
-                Strings.Format(nameof(Strings.RptBelowRunning), lowZone) +
+                $"Below {lowZone}% — running out: " +
                 $"{FormatDuration(stats.TimeBelowLowZone)} · {ShareOf(stats.TimeBelowLowZone, total)} of the time";
 
-            LevelsText.Text = Strings.Format(nameof(Strings.RptLevelsNote), highZone, lowZone);
+            LevelsText.Text =
+                $"Levels: ideal zone {lowZone}–{highZone}% (from Settings). " +
+                $"Above {highZone}% the battery sits full; below {lowZone}% it is running out.";
 
             WearText.Text = stats.EstimatedAnnualWearPercent > 0
-                ? Strings.Format(nameof(Strings.RptWearFmt), stats.EstimatedAnnualWearPercent.ToString("0.##")) +
-                  " " + Strings.RptRoughGuide
-                : Strings.RptNoWear;
+                ? $"At these habits, roughly {stats.EstimatedAnnualWearPercent:0.##}% of capacity per year. " +
+                  "A rough guide, not a measurement."
+                : "No wear to report — the battery has stayed inside the ideal zone.";
 
             RenderDays(stats);
         }

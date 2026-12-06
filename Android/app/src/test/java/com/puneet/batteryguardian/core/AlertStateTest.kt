@@ -7,22 +7,16 @@ import org.junit.Test
 
 /**
  * Exhaustive unit tests for the pure [AlertState] data object, covering every
- * branch of [AlertState.anyActive] and [AlertState.activeAlertRes].
+ * branch of [AlertState.anyActive] and [AlertState.activeMessage].
  */
 class AlertStateTest {
 
     private fun state(high: Boolean, low: Boolean) = AlertState(
         highAlertShouldBeActive = high,
         lowAlertShouldBeActive = low,
-        highAlertRes = HIGH_RES,
-        lowAlertRes = LOW_RES,
-        batteryPercent = 50
+        highAlertMessage = "HIGH",
+        lowAlertMessage = "LOW"
     )
-
-    private companion object {
-        const val HIGH_RES = 101
-        const val LOW_RES = 202
-    }
 
     @Test
     fun `anyActive is false when no alerts are active`() {
@@ -40,23 +34,23 @@ class AlertStateTest {
     }
 
     @Test
-    fun `activeAlertRes is zero when nothing is active`() {
-        assertEquals(0, state(high = false, low = false).activeAlertRes)
+    fun `activeMessage is empty when nothing is active`() {
+        assertEquals("", state(high = false, low = false).activeMessage)
     }
 
     @Test
-    fun `activeAlertRes returns high message when only high is active`() {
-        assertEquals(HIGH_RES, state(high = true, low = false).activeAlertRes)
+    fun `activeMessage returns high message when only high is active`() {
+        assertEquals("HIGH", state(high = true, low = false).activeMessage)
     }
 
     @Test
-    fun `activeAlertRes returns low message when only low is active`() {
-        assertEquals(LOW_RES, state(high = false, low = true).activeAlertRes)
+    fun `activeMessage returns low message when only low is active`() {
+        assertEquals("LOW", state(high = false, low = true).activeMessage)
     }
 
     @Test
-    fun `activeAlertRes prefers high when both are active`() {
-        assertEquals(HIGH_RES, state(high = true, low = true).activeAlertRes)
+    fun `activeMessage prefers high when both are active`() {
+        assertEquals("HIGH", state(high = true, low = true).activeMessage)
     }
 
     @Test

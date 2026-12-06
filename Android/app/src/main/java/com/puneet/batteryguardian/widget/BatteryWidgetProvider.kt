@@ -11,7 +11,6 @@ import android.widget.RemoteViews
 import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.battery.BatteryReader
 import com.puneet.batteryguardian.ui.MainActivity
-import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Home-screen widget showing live battery level, status and (where available)
@@ -61,10 +60,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.widget_battery)
                 views.setTextViewText(R.id.widget_level, state.levelText)
-                views.setTextViewText(
-                    R.id.widget_status,
-                    LocaleResources.string(context, state.statusRes)
-                )
+                views.setTextViewText(R.id.widget_status, state.statusText)
 
                 if (state.healthText != null) {
                     views.setTextViewText(R.id.widget_health, state.healthText)

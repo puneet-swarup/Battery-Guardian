@@ -10,7 +10,6 @@ import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.notify.AlertSink
 import java.time.Instant
-import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Central alert state machine. It receives battery snapshots, decides whether an
@@ -75,13 +74,7 @@ class AlertCoordinator(
         highAlertActive = state.highAlertShouldBeActive
         lowAlertActive = state.lowAlertShouldBeActive
 
-        // Resolved here, where a Context exists, so the alert is in the language the
-        // user chose rather than in English.
-        val message = if (state.activeAlertRes != 0) {
-            LocaleResources.string(context, state.activeAlertRes, state.batteryPercent)
-        } else {
-            ""
-        }
+        val message = state.activeMessage
 
         if (!highAlertActive && !lowAlertActive) {
             // No active alert: reset repeat bookkeeping.

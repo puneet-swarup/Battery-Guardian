@@ -7,42 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.8.0] - 2026-12-06
-
-### Added
-- **Hindi, on both apps.** Most user-visible strings come from the platform's own resource system: `res/values-hi/strings.xml` on Android, `Strings.hi.resx` on Windows. The language picker is in Settings on both, and on Android 13+ the app also appears in the system's App Languages screen.
-  - Android: 168 of 172 keys translated; the four that are not are the product name, marked `translatable="false"`. Tamil is **not** included: its translation file covers 18 of 172 keys, and a partial language file is the failure this release exists to prevent.
-  - Windows: 130 keys, English and Hindi, no gaps.
-  - Voice: the alert speech follows the chosen language on both platforms.
-
-### Removed
-- **The runtime translation system from 2.7.0**: `Translator`, `BundleRepository`, `BundleCatalogue`, `TranslationBundle` and the download UI. It was built to avoid packaging translations and cost a thousand lines of lookup, validation and fallback code that most screens never used. The platform mechanism replaced it. `VoicePreference` was not part of it and moved to `voice/`.
-
-### Fixed (found by review before release)
-- The alert text was built as a Kotlin string, so the one thing a user reads in the shade and hears spoken stayed English in every language.
-- Below Android 13, notifications, the widget and receivers resolved English whatever the user picked; they go through `createConfigurationContext` now.
-- Both apps indexed an empty locale list on the default English path.
-- The 2.7.x language migration re-applied itself on every launch, so a user who chose English was put back on Hindi each start.
-- The Windows picker saved a language and applied nothing, while its own note said it applied immediately.
-- Notification channel names were hardcoded, and the picker claimed re-creating a channel renames it - it does not.
-- The report screen on Android was entirely English.
-
-### Known gaps
-These were found by review after the release was cut, and are stated here rather than
-left for a user to discover:
-
-- **Windows speech has no voice-per-language selection.** Android has gender, pitch
-  and rate; Windows uses the system default voice. The alert *text* is Hindi; the
-  voice reading it may not be.
-- **Some strings are still English in Hindi mode.** The Android language screen's own
-  title, its voice-status sentences and the charge-limit guidance; the Windows about
-  window, four tray items and their tooltips, the Windows report body, and several
-  validation messages. The guards that were meant to catch these only scan layouts
-  and XAML, so they could not.
-- **Notification channel names** are resolved before the app locale is applied, so
-  they stay English.
-- **`translations/`** in the repository is stale: 18 keys against 172, read by nothing.
-
 ## [2.7.2] - 2026-12-02
 
 ### Changed

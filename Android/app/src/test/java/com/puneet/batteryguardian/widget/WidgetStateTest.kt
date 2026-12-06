@@ -6,7 +6,6 @@ import com.puneet.batteryguardian.battery.BatteryStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.puneet.batteryguardian.R
 
 /**
  * Tests for the widget's pure presentation logic. No Android widget framework is
@@ -44,19 +43,19 @@ class WidgetStateTest {
     @Test
     fun `charging snapshot shows charging status`() {
         val state = WidgetState.from(snapshot(charging = true, onAc = true))
-        assertEquals(R.string.widget_charging, state.statusRes)
+        assertEquals(WidgetState.STATUS_CHARGING, state.statusText)
     }
 
     @Test
     fun `full snapshot shows charging status`() {
         val state = WidgetState.from(snapshot(full = true, onAc = true))
-        assertEquals(R.string.widget_charging, state.statusRes)
+        assertEquals(WidgetState.STATUS_CHARGING, state.statusText)
     }
 
     @Test
     fun `discharging snapshot shows on battery status`() {
         val state = WidgetState.from(snapshot(onAc = false))
-        assertEquals(R.string.widget_not_charging, state.statusRes)
+        assertEquals(WidgetState.STATUS_ON_BATTERY, state.statusText)
     }
 
     @Test

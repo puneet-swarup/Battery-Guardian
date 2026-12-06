@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Battery Guardian</string>
+    <string name="app_name">Battery Guardian</string>
 
     <!-- Main screen -->
-    <string name="main_title" translatable="false">Battery Guardian</string>
+    <string name="main_title">Battery Guardian</string>
     <string name="main_subtitle">Protects your battery from high and low charge stress</string>
     <string name="battery_level_label">Battery level</string>
     <string name="battery_status_label">Status</string>
@@ -74,7 +74,7 @@
     <string name="notification_channel_description">High and low battery warnings</string>
     <string name="notification_channel_service_name">Monitoring service</string>
     <string name="notification_channel_service_description">Keeps battery monitoring running in the background</string>
-    <string name="notification_title" translatable="false">Battery Guardian</string>
+    <string name="notification_title">Battery Guardian</string>
     <string name="notification_service_title">Battery Guardian is monitoring</string>
     <string name="notification_service_text_fmt">Battery at %1$d%% · %2$s</string>
     <string name="notification_action_snooze">Snooze</string>
@@ -94,7 +94,7 @@
     <string name="update_open_release_button">Open release page</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_name" translatable="false">Battery Guardian</string>
+    <string name="widget_name">Battery Guardian</string>
     <string name="widget_description">Live battery level, status and health</string>
     <string name="widget_level_fmt">%1$d%%</string>
     <string name="widget_level_unknown">--</string>
@@ -147,62 +147,4 @@
     <string name="health_tts_missing_message">Spoken alerts are enabled, but no TTS engine is installed. Install one or turn off \'Speak alert\'.</string>
     <string name="health_service_restarted">Monitoring service was restarted</string>
     <string name="voice_sample">This is how the charge alerts will sound.</string>
-    <string name="language_use">Use</string>
-    <string name="language_in_use">In use</string>
-    <plurals name="language_available_count">
-        <item quantity="one">%1$d language available in this build</item>
-        <item quantity="other">%1$d languages available in this build</item>
-    </plurals>
-    <string name="language_heading">Language</string>
-    <string name="language_explain">Translations are part of the app, so they work offline. English is always available.</string>
-    <string name="voice_heading">Voice</string>
-    <string name="voice_explain">Used for the spoken charge alerts. The voices offered come from your device\'s speech engine.</string>
-    <string name="voice_any">Any</string>
-    <string name="voice_female">Female</string>
-    <string name="voice_male">Male</string>
-    <string name="voice_pitch">Pitch</string>
-    <string name="voice_speed">Speed</string>
-    <string name="voice_test">Test the voice</string>
-    <string name="report_where_time">Where the time went</string>
-    <string name="report_last_days">Last seven days</string>
-    <string name="report_days_explain">One line per day: the average charge, and the lowest and highest reading that day.</string>
-    <string name="report_clear_history">Clear history</string>
-    <string name="report_close">Close</string>
-    <string name="settings_language_title">Language and voice</string>
-    <string name="settings_language_summary">Choose the language for the app, and the voice for spoken alerts</string>
-    <string name="settings_plug_title">Smart Plug (Tuya)</string>
-    <string name="settings_plug_enable">Enable smart-plug control</string>
-    <string name="settings_plug_enable_summary">Automatically switch the Tuya plug by battery level</string>
-    <string name="settings_plug_device_id">Device ID</string>
-    <string name="settings_plug_host">Device IP address</string>
-    <string name="settings_plug_key">Local Key</string>
-    <string name="settings_plug_key_summary">Stored securely in the Android Keystore</string>
-    <string name="settings_plug_port">Port</string>
-    <string name="settings_plug_dp">Relay datapoint</string>
-    <string name="settings_plug_levels_note">The plug follows the High and Low levels under Alerts.</string>
-    <string name="settings_plug_levels_title">Switch levels</string>
-    <string name="report_title">Battery report</string>
-    <string name="report_unreadable">The report could not be read.</string>
-    <string name="report_empty_title">No readings yet.</string>
-    <string name="report_empty_explain">Leave the app running and the report fills in over a day or two.</string>
-    <string name="report_zone_ideal">In the ideal zone</string>
-    <string name="report_zone_above_short">Above %1$d%%</string>
-    <string name="report_zone_below_short">Below %1$d%%</string>
-    <string name="report_levels_empty">Levels: ideal zone %1$d–%2$d%% (from Settings). Once there are readings, each zone shows how much time went into it.</string>
-    <string name="report_drain_fmt">Draining about %1$s%% per hour, so roughly %2$s until %3$d%%.</string>
-    <string name="report_drain_none">No drain rate yet — the battery has not been discharging long enough to measure one.</string>
-    <string name="report_zone_above">Above %1$d%% — the battery is full and being held there</string>
-    <string name="report_zone_below">Below %1$d%% — the battery is running out</string>
-    <string name="report_share_fmt">%1$s · %2$s of the time</string>
-    <string name="report_wear_fmt">At these habits, roughly %1$s%% of capacity per year. A rough guide, not a measurement.</string>
-    <string name="report_wear_none">No wear to report — the battery has stayed inside the ideal zone.</string>
-    <string name="report_clear_title">Clear history?</string>
-    <string name="report_clear_message">The recorded readings are deleted. The report starts again from empty.</string>
-    <string name="report_clear_confirm">Clear</string>
-    <string name="report_cancel">Cancel</string>
-    <string name="report_day_fmt">%1$s — average %2$d%%, lowest %3$d%%, highest %4$d%%</string>
-    <plurals name="report_summary_fmt">
-        <item quantity="one">%1$d readings over %2$d day · average %3$d%% · range %4$d–%5$d%%</item>
-        <item quantity="other">%1$d readings over %2$d days · average %3$d%% · range %4$d–%5$d%%</item>
-    </plurals>
 </resources>

@@ -13,7 +13,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
-import androidx.appcompat.app.AppCompatDelegate
 import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.voice.VoiceGender
 import com.puneet.batteryguardian.voice.VoiceSelector
@@ -24,7 +23,6 @@ import com.puneet.batteryguardian.data.DiagnosticLog
 import com.puneet.batteryguardian.data.Settings
 import com.puneet.batteryguardian.ui.MainActivity
 import java.util.Locale
-import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Delivers an alert through every channel the user has enabled: notification,
@@ -61,11 +59,7 @@ class AlertNotifier(private val context: Context) : AlertSink {
                     // English alert. Language comes first, then the voice that
                     // matches it, then pitch and speed.
                     val settings = SettingsRepository(context).load()
-                    // The app locale, which is what the picker sets. Settings.languageTag
-                    // is a leftover from the removed bundle system and nothing writes it,
-                    // so reading it here meant a Hindi user was spoken to in English.
-                    val chosen = LocaleResources.chosenLocale()
-                    val locale = chosen ?: Locale.getDefault()
+                    val locale = Locale.getDefault()
 
                     val result = tts?.setLanguage(locale)
                     val effectiveLocale = if (result == TextToSpeech.LANG_MISSING_DATA ||
@@ -156,7 +150,7 @@ class AlertNotifier(private val context: Context) : AlertSink {
 
             val notification = NotificationCompat.Builder(context, NotificationChannels.ALERTS)
                 .setSmallIcon(R.drawable.ic_battery_alert)
-                .setContentTitle(LocaleResources.string(context, R.string.notification_title))
+                .setContentTitle(context.getString(R.string.notification_title))
                 .setContentText(message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

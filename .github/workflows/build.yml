@@ -58,13 +58,13 @@ jobs:
         Copy-Item Windows\install.bat,Windows\install.ps1,Windows\uninstall.bat,Windows\uninstall.ps1 PublishOutput-FDD\ -Force
 
     - name: Upload Self-Contained Artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v5
       with:
         name: BatteryGuardian-x64-SelfContained
         path: PublishOutput
 
     - name: Upload Framework-Dependent Artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v5
       with:
         name: BatteryGuardian-x64-FrameworkDependent
         path: PublishOutput-FDD
@@ -79,7 +79,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v5
 
       # GitHub's generated notes only list merged pull requests. This project
       # pushes straight to main, so they came out as a bare compare link while

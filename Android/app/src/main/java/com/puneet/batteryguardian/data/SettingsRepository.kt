@@ -28,7 +28,6 @@ class SettingsRepository(context: Context) {
         diagnosticLoggingEnabled = prefs.getBoolean(KEY_DIAG, false),
         snoozedUntilUtc = readInstant(KEY_SNOOZE_UNTIL),
         monitoringEnabled = prefs.getBoolean(KEY_MONITORING, false),
-        languageTag = prefs.getString(KEY_LANGUAGE, "") ?: "",
         voiceGender = prefs.getString(KEY_VOICE_GENDER, "ANY") ?: "ANY",
         voicePitch = prefs.getFloat(KEY_VOICE_PITCH, 1.0f),
         voiceRate = prefs.getFloat(KEY_VOICE_RATE, 1.0f),
@@ -62,7 +61,6 @@ class SettingsRepository(context: Context) {
             putBoolean(KEY_DIAG, settings.diagnosticLoggingEnabled)
             putInstant(KEY_SNOOZE_UNTIL, settings.snoozedUntilUtc)
             putBoolean(KEY_MONITORING, settings.monitoringEnabled)
-            putString(KEY_LANGUAGE, settings.languageTag)
             putString(KEY_VOICE_GENDER, settings.voiceGender)
             putFloat(KEY_VOICE_PITCH, settings.voicePitch)
             putFloat(KEY_VOICE_RATE, settings.voiceRate)
@@ -80,18 +78,6 @@ class SettingsRepository(context: Context) {
  putInt(KEY_SP_PORT, settings.smartPlugPort)
  putInt(KEY_SP_DP, settings.smartPlugRelayDp)
  putString(KEY_SP_PROTO, settings.smartPlugProtocolVersion)
-        }
-    }
-
-    /**
-     * Clears the 2.7.x language field after it has been migrated.
-     *
-     * It is a one-time migration, not a live setting: the language lives in the
-     * platform's per-app locale now.
-     */
-    fun clearLegacyLanguageTag() {
-        if (prefs.getString(KEY_LANGUAGE, "")?.isNotEmpty() == true) {
-            prefs.edit().putString(KEY_LANGUAGE, "").apply()
         }
     }
 
@@ -128,7 +114,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_DIAG = "diagnostic_logging"
         private const val KEY_SNOOZE_UNTIL = "snoozed_until"
         private const val KEY_MONITORING = "monitoring_enabled"
-        private const val KEY_LANGUAGE = "language_tag"
         private const val KEY_VOICE_GENDER = "voice_gender"
         private const val KEY_VOICE_PITCH = "voice_pitch"
         private const val KEY_VOICE_RATE = "voice_rate"

@@ -100,7 +100,6 @@ namespace BatteryGuardian.Tests
                 "PlugEnabledCheckBox", "PlugSleepCheckBox", "PlugDeviceIdBox", "PlugHostBox",
                 "PlugPortBox", "PlugRelayDpBox", "PlugKeyBox", "TestPlugButton", "PlugStatusText",
                 "CheckForUpdatesCheckBox", "DiagnosticLoggingCheckBox",
-                "LanguageBox", "LanguageNote",
             };
 
             var declared = ControlNames(WindowXaml()).ToHashSet(StringComparer.Ordinal);

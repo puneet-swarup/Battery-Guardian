@@ -12,7 +12,8 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/language_heading"
+            android:layout_marginTop="20dp"
+            android:text="Voice"
             android:textStyle="bold"
             android:textSize="16sp" />
 
@@ -20,44 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="@string/language_explain"
-            android:textSize="12sp"
-            android:textColor="?android:attr/textColorSecondary" />
-
-        <LinearLayout
-            android:id="@+id/languageList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical" />
-
-        <TextView
-            android:id="@+id/languageStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="12sp"
-            android:textColor="?android:attr/textColorSecondary" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="20dp"
-            android:background="#DDDDDD" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/voice_heading"
-            android:textStyle="bold"
-            android:textSize="16sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/voice_explain"
+            android:text="Used for the spoken charge alerts. The voices offered come from your device\'s speech engine."
             android:textSize="12sp"
             android:textColor="?android:attr/textColorSecondary" />
 
@@ -72,19 +36,19 @@
                 android:id="@+id/voiceAny"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/voice_any" />
+                android:text="Any" />
 
             <RadioButton
                 android:id="@+id/voiceFemale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/voice_female" />
+                android:text="Female" />
 
             <RadioButton
                 android:id="@+id/voiceMale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/voice_male" />
+                android:text="Male" />
         </RadioGroup>
 
         <TextView
@@ -92,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/voice_pitch" />
+            android:text="Pitch" />
 
         <SeekBar
             android:id="@+id/pitchBar"
@@ -106,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/voice_speed" />
+            android:text="Speed" />
 
         <SeekBar
             android:id="@+id/rateBar"
@@ -128,6 +92,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/voice_test" />
+            android:text="Test the voice" />
     </LinearLayout>
 </ScrollView>

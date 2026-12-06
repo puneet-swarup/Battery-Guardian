@@ -22,8 +22,6 @@ data class Settings(
     val monitoringEnabled: Boolean = false,
 
     // ---- Language and voice ----
-    /** BCP-47 tag of the language bundle in use, or empty for English. */
-    val languageTag: String = "",
     /** "ANY", "FEMALE" or "MALE" - see VoiceGender. */
     val voiceGender: String = "ANY",
     /** Speech pitch, 0.5 to 2.0. */
