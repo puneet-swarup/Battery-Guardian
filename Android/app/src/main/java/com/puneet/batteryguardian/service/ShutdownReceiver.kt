@@ -21,7 +21,13 @@ import kotlin.concurrent.thread
 class ShutdownReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_SHUTDOWN) return
+        // Some OEMs send their own quick-boot action instead of ACTION_SHUTDOWN.
+        // Left unhandled, the charger stays live at 100% overnight.
+        val action = intent.action
+        val shuttingDown = action == Intent.ACTION_SHUTDOWN ||
+            action == "android.intent.action.QUICKBOOT_POWEROFF" ||
+            action == "com.htc.intent.action.QUICKBOOT_POWEROFF"
+        if (!shuttingDown) return
 
         try {
             val repo = SettingsRepository(context)

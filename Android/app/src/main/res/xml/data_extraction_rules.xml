@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  See backup_rules.xml: settings and history transfer, the Tuya credentials do not,
+  because the key that decrypts them stays in the device's Keystore.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="tuya_credentials.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="tuya_credentials.xml" />
     </device-transfer>
 </data-extraction-rules>

@@ -251,7 +251,23 @@ class BatteryMonitorService : Service() {
         stopSelf()
     }
 
+    /**
+     * Android 15+ stops a `dataSync` foreground service after 6 hours in 24, and
+     * kills the process if it does not stop itself. An always-on monitor runs into
+     * this on its first full day; stopping cleanly and letting the watchdog restart
+     * it is the only behaviour that does not crash.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        // log is lateinit; the timeout could in principle arrive before onCreate.
+        if (::log.isInitialized) log.writeAlways("MONITOR: foreground service timeout, stopping cleanly")
+        stopMonitoring()
+        stopSelf()
+    }
+
     override fun onDestroy() {
+        // The watchdog asks isRunning. If the system destroys the service and the
+        // process survives, leaving this true means nothing ever restarts it.
+        isRunning = false
         try {
             receiver?.let {
                 try {
@@ -324,7 +340,12 @@ class BatteryMonitorService : Service() {
      */
     private fun evaluateSmartPlug(snapshot: com.puneet.batteryguardian.battery.BatterySnapshot) {
  val settings = settingsRepository.load()
- val controller = smartPlugManager.controllerFor(settings) ?: return
+ // A key that cannot be parsed throws, and this runs inside a broadcast: the
+ // exception would escape onReceive and crash the app on every battery change.
+ // A bad key means "no plug", not "no app".
+ val controller = runCatching { smartPlugManager.controllerFor(settings) }
+  .onFailure { log.writeException("evaluateSmartPlug.controller", it) }
+  .getOrNull() ?: return
 
  // One reading, classified once, against the plug's own levels.
  val signal = ThresholdMonitor.evaluate(

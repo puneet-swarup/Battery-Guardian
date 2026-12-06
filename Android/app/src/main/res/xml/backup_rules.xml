@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings and history are worth restoring on a new device. The Tuya credentials are
+  not: they are encrypted with a key that lives in the device's Keystore, so a restored
+  copy can never be decrypted - the plug would silently stop working with no way to
+  tell why. Excluding them means a fresh install asks for the key once, which is honest.
+-->
 <full-backup-content>
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="tuya_credentials.xml" />
 </full-backup-content>
