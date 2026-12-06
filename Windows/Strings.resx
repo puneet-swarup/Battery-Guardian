@@ -71,7 +71,7 @@
     <value>Language</value>
   </data>
   <data name="SettingsLanguageExplain" xml:space="preserve">
-    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+    <value>Changing the language takes effect the next time Battery Guardian starts.</value>
   </data>
   <data name="SettingsLanguageRestartNote" xml:space="preserve">
     <value>Restart Battery Guardian to apply the language to the main window and the tray menu.</value>
@@ -224,7 +224,7 @@
     <value>Language</value>
   </data>
   <data name="X39" xml:space="preserve">
-    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+    <value>Changing the language takes effect the next time Battery Guardian starts.</value>
   </data>
   <data name="X40" xml:space="preserve">
     <value>English</value>
@@ -354,5 +354,44 @@
   </data>
   <data name="TitleChargeLimit" xml:space="preserve">
     <value>Charge limit</value>
+  </data>
+  <data name="HealthUnavailable" xml:space="preserve">
+    <value>Battery health: Unavailable</value>
+  </data>
+  <data name="HealthFmt" xml:space="preserve">
+    <value>Battery health: {0}% ({1})</value>
+  </data>
+  <data name="BatteryNa" xml:space="preserve">
+    <value>Battery: N/A</value>
+  </data>
+  <data name="StatusUnreadable" xml:space="preserve">
+    <value>Status: Unable to read power status</value>
+  </data>
+  <data name="StatusUnknown" xml:space="preserve">
+    <value>Status: Unknown</value>
+  </data>
+  <data name="StatusCharging" xml:space="preserve">
+    <value>Status: Charging</value>
+  </data>
+  <data name="StatusPluggedNotCharging" xml:space="preserve">
+    <value>Status: Plugged In (Not Charging)</value>
+  </data>
+  <data name="StatusNotCharging" xml:space="preserve">
+    <value>Status: Not Charging</value>
+  </data>
+  <data name="LastUpdatedFmt" xml:space="preserve">
+    <value>Last updated: {0}</value>
+  </data>
+  <data name="WordCharging" xml:space="preserve">
+    <value>Charging</value>
+  </data>
+  <data name="WordPluggedIn" xml:space="preserve">
+    <value>Plugged In</value>
+  </data>
+  <data name="WordNotCharging" xml:space="preserve">
+    <value>Not Charging</value>
+  </data>
+  <data name="WidgetHealthFmt" xml:space="preserve">
+    <value>Health: {0}%</value>
   </data>
 </root>

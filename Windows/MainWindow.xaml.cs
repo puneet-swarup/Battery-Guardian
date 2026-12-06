@@ -787,12 +787,12 @@ namespace BatteryGuardian
 
             if (_batteryHealth == null)
             {
-                BatteryHealthText.Text = "Battery health: Unavailable";
+                BatteryHealthText.Text = Strings.HealthUnavailable;
                 return;
             }
 
             BatteryHealthText.Text =
-                $"Battery health: {_batteryHealth.HealthPercent}% ({_batteryHealth.HealthLabel}) — " +
+                Strings.Format(nameof(Strings.HealthFmt), _batteryHealth.HealthPercent, _batteryHealth.HealthLabel) + " — " +
                 $"{_batteryHealth.FullChargeCapacityMwh:N0} / {_batteryHealth.DesignCapacityMwh:N0} mWh";
         }
 
@@ -808,10 +808,10 @@ namespace BatteryGuardian
         {
             if (!GetSystemPowerStatus(out SYSTEM_POWER_STATUS status))
             {
-                BatteryPercentageText.Text = "Battery: N/A";
-                ChargingStatusText.Text = "Status: Unable to read power status";
+                BatteryPercentageText.Text = Strings.BatteryNa;
+                ChargingStatusText.Text = Strings.StatusUnreadable;
                 EstimatedTimeText.Text = "";
-                LastUpdatedText.Text = $"Last updated: {DateTime.Now:T}";
+                LastUpdatedText.Text = Strings.Format(nameof(Strings.LastUpdatedFmt), DateTime.Now.ToString("T"));
                 return;
             }
 
@@ -823,20 +823,20 @@ namespace BatteryGuardian
                 : $"Battery: {status.BatteryLifePercent}%";
 
             string statusText;
-            if (status.BatteryFlag == BATTERY_FLAG_UNKNOWN) statusText = "Status: Unknown";
-            else if (isCharging) statusText = "Status: Charging";
-            else if (isOnAcPower) statusText = "Status: Plugged In (Not Charging)";
-            else statusText = "Status: Not Charging";
+            if (status.BatteryFlag == BATTERY_FLAG_UNKNOWN) statusText = Strings.StatusUnknown;
+            else if (isCharging) statusText = Strings.StatusCharging;
+            else if (isOnAcPower) statusText = Strings.StatusPluggedNotCharging;
+            else statusText = Strings.StatusNotCharging;
 
             BatteryPercentageText.Text = percentageText;
             ChargingStatusText.Text = statusText;
-            LastUpdatedText.Text = $"Last updated: {DateTime.Now:T}";
+            LastUpdatedText.Text = Strings.Format(nameof(Strings.LastUpdatedFmt), DateTime.Now.ToString("T"));
             EstimatedTimeText.Text = BuildEstimatedTimeText(status, isOnAcPower, isCharging);
 
             if (status.BatteryLifePercent != BATTERY_PERCENT_UNKNOWN)
             {
                 // CHANGED: ToolTipText instead of Text
-                string chargeWord = isCharging ? "Charging" : (isOnAcPower ? "Plugged In" : "Not Charging");
+                string chargeWord = isCharging ? Strings.WordCharging : (isOnAcPower ? Strings.WordPluggedIn : Strings.WordNotCharging);
                 string timeHint = "";
                 if (!isOnAcPower)
                 {

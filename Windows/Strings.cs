@@ -164,6 +164,20 @@ namespace BatteryGuardian
         public static string MsgPlugNotConfigured => Get(nameof(MsgPlugNotConfigured));
         public static string TitleChargeLimit => Get(nameof(TitleChargeLimit));
 
+        public static string HealthUnavailable => Get(nameof(HealthUnavailable));
+        public static string HealthFmt => Get(nameof(HealthFmt));
+        public static string BatteryNa => Get(nameof(BatteryNa));
+        public static string StatusUnreadable => Get(nameof(StatusUnreadable));
+        public static string StatusUnknown => Get(nameof(StatusUnknown));
+        public static string StatusCharging => Get(nameof(StatusCharging));
+        public static string StatusPluggedNotCharging => Get(nameof(StatusPluggedNotCharging));
+        public static string StatusNotCharging => Get(nameof(StatusNotCharging));
+        public static string LastUpdatedFmt => Get(nameof(LastUpdatedFmt));
+        public static string WordCharging => Get(nameof(WordCharging));
+        public static string WordPluggedIn => Get(nameof(WordPluggedIn));
+        public static string WordNotCharging => Get(nameof(WordNotCharging));
+        public static string WidgetHealthFmt => Get(nameof(WidgetHealthFmt));
+
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
         {

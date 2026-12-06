@@ -224,7 +224,7 @@
     <value>भाषा</value>
   </data>
   <data name="X39" xml:space="preserve">
-    <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के रीस्टार्ट होने तक अपनी वर्तमान भाषा बनाए रखती है।</value>
+    <value>भाषा बदलने पर वह Battery Guardian के अगली बार शुरू होने पर लागू होगी।</value>
   </data>
   <data name="X40" xml:space="preserve">
     <value>अंग्रेज़ी</value>
@@ -354,5 +354,44 @@
   </data>
   <data name="TitleChargeLimit" xml:space="preserve">
     <value>चार्ज लिमिट</value>
+  </data>
+  <data name="HealthUnavailable" xml:space="preserve">
+    <value>बैटरी की स्थिति: उपलब्ध नहीं</value>
+  </data>
+  <data name="HealthFmt" xml:space="preserve">
+    <value>बैटरी की स्थिति: {0}% ({1})</value>
+  </data>
+  <data name="BatteryNa" xml:space="preserve">
+    <value>बैटरी: N/A</value>
+  </data>
+  <data name="StatusUnreadable" xml:space="preserve">
+    <value>स्थिति: पावर की स्थिति पढ़ने में असमर्थ</value>
+  </data>
+  <data name="StatusUnknown" xml:space="preserve">
+    <value>स्थिति: अज्ञात</value>
+  </data>
+  <data name="StatusCharging" xml:space="preserve">
+    <value>स्थिति: चार्ज हो रही है</value>
+  </data>
+  <data name="StatusPluggedNotCharging" xml:space="preserve">
+    <value>स्थिति: प्लग इन है (चार्ज नहीं हो रही)</value>
+  </data>
+  <data name="StatusNotCharging" xml:space="preserve">
+    <value>स्थिति: चार्ज नहीं हो रही</value>
+  </data>
+  <data name="LastUpdatedFmt" xml:space="preserve">
+    <value>अंतिम अपडेट: {0}</value>
+  </data>
+  <data name="WordCharging" xml:space="preserve">
+    <value>चार्ज हो रही है</value>
+  </data>
+  <data name="WordPluggedIn" xml:space="preserve">
+    <value>प्लग इन है</value>
+  </data>
+  <data name="WordNotCharging" xml:space="preserve">
+    <value>चार्ज नहीं हो रही</value>
+  </data>
+  <data name="WidgetHealthFmt" xml:space="preserve">
+    <value>स्थिति: {0}%</value>
   </data>
 </root>
