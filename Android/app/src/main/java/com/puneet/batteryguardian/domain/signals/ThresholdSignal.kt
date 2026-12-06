@@ -20,7 +20,7 @@ data class ThresholdPair(
 
     /** Null when the pair can be used, otherwise what is wrong with it. */
     fun validationError(): String? {
-        if (low < 0 || high > 100) return "Thresholds must be within 0-100."
+        if (low < 0 || high > 100 || high < 0 || low > 100) return "Thresholds must be within 0-100."
         if (low >= high) return "Low threshold must be below high threshold."
         if (high - low < MINIMUM_GAP) return "Thresholds must be at least $MINIMUM_GAP points apart."
         if (margin < 0) return "The margin cannot be negative."

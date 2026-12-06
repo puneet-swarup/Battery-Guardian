@@ -118,11 +118,14 @@ jobs:
           path: ./artifact-fdd
 
       - name: Zip both variants
+        # The version goes in the name: without it every release ships two files
+        # called exactly the same thing, and a user cannot tell them apart in a
+        # downloads folder.
         run: |
           cd artifact-selfcontained
-          zip -r ../BatteryGuardian-x64-SelfContained.zip .
+          zip -r "../BatteryGuardian-x64-SelfContained-${GITHUB_REF_NAME}.zip" .
           cd ../artifact-fdd
-          zip -r ../BatteryGuardian-x64-FrameworkDependent.zip .
+          zip -r "../BatteryGuardian-x64-FrameworkDependent-${GITHUB_REF_NAME}.zip" .
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -131,8 +134,44 @@ jobs:
           name: Battery Guardian ${{ github.ref_name }}
           body_path: notes.md
           files: |
-            BatteryGuardian-x64-SelfContained.zip
-            BatteryGuardian-x64-FrameworkDependent.zip
+            BatteryGuardian-x64-SelfContained-*.zip
+            BatteryGuardian-x64-FrameworkDependent-*.zip
           draft: false
           prerelease: false
           generate_release_notes: false
+  # Three workflows write to one release: this one, android.yml and
+  # android-release.yml. Nothing waits on anything, so a release can publish with
+  # a missing asset - which is what happened at v2.8.1, where the AAB build failed
+  # and the release went out with three of its four files. This job is the check
+  # that was missing: it fails the build if the release is incomplete.
+  verify-release:
+    name: Verify the release has every asset
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Wait for every asset to be attached
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          expected="BatteryGuardian-android-${TAG}.apk BatteryGuardian-android-${TAG}.aab BatteryGuardian-x64-SelfContained-${TAG}.zip BatteryGuardian-x64-FrameworkDependent-${TAG}.zip"
+
+          for attempt in $(seq 1 40); do
+            assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | tr '\n' ' ')
+            missing=""
+            for want in $expected; do
+              case " $assets " in *" $want "*) ;; *) missing="$missing $want" ;; esac
+            done
+            if [ -z "$missing" ]; then
+              echo "All four assets are attached to $TAG."
+              exit 0
+            fi
+            echo "Attempt $attempt: still missing:$missing"
+            sleep 15
+          done
+
+          echo "::error::release $TAG is incomplete - missing:$missing"
+          exit 1

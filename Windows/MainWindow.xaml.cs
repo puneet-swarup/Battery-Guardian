@@ -722,15 +722,46 @@ namespace BatteryGuardian
         private void LoadSettings()
         {
             string settingsPath = GetSettingsPath();
-            if (File.Exists(settingsPath))
+            if (!File.Exists(settingsPath))
+            {
+                _settings = new Settings();
+                SaveSettings(_settings);
+                return;
+            }
+
+            // A settings file can be truncated by a crash or a full disk, and the
+            // old code let that exception escape: the app then failed on every
+            // launch with no way back except deleting the file by hand. Keep the
+            // unreadable copy, start from defaults, and say so in the log.
+            try
             {
                 string json = File.ReadAllText(settingsPath);
                 _settings = JsonSerializer.Deserialize<Settings>(json) ?? new Settings();
             }
-            else
+            catch (Exception ex)
             {
+                DiagnosticLog.WriteAlways($"SETTINGS: could not read {settingsPath}: {ex.Message}");
+                TryPreserveUnreadableSettings(settingsPath);
                 _settings = new Settings();
                 SaveSettings(_settings);
+            }
+        }
+
+        /// <summary>
+        /// Keeps the unreadable file beside the new one so the user can send it in a
+        /// bug report rather than losing it.
+        /// </summary>
+        private static void TryPreserveUnreadableSettings(string settingsPath)
+        {
+            try
+            {
+                string broken = settingsPath + ".unreadable";
+                File.Copy(settingsPath, broken, overwrite: true);
+                DiagnosticLog.WriteAlways($"SETTINGS: kept a copy at {broken}");
+            }
+            catch (Exception ex)
+            {
+                DiagnosticLog.WriteException("TryPreserveUnreadableSettings", ex);
             }
         }
 
@@ -738,7 +769,13 @@ namespace BatteryGuardian
         {
             string settingsPath = GetSettingsPath();
             string json = JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(settingsPath, json);
+
+            // Write beside the target and swap, so a crash mid-write cannot leave a
+            // half-written file - which is what made the read above fail in the
+            // first place.
+            string tempPath = settingsPath + ".tmp";
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, settingsPath, overwrite: true);
         }
 
         private void OpenSettingsWindow()
@@ -1156,7 +1193,11 @@ namespace BatteryGuardian
    // Decide from the current charge and the current relay state, immediately -
    // waiting for the next tick would leave the plug cut for up to 30 seconds
    // after the user is already back at the keyboard.
-   RefreshBatteryStatus();
+   //
+   // On the dispatcher, not here: this handler runs on a SystemEvents thread, and
+   // RefreshBatteryStatus touches controls. Calling it directly threw
+   // InvalidOperationException on every wake, and the blanket handler swallowed it.
+   Current.Dispatcher.BeginInvoke(new Action(() => RefreshBatteryStatus()));
   }
  }
 

@@ -14,6 +14,7 @@ import com.puneet.batteryguardian.data.SettingsRepository
 import com.puneet.batteryguardian.data.tuya.TuyaCredentialStore
 import com.puneet.batteryguardian.ui.pref.SliderInputPreference
 import com.puneet.batteryguardian.ui.pref.TimePickerPreference
+import com.puneet.batteryguardian.domain.signals.ThresholdPair
 
 /**
  * Preference screen backed by [SettingsRepository]. Reads current values into
@@ -109,7 +110,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
             // Reject a value at or below the current low threshold.
             setOnPreferenceChangeListener { _, newValue ->
                 val v = (newValue as? Int) ?: return@setOnPreferenceChangeListener false
-                if (v <= repository.load().lowBatteryThreshold) {
+                // The engine needs the pair to be usable, not merely ordered: closer
+                // than the minimum gap it returns Unknown forever, which turns every
+                // alert and every plug switch off without saying so.
+                val low = repository.load().lowBatteryThreshold
+                if (v <= low || v - low < ThresholdPair.MINIMUM_GAP) {
+                    toast(R.string.settings_threshold_gap)
                     return@setOnPreferenceChangeListener false
                 }
                 save { it.copy(highBatteryThreshold = v) }
@@ -123,7 +129,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
             setValue(settings.lowBatteryThreshold)
             setOnPreferenceChangeListener { _, newValue ->
                 val v = (newValue as? Int) ?: return@setOnPreferenceChangeListener false
-                if (v >= repository.load().highBatteryThreshold) {
+                val high = repository.load().highBatteryThreshold
+                if (v >= high || high - v < ThresholdPair.MINIMUM_GAP) {
+                    toast(R.string.settings_threshold_gap)
                     return@setOnPreferenceChangeListener false
                 }
                 save { it.copy(lowBatteryThreshold = v) }
@@ -278,6 +286,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
  true
  }
  }
+ }
+
+ /**
+  * Tells the user why a value was refused. A slider that silently springs back
+  * looks broken.
+  */
+ private fun toast(resId: Int) {
+  android.widget.Toast.makeText(requireContext(), resId, android.widget.Toast.LENGTH_SHORT).show()
  }
 
  private fun save(transform: (Settings) -> Settings) {

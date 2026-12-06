@@ -102,7 +102,7 @@ namespace BatteryGuardian.History
 
             int min = ordered.Min(e => e.Percent);
             int max = ordered.Max(e => e.Percent);
-            int avg = (int)Math.Round(ordered.Average(e => e.Percent));
+            int avg = (int)Math.Round(ordered.Average(e => e.Percent), MidpointRounding.AwayFromZero);
 
             TimeSpan above = TimeSpan.Zero;
             TimeSpan below = TimeSpan.Zero;
@@ -133,7 +133,7 @@ namespace BatteryGuardian.History
                 .OrderBy(g => g.Key)
                 .Select(g => new DailyStat(
                     g.Key,
-                    (int)Math.Round(g.Average(e => e.Percent)),
+                    (int)Math.Round(g.Average(e => e.Percent), MidpointRounding.AwayFromZero),
                     g.Min(e => e.Percent),
                     g.Max(e => e.Percent),
                     g.Count()))
@@ -164,7 +164,7 @@ namespace BatteryGuardian.History
 
             if (hours > 0 && drop > 0)
             {
-                drainPerHour = Math.Round(drop / hours, 2);
+                drainPerHour = Math.Round(drop / hours, 2, MidpointRounding.AwayFromZero);
 
                 var last = ordered.Last();
                 if (!last.IsOnAcPower && drainPerHour > 0 && last.Percent > lowZoneThreshold)
@@ -190,7 +190,7 @@ namespace BatteryGuardian.History
                 TimeAboveHighZone = above,
                 TimeBelowLowZone = below,
                 TimeInIdealZone = ideal,
-                EstimatedAnnualWearPercent = Math.Round(annualWear, 2),
+                EstimatedAnnualWearPercent = Math.Round(annualWear, 2, MidpointRounding.AwayFromZero),
                 Days = daily,
                 DrainRatePerHour = drainPerHour,
                 EstimatedTimeToEmpty = timeToEmpty

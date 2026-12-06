@@ -147,4 +147,5 @@
     <string name="health_tts_missing_message">Spoken alerts are enabled, but no TTS engine is installed. Install one or turn off \'Speak alert\'.</string>
     <string name="health_service_restarted">Monitoring service was restarted</string>
     <string name="voice_sample">This is how the charge alerts will sound.</string>
+    <string name="settings_threshold_gap">High and Low must be at least 5 points apart, or the alert cannot tell which side the battery is on.</string>
 </resources>

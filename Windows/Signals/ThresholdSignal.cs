@@ -34,7 +34,7 @@ namespace BatteryGuardian.Signals
         /// <summary>Null when the pair can be used, otherwise what is wrong with it.</summary>
         public string? ValidationError()
         {
-            if (Low < 0 || High > 100) return "Thresholds must be within 0-100.";
+            if (Low < 0 || High > 100 || High < 0 || Low > 100) return "Thresholds must be within 0-100.";
             if (Low >= High) return "Low threshold must be below high threshold.";
             if (High - Low < MinimumGap) return $"Thresholds must be at least {MinimumGap} points apart.";
             if (Margin < 0) return "The margin cannot be negative.";

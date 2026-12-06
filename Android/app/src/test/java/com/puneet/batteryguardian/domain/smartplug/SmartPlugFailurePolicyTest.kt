@@ -21,8 +21,16 @@ class SmartPlugFailurePolicyTest {
     }
 
     @Test
-    fun staysQuietOutsideASnooze() {
-        assertFalse(SmartPlugFailurePolicy.shouldNotify("plug did not answer", snoozed = false, alreadyNotified = false))
+    fun reportsAFailureOutsideASnooze() {
+        // This is the ordinary case, and it used to be the silent one: the charger
+        // stayed unswitched and nothing was said.
+        assertTrue(SmartPlugFailurePolicy.shouldNotify("plug did not answer", snoozed = false, alreadyNotified = false))
+    }
+
+    @Test
+    fun reportsAFailureInsideASnooze() {
+        // A snooze means "stop the reminders", not "stop protecting me".
+        assertTrue(SmartPlugFailurePolicy.shouldNotify("plug did not answer", snoozed = true, alreadyNotified = false))
     }
 
     @Test
