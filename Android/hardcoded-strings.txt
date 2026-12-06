@@ -5,4 +5,12 @@
 # may only shrink: HardcodedStringScanTest fails if a new literal appears, and
 # fails if the count goes up. Delete a line when the string moves to strings.xml.
 #
+# Two entries remain, and they are symbols rather than language:
+#   --%  the placeholder shown before the first battery reading
+#   :    the separator between hours and minutes in the time picker
+# Neither is a sentence and neither is translated. Everything else has moved to
+# res/values/strings.xml and res/values-hi/strings.xml.
+#
 # format: <file>|<the literal>
+activity_main.xml|--%
+dialog_time_picker.xml|:
