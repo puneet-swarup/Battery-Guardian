@@ -1,8 +1,9 @@
 ﻿<Window x:Class="BatteryGuardian.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
-        Title="Battery Guardian"
+        Title="{x:Static local:Strings.X02}"
         Height="Auto"
         Width="360"
         MinHeight="240"
@@ -25,7 +26,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="Battery Guardian"
+                   Text="{x:Static local:Strings.X02}"
                    FontSize="22"
                    FontWeight="Bold"
                    Foreground="#222222"
@@ -34,7 +35,7 @@
 
         <TextBlock x:Name="BatteryPercentageText"
                    Grid.Row="1"
-                   Text="Battery: --%"
+                   Text="{x:Static local:Strings.X09}"
                    FontSize="28"
                    FontWeight="SemiBold"
                    Foreground="#111111"
@@ -43,7 +44,7 @@
 
         <TextBlock x:Name="ChargingStatusText"
                    Grid.Row="2"
-                   Text="Status: Unknown"
+                   Text="{x:Static local:Strings.X10}"
                    FontSize="16"
                    Foreground="#333333"
                    HorizontalAlignment="Center"
@@ -67,7 +68,7 @@
 
         <TextBlock x:Name="LastUpdatedText"
                    Grid.Row="5"
-                   Text="Last updated: --"
+                   Text="{x:Static local:Strings.X11}"
                    FontSize="12"
                    Foreground="#777777"
                    HorizontalAlignment="Center"
@@ -75,7 +76,7 @@
 
         <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Center">
             <Button x:Name="RefreshButton"
-                    Content="Refresh Now"
+                    Content="{x:Static local:Strings.X12}"
                     Width="130"
                     Height="34"
                     FontSize="14"

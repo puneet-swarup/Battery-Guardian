@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
-        Title="Battery report"
+        Title="{x:Static local:Strings.X13}"
         Height="560" Width="520"
         MinHeight="480" MinWidth="460"
         ResizeMode="CanMinimize"
@@ -44,7 +44,7 @@
 
                 <TextBlock Text="{x:Static local:Strings.ReportLastSevenDays}" FontWeight="Bold" Foreground="#555" Margin="0,0,0,8"/>
                 <StackPanel x:Name="DayLines"/>
-                <TextBlock Text="One line per day: the average charge, and the lowest and highest reading that day."
+                <TextBlock Text="{x:Static local:Strings.X14}"
                            TextWrapping="Wrap" Foreground="#888888" Margin="0,8,0,0"/>
             </StackPanel>
         </ScrollViewer>

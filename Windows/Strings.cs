@@ -75,6 +75,49 @@ namespace BatteryGuardian
         public static string ReportLastSevenDays => Get(nameof(ReportLastSevenDays));
         public static string ReportWhereTimeWent => Get(nameof(ReportWhereTimeWent));
 
+        public static string X01 => Get(nameof(X01));
+        public static string X02 => Get(nameof(X02));
+        public static string X03 => Get(nameof(X03));
+        public static string X04 => Get(nameof(X04));
+        public static string X05 => Get(nameof(X05));
+        public static string X06 => Get(nameof(X06));
+        public static string X09 => Get(nameof(X09));
+        public static string X10 => Get(nameof(X10));
+        public static string X11 => Get(nameof(X11));
+        public static string X12 => Get(nameof(X12));
+        public static string X13 => Get(nameof(X13));
+        public static string X14 => Get(nameof(X14));
+        public static string X15 => Get(nameof(X15));
+        public static string X16 => Get(nameof(X16));
+        public static string X17 => Get(nameof(X17));
+        public static string X18 => Get(nameof(X18));
+        public static string X19 => Get(nameof(X19));
+        public static string X20 => Get(nameof(X20));
+        public static string X21 => Get(nameof(X21));
+        public static string X22 => Get(nameof(X22));
+        public static string X23 => Get(nameof(X23));
+        public static string X24 => Get(nameof(X24));
+        public static string X25 => Get(nameof(X25));
+        public static string X26 => Get(nameof(X26));
+        public static string X27 => Get(nameof(X27));
+        public static string X28 => Get(nameof(X28));
+        public static string X29 => Get(nameof(X29));
+        public static string X30 => Get(nameof(X30));
+        public static string X31 => Get(nameof(X31));
+        public static string X32 => Get(nameof(X32));
+        public static string X33 => Get(nameof(X33));
+        public static string X34 => Get(nameof(X34));
+        public static string X35 => Get(nameof(X35));
+        public static string X36 => Get(nameof(X36));
+        public static string X37 => Get(nameof(X37));
+        public static string X38 => Get(nameof(X38));
+        public static string X39 => Get(nameof(X39));
+        public static string X40 => Get(nameof(X40));
+        public static string X41 => Get(nameof(X41));
+        public static string X42 => Get(nameof(X42));
+        public static string X43 => Get(nameof(X43));
+        public static string X44 => Get(nameof(X44));
+
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
         {

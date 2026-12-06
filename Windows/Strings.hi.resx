@@ -115,4 +115,130 @@
   <data name="TrayResume" xml:space="preserve">
     <value>अलर्ट्स फिर शुरू करें</value>
   </data>
+  <data name="X01" xml:space="preserve">
+    <value>बैटरी गार्डियन के बारे में</value>
+  </data>
+  <data name="X02" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="X03" xml:space="preserve">
+    <value>एक हल्का यूटिलिटी जो बैटरी की सेहत को यह बताकर सुरक्षित रखता है कि कब प्लग इन या अनप्लग करना है - और, एक Tuya स्मार्ट प्लग के साथ, खुद चार्जर को स्विच करके।</value>
+  </data>
+  <data name="X04" xml:space="preserve">
+    <value>गिटहब रिपॉजिटरी</value>
+  </data>
+  <data name="X05" xml:space="preserve">
+    <value>लेटेस्ट रिलीज़</value>
+  </data>
+  <data name="X06" xml:space="preserve">
+    <value>बंद करें</value>
+  </data>
+  <data name="X09" xml:space="preserve">
+    <value>बैटरी: --%</value>
+  </data>
+  <data name="X10" xml:space="preserve">
+    <value>स्टेटस: अज्ञात</value>
+  </data>
+  <data name="X11" xml:space="preserve">
+    <value>पिछला अपडेट: --</value>
+  </data>
+  <data name="X12" xml:space="preserve">
+    <value>अभी रिफ्रेश करें</value>
+  </data>
+  <data name="X13" xml:space="preserve">
+    <value>बैटरी रिपोर्ट</value>
+  </data>
+  <data name="X14" xml:space="preserve">
+    <value>प्रति दिन एक लाइन: औसत चार्ज, और उस दिन का सबसे कम और सबसे अधिक रीडिंग।</value>
+  </data>
+  <data name="X15" xml:space="preserve">
+    <value>बैटरी गार्डियन सेटिंग्स</value>
+  </data>
+  <data name="X16" xml:space="preserve">
+    <value>अलर्ट तब बजते हैं जब बैटरी एक स्तर पार करती है, और जब तक यह उस स्तर पर रहती है तब तक दोहराए जाते हैं।</value>
+  </data>
+  <data name="X17" xml:space="preserve">
+    <value>चेतावनी तब देता है जब बैटरी इस स्तर पर पहुँचती है — चार्जर हटा देना चाहिए।</value>
+  </data>
+  <data name="X18" xml:space="preserve">
+    <value>चेतावनी तब देता है जब बैटरी इस स्तर तक गिरती है — चार्जर लगा देना चाहिए।</value>
+  </data>
+  <data name="X19" xml:space="preserve">
+    <value>जब तक बैटरी एक स्तर के पार रहती है, अलर्ट इस अंतराल पर दोहराया जाता है।</value>
+  </data>
+  <data name="X20" xml:space="preserve">
+    <value>दिन के कुछ हिस्से के लिए रिमाइंडर को म्यूट करें। स्मार्ट प्लग बैटरी को सुरक्षित रखना जारी रखता है — एक शांत घंटा छुट्टी नहीं है।</value>
+  </data>
+  <data name="X21" xml:space="preserve">
+    <value>शांत घंटे सक्षम करें</value>
+  </data>
+  <data name="X22" xml:space="preserve">
+    <value>से और तक (HH:mm)</value>
+  </data>
+  <data name="X23" xml:space="preserve">
+    <value>जब विंडोज फोकस असिस्ट चालू हो तब भी शांत रहें</value>
+  </data>
+  <data name="X24" xml:space="preserve">
+    <value>रीडिंग्स रिकॉर्ड की जाती हैं ताकि ऐप आपको बता सके कि बैटरी के साथ वास्तव में कैसा व्यवहार किया जा रहा है।</value>
+  </data>
+  <data name="X25" xml:space="preserve">
+    <value>बैटरी इतिहास रिकॉर्ड करें</value>
+  </data>
+  <data name="X26" xml:space="preserve">
+    <value>आदर्श क्षेत्र (%)</value>
+  </data>
+  <data name="X27" xml:space="preserve">
+    <value>इस बैंड के अंदर का समय अच्छे व्यवहार के रूप में गिना जाता है। इसके बाहर का समय बैटरी के खिलाफ गिना जाता है।</value>
+  </data>
+  <data name="X28" xml:space="preserve">
+    <value>Tuya प्लग के ज़रिए चार्जर को स्विच करें</value>
+  </data>
+  <data name="X29" xml:space="preserve">
+    <value>लैपटॉप के स्लीप या बंद होने पर प्लग को बंद कर दें</value>
+  </data>
+  <data name="X30" xml:space="preserve">
+    <value>प्लग Alerts टैब पर सेट किए गए High और Low लेवल का पालन करता है।</value>
+  </data>
+  <data name="X31" xml:space="preserve">
+    <value>डिवाइस आईडी</value>
+  </data>
+  <data name="X32" xml:space="preserve">
+    <value>आईपी एड्रेस</value>
+  </data>
+  <data name="X33" xml:space="preserve">
+    <value>पोर्ट</value>
+  </data>
+  <data name="X34" xml:space="preserve">
+    <value>रिले डेटापॉइंट</value>
+  </data>
+  <data name="X35" xml:space="preserve">
+    <value>लोकल की</value>
+  </data>
+  <data name="X36" xml:space="preserve">
+    <value>कनेक्शन टेस्ट करें</value>
+  </data>
+  <data name="X37" xml:space="preserve">
+    <value>की केवल आपके विंडोज़ अकाउंट के लिए एन्क्रिप्टेड रूप में स्टोर की जाती है।</value>
+  </data>
+  <data name="X38" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="X39" xml:space="preserve">
+    <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के रीस्टार्ट होने तक अपनी वर्तमान भाषा बनाए रखती है।</value>
+  </data>
+  <data name="X40" xml:space="preserve">
+    <value>अंग्रेज़ी</value>
+  </data>
+  <data name="X41" xml:space="preserve">
+    <value>मुख्य विंडो और ट्रे मेनू पर भाषा लागू करने के लिए Battery Guardian को रीस्टार्ट करें।</value>
+  </data>
+  <data name="X42" xml:space="preserve">
+    <value>अपडेट्स को स्वचालित रूप से चेक करें</value>
+  </data>
+  <data name="X43" xml:space="preserve">
+    <value>डायग्नोस्टिक लॉग लिखें</value>
+  </data>
+  <data name="X44" xml:space="preserve">
+    <value>समस्या की रिपोर्ट करते समय इसकी आवश्यकता होती है। स्मार्ट प्लग और स्लीप पाथ में आने वाली कमियां, इस विकल्प के चालू या बंद होने के बावजूद लॉग की जाती हैं।</value>
+  </data>
 </root>

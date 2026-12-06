@@ -115,4 +115,130 @@
   <data name="TrayResume" xml:space="preserve">
     <value>Resume Alerts</value>
   </data>
+  <data name="X01" xml:space="preserve">
+    <value>About Battery Guardian</value>
+  </data>
+  <data name="X02" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="X03" xml:space="preserve">
+    <value>A lightweight utility that protects battery health by telling you when to plug in or unplug - and, with a Tuya smart plug, by switching the charger itself.</value>
+  </data>
+  <data name="X04" xml:space="preserve">
+    <value>GitHub Repository</value>
+  </data>
+  <data name="X05" xml:space="preserve">
+    <value>Latest Release</value>
+  </data>
+  <data name="X06" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="X09" xml:space="preserve">
+    <value>Battery: --%</value>
+  </data>
+  <data name="X10" xml:space="preserve">
+    <value>Status: Unknown</value>
+  </data>
+  <data name="X11" xml:space="preserve">
+    <value>Last updated: --</value>
+  </data>
+  <data name="X12" xml:space="preserve">
+    <value>Refresh Now</value>
+  </data>
+  <data name="X13" xml:space="preserve">
+    <value>Battery report</value>
+  </data>
+  <data name="X14" xml:space="preserve">
+    <value>One line per day: the average charge, and the lowest and highest reading that day.</value>
+  </data>
+  <data name="X15" xml:space="preserve">
+    <value>Battery Guardian Settings</value>
+  </data>
+  <data name="X16" xml:space="preserve">
+    <value>Alerts fire when the battery crosses a level, and repeat while it stays there.</value>
+  </data>
+  <data name="X17" xml:space="preserve">
+    <value>Warns when the battery reaches this level — the charger should come off.</value>
+  </data>
+  <data name="X18" xml:space="preserve">
+    <value>Warns when the battery falls to this level — the charger should go on.</value>
+  </data>
+  <data name="X19" xml:space="preserve">
+    <value>While the battery stays past a level, the alert repeats at this interval.</value>
+  </data>
+  <data name="X20" xml:space="preserve">
+    <value>Silence the reminders for part of the day. The smart plug keeps protecting the battery — a quiet hour is not a holiday.</value>
+  </data>
+  <data name="X21" xml:space="preserve">
+    <value>Enable quiet hours</value>
+  </data>
+  <data name="X22" xml:space="preserve">
+    <value>From and to (HH:mm)</value>
+  </data>
+  <data name="X23" xml:space="preserve">
+    <value>Also stay quiet when Windows Focus Assist is on</value>
+  </data>
+  <data name="X24" xml:space="preserve">
+    <value>Readings are recorded so the app can tell you how the battery is actually treated.</value>
+  </data>
+  <data name="X25" xml:space="preserve">
+    <value>Record battery history</value>
+  </data>
+  <data name="X26" xml:space="preserve">
+    <value>Ideal zone (%)</value>
+  </data>
+  <data name="X27" xml:space="preserve">
+    <value>Time inside this band counts as good treatment. Outside it counts against the battery.</value>
+  </data>
+  <data name="X28" xml:space="preserve">
+    <value>Switch the charger through a Tuya plug</value>
+  </data>
+  <data name="X29" xml:space="preserve">
+    <value>Switch the plug off when the laptop sleeps or shuts down</value>
+  </data>
+  <data name="X30" xml:space="preserve">
+    <value>The plug follows the High and Low levels set on the Alerts tab.</value>
+  </data>
+  <data name="X31" xml:space="preserve">
+    <value>Device ID</value>
+  </data>
+  <data name="X32" xml:space="preserve">
+    <value>IP address</value>
+  </data>
+  <data name="X33" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="X34" xml:space="preserve">
+    <value>Relay datapoint</value>
+  </data>
+  <data name="X35" xml:space="preserve">
+    <value>Local key</value>
+  </data>
+  <data name="X36" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="X37" xml:space="preserve">
+    <value>The key is stored encrypted for your Windows account only.</value>
+  </data>
+  <data name="X38" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="X39" xml:space="preserve">
+    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+  </data>
+  <data name="X40" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="X41" xml:space="preserve">
+    <value>Restart Battery Guardian to apply the language to the main window and the tray menu.</value>
+  </data>
+  <data name="X42" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="X43" xml:space="preserve">
+    <value>Write a diagnostic log</value>
+  </data>
+  <data name="X44" xml:space="preserve">
+    <value>Needed when reporting a problem. Failures in the smart plug and sleep paths are logged whether this is on or not.</value>
+  </data>
 </root>
