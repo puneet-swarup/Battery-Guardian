@@ -139,8 +139,8 @@
 
     <Preference
         app:key="language_entry"
-        app:title="Voice"
-        app:summary="Choose the voice used for spoken charge alerts" />
+        app:title="Language and voice"
+        app:summary="Choose a language to download, and the voice for spoken alerts" />
 
     <PreferenceScreen app:key="screen_smart_plug" app:title="Smart Plug (Tuya)">
  <SwitchPreferenceCompat

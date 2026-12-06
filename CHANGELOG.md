@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-06
+
+### Removed
+- **Multilingual support, from both apps.** It did not work: the language picker offered
+  languages whose screens stayed English, and two attempts - a download system in 2.7.0
+  and a switch to platform resources in 2.8.0 - both shipped half-translated. A broken
+  feature is worse than an absent one, so it is gone rather than patched again.
+
+  Removed on Android: the translation package (`Translator`, `BundleRepository`,
+  `BundleCatalogue`, `TranslationBundle`), the `translations/` folder, the language half
+  of the language screen, the language settings entry, and the `languageTag` setting.
+  Removed on Windows: `Strings.resx`, `Strings.hi.resx`, the `Strings` class, the
+  culture switch at startup, and the Language settings tab.
+
+### Kept
+- **The voice controls.** Gender, pitch, speed and the test button are not language
+  support and they work. The screen is now called *Voice* and holds only that.
+
+### Unchanged
+- Everything in 2.7.2: the settings screens, the text battery report, the sleep rule,
+  the smart plug. Both apps are English only, as they were before 2.8.0.
+
 ## [2.7.2] - 2026-12-02
 
 ### Changed
