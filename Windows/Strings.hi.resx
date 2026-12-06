@@ -241,4 +241,49 @@
   <data name="X44" xml:space="preserve">
     <value>समस्या की रिपोर्ट करते समय इसकी आवश्यकता होती है। स्मार्ट प्लग और स्लीप पाथ में आने वाली कमियां, इस विकल्प के चालू या बंद होने के बावजूद लॉग की जाती हैं।</value>
   </data>
+  <data name="MsgNoChargeLimit" xml:space="preserve">
+    <value>कोई चार्ज-लिमिट कंट्रोलर अभी उपलब्ध नहीं है।</value>
+  </data>
+  <data name="MsgAlreadyLatest" xml:space="preserve">
+    <value>आप पहले से ही नवीनतम संस्करण चला रहे हैं।</value>
+  </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>अभी अपडेट चेक नहीं किया जा सका। कृपया बाद में फिर से प्रयास करें।</value>
+  </data>
+  <data name="ToastReminderTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन (रिमाइंडर)</value>
+  </data>
+  <data name="ToastTestTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन (टेस्ट)</value>
+  </data>
+  <data name="TitleSmartPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग</value>
+  </data>
+  <data name="MsgCouldNotReadPlug" xml:space="preserve">
+    <value>प्लग को पढ़ा नहीं जा सका: </value>
+  </data>
+  <data name="WarnInvalidNumbers" xml:space="preserve">
+    <value>अलर्ट सेटिंग्स के लिए कृपया वैध संख्यात्मक मान दर्ज करें।</value>
+  </data>
+  <data name="WarnLowBelowHigh" xml:space="preserve">
+    <value>लो थ्रेशोल्ड हाई थ्रेशोल्ड से सख्ती से कम होना चाहिए।</value>
+  </data>
+  <data name="WarnIdealZone" xml:space="preserve">
+    <value>आइडियल ज़ोन 0 और 100 के बीच की दो संख्याएं होनी चाहिए, जिसमें लो वैल्यू हाई वैल्यू से कम हो।</value>
+  </data>
+  <data name="WarnQuietStart" xml:space="preserve">
+    <value>क्वाइट-आवर्स स्टार्ट HH:mm फॉर्मेट में समय होना चाहिए (जैसे 22:00)।</value>
+  </data>
+  <data name="WarnQuietEnd" xml:space="preserve">
+    <value>क्वाइट-आवर्स एंड HH:mm फॉर्मेट में समय होना चाहिए (जैसे 07:00)।</value>
+  </data>
+  <data name="WarnQuietSame" xml:space="preserve">
+    <value>क्वाइट-आवर्स स्टार्ट और एंड समान नहीं होने चाहिए।</value>
+  </data>
+  <data name="WarnKeyNotStored" xml:space="preserve">
+    <value>लोकल की स्टोर नहीं की जा सकी: </value>
+  </data>
+  <data name="TitleInvalidInput" xml:space="preserve">
+    <value>अमान्य इनपुट</value>
+  </data>
 </root>

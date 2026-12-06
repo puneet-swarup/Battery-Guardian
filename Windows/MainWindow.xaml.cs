@@ -306,7 +306,7 @@ namespace BatteryGuardian
                 var controller = factory.GetAvailableController();
                 if (controller == null)
                 {
-                    System.Windows.MessageBox.Show("No charge-limit controller is currently available.",
+                    System.Windows.MessageBox.Show(Strings.MsgNoChargeLimit,
                         "Charge Limit", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
                     return;
                 }
@@ -545,7 +545,7 @@ namespace BatteryGuardian
                 }
                 else if (manualCheck)
                 {
-                    System.Windows.MessageBox.Show("You are already running the latest version.",
+                    System.Windows.MessageBox.Show(Strings.MsgAlreadyLatest,
                         "No Updates",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -555,7 +555,7 @@ namespace BatteryGuardian
             {
                 if (manualCheck)
                 {
-                    System.Windows.MessageBox.Show("Could not check for updates right now. Please try again later.",
+                    System.Windows.MessageBox.Show(Strings.MsgUpdateCheckFailed,
                         "Update Check Failed",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
@@ -656,7 +656,7 @@ namespace BatteryGuardian
                 {
                     try
                     {
-                        ShowToastNotification("Battery Guardian (Reminder)", _currentAlertMessage);
+                        ShowToastNotification(Strings.ToastReminderTitle, _currentAlertMessage);
                         DiagnosticLog.Write("AlarmTimer_Tick: toast shown");
                     }
                     catch (Exception ex)
@@ -691,7 +691,7 @@ namespace BatteryGuardian
                 _highAlertActive = false;
                 string message = $"TEST: Battery is at {_settings.HighBatteryThreshold}%. Consider unplugging the charger.";
                 _currentAlertMessage = message;
-                ShowToastNotification("Battery Guardian (Test)", message);
+                ShowToastNotification(Strings.ToastTestTitle, message);
                 SystemSounds.Beep.Play();
                 _speechSynthesizer.SpeakAsync(message);
                 _highAlertActive = true;
@@ -702,7 +702,7 @@ namespace BatteryGuardian
                 _lowAlertActive = false;
                 string message = $"TEST: Battery is low at {_settings.LowBatteryThreshold}%. Please connect the charger.";
                 _currentAlertMessage = message;
-                ShowToastNotification("Battery Guardian (Test)", message);
+                ShowToastNotification(Strings.ToastTestTitle, message);
                 SystemSounds.Beep.Play();
                 _speechSynthesizer.SpeakAsync(message);
                 _lowAlertActive = true;
@@ -1193,7 +1193,7 @@ namespace BatteryGuardian
    {
     System.Windows.MessageBox.Show(
      "The smart plug is not configured.\n\nTurn it on in Settings and enter the device ID, IP address and local key.",
-     "Smart Plug", MessageBoxButton.OK, MessageBoxImage.Information);
+     Strings.TitleSmartPlug, MessageBoxButton.OK, MessageBoxImage.Information);
     return;
    }
 
@@ -1207,15 +1207,15 @@ namespace BatteryGuardian
     $"Message: {status.Message}\n\n" +
     $"Does that match the socket? A plug that is switched off should say Off.";
 
-   System.Windows.MessageBox.Show(text, "Smart Plug",
+   System.Windows.MessageBox.Show(text, Strings.TitleSmartPlug,
     MessageBoxButton.OK,
     status.Connected ? MessageBoxImage.Information : MessageBoxImage.Warning);
   }
   catch (Exception ex)
   {
    DiagnosticLog.WriteAlways($"PLUG READ failed: {ex.GetType().Name}: {ex.Message}");
-   System.Windows.MessageBox.Show("Could not read the plug: " + ex.Message,
-    "Smart Plug", MessageBoxButton.OK, MessageBoxImage.Warning);
+   System.Windows.MessageBox.Show(Strings.MsgCouldNotReadPlug + ex.Message,
+    Strings.TitleSmartPlug, MessageBoxButton.OK, MessageBoxImage.Warning);
   }
  }
 

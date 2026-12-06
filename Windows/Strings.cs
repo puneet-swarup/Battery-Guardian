@@ -118,6 +118,22 @@ namespace BatteryGuardian
         public static string X43 => Get(nameof(X43));
         public static string X44 => Get(nameof(X44));
 
+        public static string MsgNoChargeLimit => Get(nameof(MsgNoChargeLimit));
+        public static string MsgAlreadyLatest => Get(nameof(MsgAlreadyLatest));
+        public static string MsgUpdateCheckFailed => Get(nameof(MsgUpdateCheckFailed));
+        public static string ToastReminderTitle => Get(nameof(ToastReminderTitle));
+        public static string ToastTestTitle => Get(nameof(ToastTestTitle));
+        public static string TitleSmartPlug => Get(nameof(TitleSmartPlug));
+        public static string MsgCouldNotReadPlug => Get(nameof(MsgCouldNotReadPlug));
+        public static string WarnInvalidNumbers => Get(nameof(WarnInvalidNumbers));
+        public static string WarnLowBelowHigh => Get(nameof(WarnLowBelowHigh));
+        public static string WarnIdealZone => Get(nameof(WarnIdealZone));
+        public static string WarnQuietStart => Get(nameof(WarnQuietStart));
+        public static string WarnQuietEnd => Get(nameof(WarnQuietEnd));
+        public static string WarnQuietSame => Get(nameof(WarnQuietSame));
+        public static string WarnKeyNotStored => Get(nameof(WarnKeyNotStored));
+        public static string TitleInvalidInput => Get(nameof(TitleInvalidInput));
+
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
         {

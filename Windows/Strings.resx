@@ -241,4 +241,49 @@
   <data name="X44" xml:space="preserve">
     <value>Needed when reporting a problem. Failures in the smart plug and sleep paths are logged whether this is on or not.</value>
   </data>
+  <data name="MsgNoChargeLimit" xml:space="preserve">
+    <value>No charge-limit controller is currently available.</value>
+  </data>
+  <data name="MsgAlreadyLatest" xml:space="preserve">
+    <value>You are already running the latest version.</value>
+  </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates right now. Please try again later.</value>
+  </data>
+  <data name="ToastReminderTitle" xml:space="preserve">
+    <value>Battery Guardian (Reminder)</value>
+  </data>
+  <data name="ToastTestTitle" xml:space="preserve">
+    <value>Battery Guardian (Test)</value>
+  </data>
+  <data name="TitleSmartPlug" xml:space="preserve">
+    <value>Smart Plug</value>
+  </data>
+  <data name="MsgCouldNotReadPlug" xml:space="preserve">
+    <value>Could not read the plug: </value>
+  </data>
+  <data name="WarnInvalidNumbers" xml:space="preserve">
+    <value>Please enter valid numeric values for the alert settings.</value>
+  </data>
+  <data name="WarnLowBelowHigh" xml:space="preserve">
+    <value>Low threshold must be strictly lower than High threshold.</value>
+  </data>
+  <data name="WarnIdealZone" xml:space="preserve">
+    <value>Ideal zone must be two numbers between 0 and 100, with the low value below the high value.</value>
+  </data>
+  <data name="WarnQuietStart" xml:space="preserve">
+    <value>Quiet-hours start must be a time in HH:mm format (e.g. 22:00).</value>
+  </data>
+  <data name="WarnQuietEnd" xml:space="preserve">
+    <value>Quiet-hours end must be a time in HH:mm format (e.g. 07:00).</value>
+  </data>
+  <data name="WarnQuietSame" xml:space="preserve">
+    <value>Quiet-hours start and end must not be identical.</value>
+  </data>
+  <data name="WarnKeyNotStored" xml:space="preserve">
+    <value>The local key could not be stored: </value>
+  </data>
+  <data name="TitleInvalidInput" xml:space="preserve">
+    <value>Invalid Input</value>
+  </data>
 </root>
