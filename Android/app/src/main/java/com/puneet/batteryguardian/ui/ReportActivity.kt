@@ -29,7 +29,7 @@ class ReportActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_report)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        title = "Battery report"
+        title = getString(R.string.report_title)
 
         findViewById<View>(R.id.reportClose).setOnClickListener { finish() }
         findViewById<View>(R.id.reportClear).setOnClickListener { confirmClearHistory() }
@@ -52,12 +52,14 @@ class ReportActivity : AppCompatActivity() {
             )
             render(stats, settings.idealZoneLowPercent, settings.idealZoneHighPercent)
             findViewById<TextView>(R.id.reportLevels).text =
-                "Levels: ideal zone $settings.idealZoneLowPercent–${settings.idealZoneHighPercent}% " +
-                    "(from Settings). Above ${settings.idealZoneHighPercent}% the battery sits full; " +
-                    "below ${settings.idealZoneLowPercent}% it is running out."
+                getString(
+                    R.string.report_levels_empty,
+                    settings.idealZoneLowPercent,
+                    settings.idealZoneHighPercent
+                )
         } catch (t: Throwable) {
             log.writeException("ReportActivity.render", t)
-            findViewById<TextView>(R.id.reportSummary).text = "The report could not be read."
+            findViewById<TextView>(R.id.reportSummary).text = getString(R.string.report_unreadable)
         }
     }
 
@@ -67,29 +69,33 @@ class ReportActivity : AppCompatActivity() {
         val wear = findViewById<TextView>(R.id.reportWear)
 
         if (stats.totalEntries == 0) {
-            summary.text = "No readings yet."
-            drain.text = "Leave the app running and the report fills in over a day or two."
-            findViewById<TextView>(R.id.reportIdealLabel).text = "In the ideal zone"
-            findViewById<TextView>(R.id.reportAboveLabel).text = "Above $highZone%"
-            findViewById<TextView>(R.id.reportBelowLabel).text = "Below $lowZone%"
+            summary.text = getString(R.string.report_empty_title)
+            drain.text = getString(R.string.report_empty_explain)
+            findViewById<TextView>(R.id.reportIdealLabel).text = getString(R.string.report_zone_ideal)
+            findViewById<TextView>(R.id.reportAboveLabel).text = getString(R.string.report_zone_above_short, highZone)
+            findViewById<TextView>(R.id.reportBelowLabel).text = getString(R.string.report_zone_below_short, lowZone)
             wear.text = ""
             findViewById<TextView>(R.id.reportLevels).text =
-                "Levels: ideal zone $lowZone–$highZone% (from Settings). " +
-                    "Once there are readings, each zone shows how much time went into it."
+                getString(R.string.report_levels_empty, lowZone, highZone)
             return
         }
 
-        val days = if (stats.daysCovered == 1) "day" else "days"
-        summary.text = "${stats.totalEntries} readings over ${stats.daysCovered} $days · " +
-            "average ${stats.averagePercent}% · range ${stats.minPercent}–${stats.maxPercent}%"
+        summary.text = resources.getQuantityString(
+            R.plurals.report_summary_fmt,
+            stats.daysCovered,
+            stats.totalEntries,
+            stats.daysCovered,
+            stats.averagePercent,
+            stats.minPercent,
+            stats.maxPercent
+        )
 
         val rate = stats.drainRatePerHour
         val left = stats.estimatedTimeToEmpty
         drain.text = if (rate != null) {
-            "Draining about ${formatRate(rate)}% per hour" +
-                if (left != null) ", so roughly ${formatDuration(left)} until $lowZone%." else "."
+            getString(R.string.report_drain_fmt, formatRate(rate), formatDuration(left ?: Duration.ZERO), lowZone)
         } else {
-            "No drain rate yet — the battery has not been discharging long enough to measure one."
+            getString(R.string.report_drain_none)
         }
 
         val totalMillis = (stats.timeInIdealZone + stats.timeAboveHighZone + stats.timeBelowLowZone)
@@ -98,20 +104,19 @@ class ReportActivity : AppCompatActivity() {
         // Each row states the duration and the share of recorded time. There is no
         // bar: a length in pixels told the user nothing they could read.
         findViewById<TextView>(R.id.reportIdealLabel).text =
-            "In the ideal zone ($lowZone–$highZone%)\n" +
-                "${formatDuration(stats.timeInIdealZone)} · ${shareOf(stats.timeInIdealZone, totalMillis)} of the time"
+            getString(R.string.report_zone_ideal) + " (" + lowZone + "–" + highZone + "%)\n" +
+                getString(R.string.report_share_fmt, formatDuration(stats.timeInIdealZone), shareOf(stats.timeInIdealZone, totalMillis))
         findViewById<TextView>(R.id.reportAboveLabel).text =
-            "Above $highZone% — the battery is full and being held there\n" +
-                "${formatDuration(stats.timeAboveHighZone)} · ${shareOf(stats.timeAboveHighZone, totalMillis)} of the time"
+            getString(R.string.report_zone_above, highZone) + "\n" +
+                getString(R.string.report_share_fmt, formatDuration(stats.timeAboveHighZone), shareOf(stats.timeAboveHighZone, totalMillis))
         findViewById<TextView>(R.id.reportBelowLabel).text =
-            "Below $lowZone% — the battery is running out\n" +
-                "${formatDuration(stats.timeBelowLowZone)} · ${shareOf(stats.timeBelowLowZone, totalMillis)} of the time"
+            getString(R.string.report_zone_below, lowZone) + "\n" +
+                getString(R.string.report_share_fmt, formatDuration(stats.timeBelowLowZone), shareOf(stats.timeBelowLowZone, totalMillis))
 
         wear.text = if (stats.estimatedAnnualWearPercent > 0) {
-            "At these habits, roughly ${formatWear(stats.estimatedAnnualWearPercent)}% of capacity " +
-                "per year. A rough guide, not a measurement."
+            getString(R.string.report_wear_fmt, formatWear(stats.estimatedAnnualWearPercent))
         } else {
-            "No wear to report — the battery has stayed inside the ideal zone."
+            getString(R.string.report_wear_none)
         }
 
         renderDays(stats)
@@ -143,9 +148,13 @@ class ReportActivity : AppCompatActivity() {
                 val when_ = day.date.format(
                     java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.getDefault())
                 )
-                text = "$when_ — " +
-                    "average ${day.averagePercent}%, " +
-                    "lowest ${day.minPercent}%, highest ${day.maxPercent}%"
+                text = getString(
+                    R.string.report_day_fmt,
+                    when_,
+                    day.averagePercent,
+                    day.minPercent,
+                    day.maxPercent
+                )
                 textSize = 13f
                 setPadding(0, dp(4), 0, dp(4))
             }
@@ -157,9 +166,9 @@ class ReportActivity : AppCompatActivity() {
 
     private fun confirmClearHistory() {
         AlertDialog.Builder(this)
-            .setTitle("Clear history?")
-            .setMessage("The recorded readings are deleted. The report starts again from empty.")
-            .setPositiveButton("Clear") { _, _ ->
+            .setTitle(R.string.report_clear_title)
+            .setMessage(R.string.report_clear_message)
+            .setPositiveButton(R.string.report_clear_confirm) { _, _ ->
                 try {
                     BatteryHistoryStore(this).clear()
                     render()
@@ -167,7 +176,7 @@ class ReportActivity : AppCompatActivity() {
                     log.writeException("ReportActivity.clear", t)
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.report_cancel, null)
             .show()
     }
 

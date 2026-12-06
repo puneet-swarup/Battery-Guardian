@@ -181,4 +181,28 @@
     <string name="settings_plug_dp">Relay datapoint</string>
     <string name="settings_plug_levels_note">The plug follows the High and Low levels under Alerts.</string>
     <string name="settings_plug_levels_title">Switch levels</string>
+    <string name="report_title">Battery report</string>
+    <string name="report_unreadable">The report could not be read.</string>
+    <string name="report_empty_title">No readings yet.</string>
+    <string name="report_empty_explain">Leave the app running and the report fills in over a day or two.</string>
+    <string name="report_zone_ideal">In the ideal zone</string>
+    <string name="report_zone_above_short">Above %1$d%%</string>
+    <string name="report_zone_below_short">Below %1$d%%</string>
+    <string name="report_levels_empty">Levels: ideal zone %1$d–%2$d%% (from Settings). Once there are readings, each zone shows how much time went into it.</string>
+    <string name="report_drain_fmt">Draining about %1$s%% per hour, so roughly %2$s until %3$d%%.</string>
+    <string name="report_drain_none">No drain rate yet — the battery has not been discharging long enough to measure one.</string>
+    <string name="report_zone_above">Above %1$d%% — the battery is full and being held there</string>
+    <string name="report_zone_below">Below %1$d%% — the battery is running out</string>
+    <string name="report_share_fmt">%1$s · %2$s of the time</string>
+    <string name="report_wear_fmt">At these habits, roughly %1$s%% of capacity per year. A rough guide, not a measurement.</string>
+    <string name="report_wear_none">No wear to report — the battery has stayed inside the ideal zone.</string>
+    <string name="report_clear_title">Clear history?</string>
+    <string name="report_clear_message">The recorded readings are deleted. The report starts again from empty.</string>
+    <string name="report_clear_confirm">Clear</string>
+    <string name="report_cancel">Cancel</string>
+    <string name="report_day_fmt">%1$s — average %2$d%%, lowest %3$d%%, highest %4$d%%</string>
+    <plurals name="report_summary_fmt">
+        <item quantity="one">%1$d readings over %2$d day · average %3$d%% · range %4$d–%5$d%%</item>
+        <item quantity="other">%1$d readings over %2$d days · average %3$d%% · range %4$d–%5$d%%</item>
+    </plurals>
 </resources>

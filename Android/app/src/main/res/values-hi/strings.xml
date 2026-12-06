@@ -156,4 +156,28 @@
     <string name="settings_plug_dp">रिले डेटापॉइंट</string>
     <string name="settings_plug_levels_note">प्लग अलर्ट के तहत हाई और लो लेवल का पालन करता है।</string>
     <string name="settings_plug_levels_title">लेवल स्विच करें</string>
+    <string name="report_title">बैटरी रिपोर्ट</string>
+    <string name="report_unreadable">रिपोर्ट पढ़ी नहीं जा सकी।</string>
+    <string name="report_empty_title">अभी कोई रीडिंग नहीं है।</string>
+    <string name="report_empty_explain">ऐप को चालू रहने दें और एक या दो दिन में रिपोर्ट भर जाएगी।</string>
+    <string name="report_zone_ideal">आदर्श ज़ोन में</string>
+    <string name="report_zone_above_short">%1$d%% से ऊपर</string>
+    <string name="report_zone_below_short">%1$d%% से नीचे</string>
+    <string name="report_levels_empty">स्तर: आदर्श ज़ोन %1$d–%2$d%% (सेटिंग्स से)। एक बार रीडिंग आने पर, हर ज़ोन दिखाता है कि उसमें कितना समय बीता।</string>
+    <string name="report_drain_fmt">प्रति घंटे लगभग %1$s%% ड्रेन हो रहा है, इसलिए लगभग %2$s तक %3$d%%।</string>
+    <string name="report_drain_none">अभी कोई ड्रेन रेट नहीं है — बैटरी इतनी देर से डिस्चार्ज नहीं हुई है कि इसे मापा जा सके।</string>
+    <string name="report_zone_above">%1$d%% से ऊपर — बैटरी पूरी तरह भरी हुई है और वहीं बनी हुई है।</string>
+    <string name="report_zone_below">%1$d%% से नीचे — बैटरी खत्म हो रही है।</string>
+    <string name="report_share_fmt">%1$s · %2$s समय का</string>
+    <string name="report_wear_fmt">इन आदतों से, प्रति वर्ष लगभग %1$s%% क्षमता। यह एक अनुमानित गाइड है, कोई माप नहीं।</string>
+    <string name="report_wear_none">रिपोर्ट करने के लिए कोई घिसावट नहीं है — बैटरी आदर्श ज़ोन के अंदर ही रही है।</string>
+    <string name="report_clear_title">इतिहास साफ़ करें?</string>
+    <string name="report_clear_message">रिकॉर्ड की गई रीडिंग हटा दी गई हैं। रिपोर्ट फिर से खाली से शुरू होगी।</string>
+    <string name="report_clear_confirm">साफ़ करें</string>
+    <string name="report_cancel">रद्द करें</string>
+    <string name="report_day_fmt">%1$s — औसत %2$d%%, सबसे कम %3$d%%, सबसे ज़्यादा %4$d%%</string>
+    <plurals name="report_summary_fmt">
+        <item quantity="one">%1$d रीडिंग %2$d दिन में · औसत %3$d%% · रेंज %4$d–%5$d%%</item>
+        <item quantity="other">%1$d रीडिंग्स %2$d दिनों में · औसत %3$d%% · रेंज %4$d–%5$d%%</item>
+    </plurals>
 </resources>

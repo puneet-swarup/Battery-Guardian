@@ -61,13 +61,13 @@
         <activity
             android:name=".ui.LanguageActivity"
             android:exported="false"
-            android:label="Language and voice"
+            android:label="@string/settings_language_title"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
             android:name=".ui.ReportActivity"
             android:exported="false"
-            android:label="Battery report"
+            android:label="@string/report_title"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
