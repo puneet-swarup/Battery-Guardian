@@ -58,7 +58,7 @@
 
             <TextBlock HorizontalAlignment="Center" FontSize="12">
                 <Hyperlink Click="TuyaLink_Click"
-                           ToolTip="Opens a Google search in your browser">
+                           ToolTip="{x:Static local:Strings.TipGoogleSearch}">
                     What is a Tuya smart plug?
                 </Hyperlink>
             </TextBlock>

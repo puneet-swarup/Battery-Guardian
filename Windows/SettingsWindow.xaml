@@ -107,7 +107,7 @@
                                   Content="{x:Static local:Strings.X28}" Margin="0,0,0,10"/>
 
                         <CheckBox x:Name="PlugSleepCheckBox" Margin="0,0,0,16"
-                                  ToolTip="The state is put back when the laptop wakes or starts again.">
+                                  ToolTip="{x:Static local:Strings.TipSleepRestore}">
                             <TextBlock Text="{x:Static local:Strings.X29}" TextWrapping="Wrap"/>
                         </CheckBox>
 

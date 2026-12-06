@@ -286,4 +286,61 @@
   <data name="TitleInvalidInput" xml:space="preserve">
     <value>अमान्य इनपुट</value>
   </data>
+  <data name="RptRoughGuide" xml:space="preserve">
+    <value>एक अनुमानित गाइड, कोई सटीक माप नहीं।</value>
+  </data>
+  <data name="RptLevelsNote" xml:space="preserve">
+    <value>हाई लेवल {0}% के ऊपर बैटरी पूरी भरी है; लो लेवल {1}% के नीचे यह खत्म हो रही है।</value>
+  </data>
+  <data name="RptAboveHeld" xml:space="preserve">
+    <value>{0}% से ऊपर — पूरी भरी हुई: </value>
+  </data>
+  <data name="RptAbove" xml:space="preserve">
+    <value>{0}% से ऊपर</value>
+  </data>
+  <data name="RptWearFmt" xml:space="preserve">
+    <value>इन आदतों से, प्रति वर्ष लगभग {0}% क्षमता।</value>
+  </data>
+  <data name="AlertHigh" xml:space="preserve">
+    <value>बैटरी {0}% पर है। चार्जर निकालने पर विचार करें।</value>
+  </data>
+  <data name="AlertLow" xml:space="preserve">
+    <value>बैटरी {0}% पर लो है। कृपया चार्जर कनेक्ट करें।</value>
+  </data>
+  <data name="RptBelowRunning" xml:space="preserve">
+    <value>{0}% से नीचे — खत्म हो रही है: </value>
+  </data>
+  <data name="RptBelow" xml:space="preserve">
+    <value>{0}% से नीचे</value>
+  </data>
+  <data name="RptDrainFmt" xml:space="preserve">
+    <value>प्रति घंटे लगभग {0}% डिस्चार्ज</value>
+  </data>
+  <data name="RptIdeal" xml:space="preserve">
+    <value>आइडियल ज़ोन में</value>
+  </data>
+  <data name="RptEmptyExplain" xml:space="preserve">
+    <value>ऐप को चालू रहने दें और रिपोर्ट एक या दो दिन में भर जाएगी।</value>
+  </data>
+  <data name="RptLevelsHead" xml:space="preserve">
+    <value>लेवल: सेटिंग्स से आइडियल ज़ोन {0}–{1}%।</value>
+  </data>
+  <data name="RptNoDrain" xml:space="preserve">
+    <value>अभी कोई डिस्चार्ज दर नहीं है — बैटरी को मापने लायक डिस्चार्ज हुए अभी पर्याप्त समय नहीं हुआ है।</value>
+  </data>
+  <data name="RptEmpty" xml:space="preserve">
+    <value>अभी कोई रीडिंग नहीं है।</value>
+  </data>
+  <data name="RptNoWear" xml:space="preserve">
+    <value>रिपोर्ट करने के लिए कोई घिसावट नहीं है — बैटरी आइडियल ज़ोन के अंदर ही रही है।</value>
+  </data>
+  <data name="RptLevelsEmptyNote" xml:space="preserve">
+    <value>एक बार रीडिंग आने पर, हर ज़ोन दिखाता है कि उसमें कितना समय लगा।</value>
+  </data>
+  <data name="TipGoogleSearch" xml:space="preserve">
+    <value>आपके ब्राउज़र में Google सर्च खोलता है</value>
+  </data>
+  <data name="TipSleepRestore" xml:space="preserve">
+    <value>लैपटॉप के जागने या दोबारा शुरू होने पर स्थिति वापस लगा दी जाती है।</value>
+  </data>
 </root>

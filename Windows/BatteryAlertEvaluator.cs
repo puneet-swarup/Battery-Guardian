@@ -47,13 +47,13 @@ namespace BatteryGuardian
             if (highCondition)
             {
                 state.HighAlertMessage =
-                    $"Battery is at {batteryPercent}%. Consider unplugging the charger.";
+                    Strings.Format(nameof(Strings.AlertHigh), batteryPercent);
             }
 
             if (lowCondition)
             {
                 state.LowAlertMessage =
-                    $"Battery is low at {batteryPercent}%. Please connect the charger.";
+                    Strings.Format(nameof(Strings.AlertLow), batteryPercent);
             }
 
             return state;

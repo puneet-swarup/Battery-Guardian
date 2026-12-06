@@ -286,4 +286,61 @@
   <data name="TitleInvalidInput" xml:space="preserve">
     <value>Invalid Input</value>
   </data>
+  <data name="RptRoughGuide" xml:space="preserve">
+    <value>A rough guide, not a measurement.</value>
+  </data>
+  <data name="RptLevelsNote" xml:space="preserve">
+    <value>Above {0}% the battery sits full; below {1}% it is running out.</value>
+  </data>
+  <data name="RptAboveHeld" xml:space="preserve">
+    <value>Above {0}% — held full: </value>
+  </data>
+  <data name="RptAbove" xml:space="preserve">
+    <value>Above {0}%</value>
+  </data>
+  <data name="RptWearFmt" xml:space="preserve">
+    <value>At these habits, roughly {0}% of capacity per year.</value>
+  </data>
+  <data name="AlertHigh" xml:space="preserve">
+    <value>Battery is at {0}%. Consider unplugging the charger.</value>
+  </data>
+  <data name="AlertLow" xml:space="preserve">
+    <value>Battery is low at {0}%. Please connect the charger.</value>
+  </data>
+  <data name="RptBelowRunning" xml:space="preserve">
+    <value>Below {0}% — running out: </value>
+  </data>
+  <data name="RptBelow" xml:space="preserve">
+    <value>Below {0}%</value>
+  </data>
+  <data name="RptDrainFmt" xml:space="preserve">
+    <value>Draining about {0}% per hour</value>
+  </data>
+  <data name="RptIdeal" xml:space="preserve">
+    <value>In the ideal zone</value>
+  </data>
+  <data name="RptEmptyExplain" xml:space="preserve">
+    <value>Leave the app running and the report fills in over a day or two.</value>
+  </data>
+  <data name="RptLevelsHead" xml:space="preserve">
+    <value>Levels: ideal zone {0}–{1}% (from Settings).</value>
+  </data>
+  <data name="RptNoDrain" xml:space="preserve">
+    <value>No drain rate yet — the battery has not been discharging long enough to measure one.</value>
+  </data>
+  <data name="RptEmpty" xml:space="preserve">
+    <value>No readings yet.</value>
+  </data>
+  <data name="RptNoWear" xml:space="preserve">
+    <value>No wear to report — the battery has stayed inside the ideal zone.</value>
+  </data>
+  <data name="RptLevelsEmptyNote" xml:space="preserve">
+    <value>Once there are readings, each zone shows how much time went into it.</value>
+  </data>
+  <data name="TipGoogleSearch" xml:space="preserve">
+    <value>Opens a Google search in your browser</value>
+  </data>
+  <data name="TipSleepRestore" xml:space="preserve">
+    <value>The state is put back when the laptop wakes or starts again.</value>
+  </data>
 </root>

@@ -37,6 +37,10 @@ namespace BatteryGuardian
         /// </summary>
         public static string Text(string key) => Get(key);
 
+        /// <summary>Text for a key with placeholders filled in.</summary>
+        public static string Format(string key, params object[] args) =>
+            string.Format(CultureInfo.CurrentUICulture, Get(key), args);
+
         public static string AppName => Get(nameof(AppName));
         public static string MainWindowTitle => Get(nameof(MainWindowTitle));
         public static string TrayOpen => Get(nameof(TrayOpen));
@@ -133,6 +137,27 @@ namespace BatteryGuardian
         public static string WarnQuietSame => Get(nameof(WarnQuietSame));
         public static string WarnKeyNotStored => Get(nameof(WarnKeyNotStored));
         public static string TitleInvalidInput => Get(nameof(TitleInvalidInput));
+
+        public static string RptRoughGuide => Get(nameof(RptRoughGuide));
+        public static string RptLevelsNote => Get(nameof(RptLevelsNote));
+        public static string RptAboveHeld => Get(nameof(RptAboveHeld));
+        public static string RptAbove => Get(nameof(RptAbove));
+        public static string RptWearFmt => Get(nameof(RptWearFmt));
+        public static string AlertHigh => Get(nameof(AlertHigh));
+        public static string AlertLow => Get(nameof(AlertLow));
+        public static string RptBelowRunning => Get(nameof(RptBelowRunning));
+        public static string RptBelow => Get(nameof(RptBelow));
+        public static string RptDrainFmt => Get(nameof(RptDrainFmt));
+        public static string RptIdeal => Get(nameof(RptIdeal));
+        public static string RptEmptyExplain => Get(nameof(RptEmptyExplain));
+        public static string RptLevelsHead => Get(nameof(RptLevelsHead));
+        public static string RptNoDrain => Get(nameof(RptNoDrain));
+        public static string RptEmpty => Get(nameof(RptEmpty));
+        public static string RptNoWear => Get(nameof(RptNoWear));
+        public static string RptLevelsEmptyNote => Get(nameof(RptLevelsEmptyNote));
+
+        public static string TipGoogleSearch => Get(nameof(TipGoogleSearch));
+        public static string TipSleepRestore => Get(nameof(TipSleepRestore));
 
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
