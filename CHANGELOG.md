@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-07
+
+### Fixed - crashes and silent failures
+- **Windows crashed on every resume from sleep.** The wake handler called the status
+  refresh on a `SystemEvents` thread, which touches controls; the exception was
+  swallowed by the blanket handler, so the window simply died. It runs on the
+  dispatcher now.
+- **A damaged `Settings.json` stopped the app starting, permanently.** The read was
+  unguarded and the write was not atomic, so the app could produce the very file it
+  could not read. The read is guarded, an unreadable file is kept beside the new one,
+  and the write goes through a temp file and a move.
+- **A threshold pair the settings screen accepted turned the app off silently.**
+  Saving High 95 / Low 93 was allowed; the engine needs a five-point gap and returns
+  "unknown" for anything closer, so no alert fired and the plug never switched - with
+  no message anywhere. Both platforms refuse it now, and say why.
+
+### Fixed - the two platforms disagreed
+- **Every derived statistic rounded differently.** Kotlin's `Math.round` rounds half
+  up; C#'s `Math.Round` rounds to even, so the same history reported an average of 81
+  on Android and 80 on Windows. Windows rounds away from zero now, and a midpoint test
+  on both sides stops it drifting again.
+- **Android only reported a failed plug switch while snoozed.** In the ordinary case
+  a plug that did not answer left the charger unswitched and the user untold; Windows
+  reported it either way. Android matches Windows now.
+
+### Fixed - releases
+- **A release could publish with a missing asset.** At v2.8.1 the AAB build failed and
+  the release went out with three of its four files. A `verify-release` job now fails
+  the build if any asset is absent.
+- **The AAB build resolved its dependencies cold on every release**, which is what hit
+  Maven Central's rate limit at v2.8.1. It caches Gradle and installs the SDK
+  components now.
+- A manual dispatch could create a release named after a branch; the release job is
+  tag-only. The Windows zips carry the version in their names.
+
+### Added
+- `docs/testing.md` - what is tested, what is not, and the rule that a test must fail
+  when its behaviour is removed.
+
 ## [2.8.1] - 2026-12-06
 
 ### Removed
