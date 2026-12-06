@@ -67,6 +67,24 @@ class HardcodedStringScanTest {
     }
 
     @Test
+    fun theManifestHasNoLiteralLabels() {
+        val manifest = File("src/main/AndroidManifest.xml").takeIf { it.exists() }
+            ?: File("app/src/main/AndroidManifest.xml")
+        assertTrue("AndroidManifest.xml not found", manifest.exists())
+
+        val offenders = Regex("""android:label="([^"@?][^"]*)"""")
+            .findAll(manifest.readText())
+            .map { it.groupValues[1] }
+            .filter { it.isNotBlank() }
+            .toList()
+
+        assertTrue(
+            "an activity label is a literal, so Recents shows it in English: $offenders",
+            offenders.isEmpty(),
+        )
+    }
+
+    @Test
     fun theDebtListOnlyShrinks() {
         val known = allowlist()
         val present = literalsInLayouts().map { it.second }.toSet()
@@ -81,7 +99,7 @@ class HardcodedStringScanTest {
 
         assertTrue(
             "the hardcoded-string list has grown; it may only shrink (now ${known.size})",
-            known.size <= 30,
+            known.size <= 2,
         )
     }
 }
