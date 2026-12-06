@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
-        Title="{x:Static local:Strings.X02}"
+        Title="{x:Static local:Strings.BrandName}"
         Height="Auto"
         Width="360"
         MinHeight="240"
@@ -26,7 +26,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="{x:Static local:Strings.X02}"
+                   Text="{x:Static local:Strings.BrandName}"
                    FontSize="22"
                    FontWeight="Bold"
                    Foreground="#222222"

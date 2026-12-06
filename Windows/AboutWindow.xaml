@@ -24,7 +24,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="{x:Static local:Strings.X02}"
+                   Text="{x:Static local:Strings.BrandName}"
                    FontSize="24"
                    FontWeight="Bold"
                    HorizontalAlignment="Center"

@@ -76,7 +76,7 @@ namespace BatteryGuardian
         public static string ReportWhereTimeWent => Get(nameof(ReportWhereTimeWent));
 
         public static string X01 => Get(nameof(X01));
-        public static string X02 => Get(nameof(X02));
+        public static string BrandName => Get(nameof(X02));
         public static string X03 => Get(nameof(X03));
         public static string X04 => Get(nameof(X04));
         public static string X05 => Get(nameof(X05));

@@ -59,8 +59,11 @@ namespace BatteryGuardian.Tests
                 .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
                 .Where(p => p.PropertyType == typeof(string))
                 .Select(p => p.Name)
-                // The product name is the same in every language.
-                .Where(k => k != nameof(Strings.AppName) && k != nameof(Strings.MainWindowTitle))
+                // The product name is the same in every language: a translated brand
+                // name is a different product.
+                .Where(k => k != nameof(Strings.AppName)
+                         && k != nameof(Strings.MainWindowTitle)
+                         && k != nameof(Strings.BrandName))
                 .ToList();
 
             var untranslated = keys
