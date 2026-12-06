@@ -156,7 +156,7 @@
     <string name="language_heading">Language</string>
     <string name="language_explain">Translations are part of the app, so they work offline. English is always available.</string>
     <string name="voice_heading">Voice</string>
-    <string name="voice_explain">Used for the spoken charge alerts. The voices offered come from your device's speech engine.</string>
+    <string name="voice_explain">Used for the spoken charge alerts. The voices offered come from your device\'s speech engine.</string>
     <string name="voice_any">Any</string>
     <string name="voice_female">Female</string>
     <string name="voice_male">Male</string>
