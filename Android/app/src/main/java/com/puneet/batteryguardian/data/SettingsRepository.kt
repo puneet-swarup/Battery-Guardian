@@ -83,6 +83,18 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    /**
+     * Clears the 2.7.x language field after it has been migrated.
+     *
+     * It is a one-time migration, not a live setting: the language lives in the
+     * platform's per-app locale now.
+     */
+    fun clearLegacyLanguageTag() {
+        if (prefs.getString(KEY_LANGUAGE, "")?.isNotEmpty() == true) {
+            prefs.edit().putString(KEY_LANGUAGE, "").apply()
+        }
+    }
+
     fun update(transform: (Settings) -> Settings) {
         save(transform(load()))
     }

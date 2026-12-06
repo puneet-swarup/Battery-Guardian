@@ -64,7 +64,7 @@ class AlertNotifier(private val context: Context) : AlertSink {
                     // The app locale, which is what the picker sets. Settings.languageTag
                     // is a leftover from the removed bundle system and nothing writes it,
                     // so reading it here meant a Hindi user was spoken to in English.
-                    val chosen = AppCompatDelegate.getApplicationLocales()[0]
+                    val chosen = LocaleResources.chosenLocale()
                     val locale = chosen ?: Locale.getDefault()
 
                     val result = tts?.setLanguage(locale)

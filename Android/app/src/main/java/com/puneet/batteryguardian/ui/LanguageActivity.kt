@@ -17,6 +17,7 @@ import com.puneet.batteryguardian.voice.VoiceGender
 import com.puneet.batteryguardian.voice.VoiceSelector
 import java.util.Locale
 import kotlin.concurrent.thread
+import com.puneet.batteryguardian.i18n.LocaleResources
 
 /**
  * Language and voice.
@@ -269,7 +270,7 @@ class LanguageActivity : AppCompatActivity() {
 
     /** The locale the app is actually showing, for the voice preview. */
     private fun currentLocale(): Locale =
-        AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
+        LocaleResources.chosenLocale() ?: Locale.getDefault()
 
     private fun applyVoice(pitchOverride: Float? = null, rateOverride: Float? = null) {
         val engine = tts ?: return

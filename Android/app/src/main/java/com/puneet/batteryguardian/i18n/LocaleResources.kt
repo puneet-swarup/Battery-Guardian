@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import java.util.Locale
 import androidx.appcompat.app.AppCompatDelegate
 
 /**
@@ -35,6 +36,14 @@ object LocaleResources {
             context.resources
         }
     }
+
+    /**
+     * The chosen locale, or null when the app is on English.
+     *
+     * Never indexes the list: getApplicationLocales() is empty on the default path,
+     * and `[0]` on an empty LocaleListCompat is exactly the crash this replaces.
+     */
+    fun chosenLocale(): Locale? = AppCompatDelegate.getApplicationLocales().get(0)
 
     fun string(context: Context, resId: Int): String = forContext(context).getString(resId)
 

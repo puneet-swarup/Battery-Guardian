@@ -31,7 +31,7 @@ class BatteryGuardianApp : Application() {
         val settings = SettingsRepository(this).load()
         DiagnosticLog.get(this).enabled = settings.diagnosticLoggingEnabled
 
-        migrateChosenLanguage(settings.languageTag)
+        migrateChosenLanguage(settings)
     }
 
     /**
@@ -41,14 +41,21 @@ class BatteryGuardianApp : Application() {
      * removed download system. Nothing writes it now, so without this a user who had
      * chosen Hindi would silently revert to English on upgrade.
      */
-    private fun migrateChosenLanguage(legacyTag: String) {
+    private fun migrateChosenLanguage(settings: Settings) {
+        val legacyTag = settings.languageTag
         if (legacyTag.isBlank()) return
-        if (!AppCompatDelegate.getApplicationLocales().isEmpty) return
 
+        // Applied once, then the field is cleared. Leaving it set meant a user who
+        // went back to English had the old tag re-applied on the next start, and
+        // could never stay on English.
         runCatching {
-            AppCompatDelegate.setApplicationLocales(
-                LocaleListCompat.forLanguageTags(legacyTag)
-            )
+            if (AppCompatDelegate.getApplicationLocales().isEmpty) {
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags(legacyTag)
+                )
+            }
         }
+
+        runCatching { SettingsRepository(this).clearLegacyLanguageTag() }
     }
 }
