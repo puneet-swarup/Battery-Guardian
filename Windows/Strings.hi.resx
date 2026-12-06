@@ -343,4 +343,16 @@
   <data name="TipSleepRestore" xml:space="preserve">
     <value>लैपटॉप के जागने या दोबारा शुरू होने पर स्थिति वापस लगा दी जाती है।</value>
   </data>
+  <data name="MsgWholeNumber" xml:space="preserve">
+    <value>कृपया एक पूर्ण संख्या दर्ज करें जो इनके बीच हो </value>
+  </data>
+  <data name="MsgUpdateAvailable" xml:space="preserve">
+    <value>Battery Guardian का एक नया संस्करण उपलब्ध है।</value>
+  </data>
+  <data name="MsgPlugNotConfigured" xml:space="preserve">
+    <value>स्मार्ट प्लग कॉन्फ़िगर नहीं है। इसे Settings में चालू करें और डिवाइस ID, IP एड्रेस और लोकल की दर्ज करें।</value>
+  </data>
+  <data name="TitleChargeLimit" xml:space="preserve">
+    <value>चार्ज लिमिट</value>
+  </data>
 </root>

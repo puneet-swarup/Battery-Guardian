@@ -159,6 +159,11 @@ namespace BatteryGuardian
         public static string TipGoogleSearch => Get(nameof(TipGoogleSearch));
         public static string TipSleepRestore => Get(nameof(TipSleepRestore));
 
+        public static string MsgWholeNumber => Get(nameof(MsgWholeNumber));
+        public static string MsgUpdateAvailable => Get(nameof(MsgUpdateAvailable));
+        public static string MsgPlugNotConfigured => Get(nameof(MsgPlugNotConfigured));
+        public static string TitleChargeLimit => Get(nameof(TitleChargeLimit));
+
         /// <summary>Applies a language tag for the rest of the process.</summary>
         public static void ApplyCulture(string languageTag)
         {

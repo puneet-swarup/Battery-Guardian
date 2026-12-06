@@ -394,7 +394,7 @@ namespace BatteryGuardian
                 else
                 {
                     System.Windows.MessageBox.Show(
-                        $"Please enter a whole number between " +
+                        Strings.MsgWholeNumber +
                         $"{ChargeLimitControllerBase.MinLimitPercent} and " +
                         $"{ChargeLimitControllerBase.MaxLimitPercent}.",
                         "Invalid Input", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
@@ -524,7 +524,7 @@ namespace BatteryGuardian
                 if (update != null)
                 {
                     var result = System.Windows.MessageBox.Show(
-                        $"A new version of Battery Guardian is available.\n\n" +
+                        Strings.MsgUpdateAvailable + "\n\n" +
                         $"Current: {currentVersion}\n" +
                         $"Latest:  {update.LatestVersion}\n\n" +
                         $"Open the download page?",
@@ -1192,7 +1192,7 @@ namespace BatteryGuardian
    if (controller == null)
    {
     System.Windows.MessageBox.Show(
-     "The smart plug is not configured.\n\nTurn it on in Settings and enter the device ID, IP address and local key.",
+     Strings.MsgPlugNotConfigured,
      Strings.TitleSmartPlug, MessageBoxButton.OK, MessageBoxImage.Information);
     return;
    }

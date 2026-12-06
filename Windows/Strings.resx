@@ -343,4 +343,16 @@
   <data name="TipSleepRestore" xml:space="preserve">
     <value>The state is put back when the laptop wakes or starts again.</value>
   </data>
+  <data name="MsgWholeNumber" xml:space="preserve">
+    <value>Please enter a whole number between </value>
+  </data>
+  <data name="MsgUpdateAvailable" xml:space="preserve">
+    <value>A new version of Battery Guardian is available.</value>
+  </data>
+  <data name="MsgPlugNotConfigured" xml:space="preserve">
+    <value>The smart plug is not configured. Turn it on in Settings and enter the device ID, IP address and local key.</value>
+  </data>
+  <data name="TitleChargeLimit" xml:space="preserve">
+    <value>Charge limit</value>
+  </data>
 </root>
