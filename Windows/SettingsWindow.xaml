@@ -1,8 +1,9 @@
 <Window x:Class="BatteryGuardian.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BatteryGuardian"
         Icon="Assets/app.ico"
-        Title="Battery Guardian Settings"
+        Title="{x:Static local:Strings.X15}"
         Height="520"
         Width="470"
         MinHeight="420"
@@ -27,43 +28,43 @@
         <TabControl Grid.Row="0" Margin="12,12,12,0" Padding="0" BorderThickness="0">
 
             <!-- ================= Alerts ================= -->
-            <TabItem Header="Alerts">
+            <TabItem Header="{x:Static local:Strings.SettingsTabAlerts}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
-                        <TextBlock Text="Alerts fire when the battery crosses a level, and repeat while it stays there."
+                        <TextBlock Text="{x:Static local:Strings.X16}"
                                    TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="High threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsHighThreshold}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="HighThresholdBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                        <TextBlock Text="Warns when the battery reaches this level — the charger should come off."
+                        <TextBlock Text="{x:Static local:Strings.X17}"
                                    TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Low threshold (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsLowThreshold}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="LowThresholdBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                        <TextBlock Text="Warns when the battery falls to this level — the charger should go on."
+                        <TextBlock Text="{x:Static local:Strings.X18}"
                                    TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Repeat alert every (seconds)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.SettingsRepeatInterval}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="RepeatIntervalBox" Width="70" Padding="4"
                                  HorizontalAlignment="Left" Margin="0,0,0,4"/>
-                        <TextBlock Text="While the battery stays past a level, the alert repeats at this interval."
+                        <TextBlock Text="{x:Static local:Strings.X19}"
                                    TextWrapping="Wrap" Foreground="#888888"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ================= Quiet hours ================= -->
-            <TabItem Header="Quiet hours">
+            <TabItem Header="{x:Static local:Strings.SettingsTabQuietHours}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
-                        <TextBlock Text="Silence the reminders for part of the day. The smart plug keeps protecting the battery — a quiet hour is not a holiday."
+                        <TextBlock Text="{x:Static local:Strings.X20}"
                                    TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-                        <CheckBox x:Name="QuietHoursEnabledCheckBox" Content="Enable quiet hours" Margin="0,0,0,12"/>
+                        <CheckBox x:Name="QuietHoursEnabledCheckBox" Content="{x:Static local:Strings.X21}" Margin="0,0,0,12"/>
 
-                        <TextBlock Text="From and to (HH:mm)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X22}" Foreground="#333333" Margin="0,0,0,4"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <TextBox x:Name="QuietStartBox" Width="60" Padding="4"/>
                             <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
@@ -71,88 +72,108 @@
                         </StackPanel>
 
                         <CheckBox x:Name="RespectFocusAssistCheckBox" Margin="0,0,0,4">
-                            <TextBlock Text="Also stay quiet when Windows Focus Assist is on" TextWrapping="Wrap"/>
+                            <TextBlock Text="{x:Static local:Strings.X23}" TextWrapping="Wrap"/>
                         </CheckBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ================= History ================= -->
-            <TabItem Header="History">
+            <TabItem Header="{x:Static local:Strings.SettingsTabHistory}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
-                        <TextBlock Text="Readings are recorded so the app can tell you how the battery is actually treated."
+                        <TextBlock Text="{x:Static local:Strings.X24}"
                                    TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,16"/>
 
-                        <CheckBox x:Name="HistoryEnabledCheckBox" Content="Record battery history" Margin="0,0,0,16"/>
+                        <CheckBox x:Name="HistoryEnabledCheckBox" Content="{x:Static local:Strings.X25}" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Ideal zone (%)" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X26}" Foreground="#333333" Margin="0,0,0,4"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <TextBox x:Name="IdealZoneLowBox" Width="50" Padding="4"/>
                             <TextBlock Text=" to " VerticalAlignment="Center" Margin="6,0"/>
                             <TextBox x:Name="IdealZoneHighBox" Width="50" Padding="4"/>
                         </StackPanel>
-                        <TextBlock Text="Time inside this band counts as good treatment. Outside it counts against the battery."
+                        <TextBlock Text="{x:Static local:Strings.X27}"
                                    TextWrapping="Wrap" Foreground="#888888"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ================= Smart plug ================= -->
-            <TabItem Header="Smart plug">
+            <TabItem Header="{x:Static local:Strings.SettingsTabSmartPlug}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <CheckBox x:Name="PlugEnabledCheckBox"
-                                  Content="Switch the charger through a Tuya plug" Margin="0,0,0,10"/>
+                                  Content="{x:Static local:Strings.X28}" Margin="0,0,0,10"/>
 
                         <CheckBox x:Name="PlugSleepCheckBox" Margin="0,0,0,16"
-                                  ToolTip="The state is put back when the laptop wakes or starts again.">
-                            <TextBlock Text="Switch the plug off when the laptop sleeps or shuts down" TextWrapping="Wrap"/>
+                                  ToolTip="{x:Static local:Strings.TipSleepRestore}">
+                            <TextBlock Text="{x:Static local:Strings.X29}" TextWrapping="Wrap"/>
                         </CheckBox>
 
-                        <TextBlock Text="The plug follows the High and Low levels set on the Alerts tab."
+                        <TextBlock Text="{x:Static local:Strings.X30}"
                                    TextWrapping="Wrap" Foreground="#888888" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="Device ID" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X31}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="PlugDeviceIdBox" Padding="4" Margin="0,0,0,12"/>
 
-                        <TextBlock Text="IP address" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X32}" Foreground="#333333" Margin="0,0,0,4"/>
                         <TextBox x:Name="PlugHostBox" Padding="4" Margin="0,0,0,12"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <StackPanel Margin="0,0,16,0">
-                                <TextBlock Text="Port" Foreground="#333333" Margin="0,0,0,4"/>
+                                <TextBlock Text="{x:Static local:Strings.X33}" Foreground="#333333" Margin="0,0,0,4"/>
                                 <TextBox x:Name="PlugPortBox" Width="70" Padding="4"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="Relay datapoint" Foreground="#333333" Margin="0,0,0,4"/>
+                                <TextBlock Text="{x:Static local:Strings.X34}" Foreground="#333333" Margin="0,0,0,4"/>
                                 <TextBox x:Name="PlugRelayDpBox" Width="70" Padding="4"/>
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Text="Local key" Foreground="#333333" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X35}" Foreground="#333333" Margin="0,0,0,4"/>
                         <PasswordBox x:Name="PlugKeyBox" Padding="4" Margin="0,0,0,12"/>
 
-                        <Button x:Name="TestPlugButton" Content="Test connection"
+                        <Button x:Name="TestPlugButton" Content="{x:Static local:Strings.X36}"
                                 Width="130" Height="28" HorizontalAlignment="Left"
                                 Margin="0,0,0,8" Click="TestPlugButton_Click"/>
 
                         <TextBlock x:Name="PlugStatusText" Foreground="#666666" TextWrapping="Wrap"
-                                   Text="The key is stored encrypted for your Windows account only."/>
+                                   Text="{x:Static local:Strings.X37}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ================= Language ================= -->
+            <TabItem Header="{x:Static local:Strings.SettingsTabLanguage}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Text="{x:Static local:Strings.X38}" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="#666666" Margin="0,0,0,12"
+                                   Text="{x:Static local:Strings.X39}"/>
+
+                        <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="{x:Static local:Strings.X40}" Tag="en"/>
+                            <ComboBoxItem Content="&#2361;&#2367;&#2306;&#2342;&#2368;" Tag="hi"/>
+                        </ComboBox>
+
+                        <TextBlock x:Name="LanguageNote" TextWrapping="Wrap" Foreground="#888888"
+                                   Text="{x:Static local:Strings.X41}"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
             <!-- ================= Advanced ================= -->
-            <TabItem Header="Advanced">
+            <TabItem Header="{x:Static local:Strings.SettingsTabAdvanced}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <CheckBox x:Name="CheckForUpdatesCheckBox"
-                                  Content="Check for updates automatically" Margin="0,0,0,12"/>
+                                  Content="{x:Static local:Strings.X42}" Margin="0,0,0,12"/>
 
                         <CheckBox x:Name="DiagnosticLoggingCheckBox"
-                                  Content="Write a diagnostic log" Margin="0,0,0,4"/>
-                        <TextBlock Text="Needed when reporting a problem. Failures in the smart plug and sleep paths are logged whether this is on or not."
+                                  Content="{x:Static local:Strings.X43}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{x:Static local:Strings.X44}"
                                    TextWrapping="Wrap" Foreground="#888888"/>
                     </StackPanel>
                 </ScrollViewer>
@@ -160,7 +181,7 @@
         </TabControl>
 
         <Border Grid.Row="1" Background="#ECECEC" Padding="12">
-            <Button Content="Save Settings"
+            <Button Content="{x:Static local:Strings.SettingsSave}"
                     Width="120" Height="32"
                     HorizontalAlignment="Right"
                     Click="SaveButton_Click"/>

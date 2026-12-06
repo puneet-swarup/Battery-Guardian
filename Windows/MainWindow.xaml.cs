@@ -156,37 +156,37 @@ namespace BatteryGuardian
 
             var contextMenu = new System.Windows.Controls.ContextMenu();
 
-            var openItem = new System.Windows.Controls.MenuItem { Header = "Open" };
+            var openItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayOpen };
             openItem.Click += (s, e) => RestoreWindow();
             contextMenu.Items.Add(openItem);
 
-            var settingsItem = new System.Windows.Controls.MenuItem { Header = "Settings" };
+            var settingsItem = new System.Windows.Controls.MenuItem { Header = Strings.TraySettings };
             settingsItem.Click += (s, e) => OpenSettingsWindow();
             contextMenu.Items.Add(settingsItem);
 
             contextMenu.Items.Add(new System.Windows.Controls.Separator());
 
-            var testHighItem = new System.Windows.Controls.MenuItem { Header = "Test High Alert" };
+            var testHighItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestHigh };
             testHighItem.Click += (s, e) => TriggerTestAlert(high: true);
             contextMenu.Items.Add(testHighItem);
 
-            var testLowItem = new System.Windows.Controls.MenuItem { Header = "Test Low Alert" };
+            var testLowItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestLow };
             testLowItem.Click += (s, e) => TriggerTestAlert(high: false);
             contextMenu.Items.Add(testLowItem);
 
-            var plugStatusItem = new System.Windows.Controls.MenuItem { Header = "Read Smart Plug Now" };
+            var plugStatusItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayReadPlug };
             plugStatusItem.ToolTip = "Asks the plug for its relay state and shows what it answered.";
             plugStatusItem.Click += async (s, e) => await ShowPlugStatusAsync();
             contextMenu.Items.Add(plugStatusItem);
 
-            var testSleepItem = new System.Windows.Controls.MenuItem { Header = "Test Sleep Handling" };
+            var testSleepItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayTestSleep };
             testSleepItem.ToolTip = "Cuts the plug, waits three seconds, puts it back, and logs what happened.";
             testSleepItem.Click += async (s, e) => await TestSleepHandlingAsync();
             contextMenu.Items.Add(testSleepItem);
 
             contextMenu.Items.Add(new System.Windows.Controls.Separator());
 
-            var diagItem = new System.Windows.Controls.MenuItem { Header = "Open Diagnostic Log" };
+            var diagItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayDiagnostics };
             diagItem.Click += (s, e) =>
             {
                 try
@@ -201,11 +201,11 @@ namespace BatteryGuardian
             };
             contextMenu.Items.Add(diagItem);
 
-            var historyItem = new System.Windows.Controls.MenuItem { Header = "Battery History & Trends" };
+            var historyItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayHistory };
             historyItem.Click += (s, e) => ShowHistorySummary();
             contextMenu.Items.Add(historyItem);
 
-            var chargeLimitItem = new System.Windows.Controls.MenuItem { Header = "Set Charge Limit..." };
+            var chargeLimitItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayChargeLimit };
             chargeLimitItem.Click += (s, e) => ShowChargeLimitDialog();
             contextMenu.Items.Add(chargeLimitItem);
 
@@ -213,7 +213,7 @@ namespace BatteryGuardian
 
             _snooze30Item = new System.Windows.Controls.MenuItem
             {
-                Header = "Snooze 30 minutes",
+                Header = Strings.TraySnooze30,
                 ToolTip = "Silences alerts. Smart plug control keeps running."
             };
             _snooze30Item.Click += (s, e) => Snooze(TimeSpan.FromMinutes(30));
@@ -221,13 +221,13 @@ namespace BatteryGuardian
 
             _snooze1hItem = new System.Windows.Controls.MenuItem
             {
-                Header = "Snooze 1 hour",
+                Header = Strings.TraySnooze60,
                 ToolTip = "Silences alerts. Smart plug control keeps running."
             };
             _snooze1hItem.Click += (s, e) => Snooze(TimeSpan.FromHours(1));
             contextMenu.Items.Add(_snooze1hItem);
 
-            _resumeAlertsItem = new System.Windows.Controls.MenuItem { Header = "Resume Alerts" };
+            _resumeAlertsItem = new System.Windows.Controls.MenuItem { Header = Strings.TrayResume };
             _resumeAlertsItem.Click += (s, e) => CancelSnooze();
             contextMenu.Items.Add(_resumeAlertsItem);
 
@@ -306,7 +306,7 @@ namespace BatteryGuardian
                 var controller = factory.GetAvailableController();
                 if (controller == null)
                 {
-                    System.Windows.MessageBox.Show("No charge-limit controller is currently available.",
+                    System.Windows.MessageBox.Show(Strings.MsgNoChargeLimit,
                         "Charge Limit", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
                     return;
                 }
@@ -394,7 +394,7 @@ namespace BatteryGuardian
                 else
                 {
                     System.Windows.MessageBox.Show(
-                        $"Please enter a whole number between " +
+                        Strings.MsgWholeNumber +
                         $"{ChargeLimitControllerBase.MinLimitPercent} and " +
                         $"{ChargeLimitControllerBase.MaxLimitPercent}.",
                         "Invalid Input", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
@@ -524,7 +524,7 @@ namespace BatteryGuardian
                 if (update != null)
                 {
                     var result = System.Windows.MessageBox.Show(
-                        $"A new version of Battery Guardian is available.\n\n" +
+                        Strings.MsgUpdateAvailable + "\n\n" +
                         $"Current: {currentVersion}\n" +
                         $"Latest:  {update.LatestVersion}\n\n" +
                         $"Open the download page?",
@@ -545,7 +545,7 @@ namespace BatteryGuardian
                 }
                 else if (manualCheck)
                 {
-                    System.Windows.MessageBox.Show("You are already running the latest version.",
+                    System.Windows.MessageBox.Show(Strings.MsgAlreadyLatest,
                         "No Updates",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -555,7 +555,7 @@ namespace BatteryGuardian
             {
                 if (manualCheck)
                 {
-                    System.Windows.MessageBox.Show("Could not check for updates right now. Please try again later.",
+                    System.Windows.MessageBox.Show(Strings.MsgUpdateCheckFailed,
                         "Update Check Failed",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
@@ -656,7 +656,7 @@ namespace BatteryGuardian
                 {
                     try
                     {
-                        ShowToastNotification("Battery Guardian (Reminder)", _currentAlertMessage);
+                        ShowToastNotification(Strings.ToastReminderTitle, _currentAlertMessage);
                         DiagnosticLog.Write("AlarmTimer_Tick: toast shown");
                     }
                     catch (Exception ex)
@@ -691,7 +691,7 @@ namespace BatteryGuardian
                 _highAlertActive = false;
                 string message = $"TEST: Battery is at {_settings.HighBatteryThreshold}%. Consider unplugging the charger.";
                 _currentAlertMessage = message;
-                ShowToastNotification("Battery Guardian (Test)", message);
+                ShowToastNotification(Strings.ToastTestTitle, message);
                 SystemSounds.Beep.Play();
                 _speechSynthesizer.SpeakAsync(message);
                 _highAlertActive = true;
@@ -702,7 +702,7 @@ namespace BatteryGuardian
                 _lowAlertActive = false;
                 string message = $"TEST: Battery is low at {_settings.LowBatteryThreshold}%. Please connect the charger.";
                 _currentAlertMessage = message;
-                ShowToastNotification("Battery Guardian (Test)", message);
+                ShowToastNotification(Strings.ToastTestTitle, message);
                 SystemSounds.Beep.Play();
                 _speechSynthesizer.SpeakAsync(message);
                 _lowAlertActive = true;
@@ -1192,8 +1192,8 @@ namespace BatteryGuardian
    if (controller == null)
    {
     System.Windows.MessageBox.Show(
-     "The smart plug is not configured.\n\nTurn it on in Settings and enter the device ID, IP address and local key.",
-     "Smart Plug", MessageBoxButton.OK, MessageBoxImage.Information);
+     Strings.MsgPlugNotConfigured,
+     Strings.TitleSmartPlug, MessageBoxButton.OK, MessageBoxImage.Information);
     return;
    }
 
@@ -1207,15 +1207,15 @@ namespace BatteryGuardian
     $"Message: {status.Message}\n\n" +
     $"Does that match the socket? A plug that is switched off should say Off.";
 
-   System.Windows.MessageBox.Show(text, "Smart Plug",
+   System.Windows.MessageBox.Show(text, Strings.TitleSmartPlug,
     MessageBoxButton.OK,
     status.Connected ? MessageBoxImage.Information : MessageBoxImage.Warning);
   }
   catch (Exception ex)
   {
    DiagnosticLog.WriteAlways($"PLUG READ failed: {ex.GetType().Name}: {ex.Message}");
-   System.Windows.MessageBox.Show("Could not read the plug: " + ex.Message,
-    "Smart Plug", MessageBoxButton.OK, MessageBoxImage.Warning);
+   System.Windows.MessageBox.Show(Strings.MsgCouldNotReadPlug + ex.Message,
+    Strings.TitleSmartPlug, MessageBoxButton.OK, MessageBoxImage.Warning);
   }
  }
 

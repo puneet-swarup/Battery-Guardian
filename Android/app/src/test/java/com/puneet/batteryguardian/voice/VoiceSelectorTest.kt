@@ -1,4 +1,4 @@
-package com.puneet.batteryguardian.i18n
+package com.puneet.batteryguardian.voice
 
 import android.speech.tts.Voice
 import java.util.Locale

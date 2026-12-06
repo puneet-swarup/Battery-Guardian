@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open Battery Guardian</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TrayAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="TrayHistory" xml:space="preserve">
+    <value>Battery History &amp;&amp; Trends</value>
+  </data>
+  <data name="TraySnooze" xml:space="preserve">
+    <value>Snooze alerts</value>
+  </data>
+  <data name="TrayReadPlug" xml:space="preserve">
+    <value>Read Smart Plug Now</value>
+  </data>
+  <data name="TrayTestSleep" xml:space="preserve">
+    <value>Test Sleep Handling</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Battery Guardian Settings</value>
+  </data>
+  <data name="SettingsTabAlerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="SettingsTabQuietHours" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="SettingsTabHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="SettingsTabSmartPlug" xml:space="preserve">
+    <value>Smart plug</value>
+  </data>
+  <data name="SettingsTabAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="SettingsTabLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsHighThreshold" xml:space="preserve">
+    <value>High threshold (%)</value>
+  </data>
+  <data name="SettingsLowThreshold" xml:space="preserve">
+    <value>Low threshold (%)</value>
+  </data>
+  <data name="SettingsRepeatInterval" xml:space="preserve">
+    <value>Repeat alert every (seconds)</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Save Settings</value>
+  </data>
+  <data name="SettingsLanguageHeading" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsLanguageExplain" xml:space="preserve">
+    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+  </data>
+  <data name="SettingsLanguageRestartNote" xml:space="preserve">
+    <value>Restart Battery Guardian to apply the language to the main window and the tray menu.</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LanguageHindi" xml:space="preserve">
+    <value>Hindi</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Battery report</value>
+  </data>
+  <data name="ReportClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ReportLastSevenDays" xml:space="preserve">
+    <value>Last seven days</value>
+  </data>
+  <data name="ReportWhereTimeWent" xml:space="preserve">
+    <value>Where the time went</value>
+  </data>
+  <data name="TrayTestHigh" xml:space="preserve">
+    <value>Test High Alert</value>
+  </data>
+  <data name="TrayTestLow" xml:space="preserve">
+    <value>Test Low Alert</value>
+  </data>
+  <data name="TrayDiagnostics" xml:space="preserve">
+    <value>Open Diagnostic Log</value>
+  </data>
+  <data name="TrayChargeLimit" xml:space="preserve">
+    <value>Set Charge Limit...</value>
+  </data>
+  <data name="TraySnooze30" xml:space="preserve">
+    <value>Snooze 30 minutes</value>
+  </data>
+  <data name="TraySnooze60" xml:space="preserve">
+    <value>Snooze 1 hour</value>
+  </data>
+  <data name="TrayResume" xml:space="preserve">
+    <value>Resume Alerts</value>
+  </data>
+  <data name="X01" xml:space="preserve">
+    <value>About Battery Guardian</value>
+  </data>
+  <data name="BrandName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="X03" xml:space="preserve">
+    <value>A lightweight utility that protects battery health by telling you when to plug in or unplug - and, with a Tuya smart plug, by switching the charger itself.</value>
+  </data>
+  <data name="X04" xml:space="preserve">
+    <value>GitHub Repository</value>
+  </data>
+  <data name="X05" xml:space="preserve">
+    <value>Latest Release</value>
+  </data>
+  <data name="X06" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="X09" xml:space="preserve">
+    <value>Battery: --%</value>
+  </data>
+  <data name="X10" xml:space="preserve">
+    <value>Status: Unknown</value>
+  </data>
+  <data name="X11" xml:space="preserve">
+    <value>Last updated: --</value>
+  </data>
+  <data name="X12" xml:space="preserve">
+    <value>Refresh Now</value>
+  </data>
+  <data name="X13" xml:space="preserve">
+    <value>Battery report</value>
+  </data>
+  <data name="X14" xml:space="preserve">
+    <value>One line per day: the average charge, and the lowest and highest reading that day.</value>
+  </data>
+  <data name="X15" xml:space="preserve">
+    <value>Battery Guardian Settings</value>
+  </data>
+  <data name="X16" xml:space="preserve">
+    <value>Alerts fire when the battery crosses a level, and repeat while it stays there.</value>
+  </data>
+  <data name="X17" xml:space="preserve">
+    <value>Warns when the battery reaches this level — the charger should come off.</value>
+  </data>
+  <data name="X18" xml:space="preserve">
+    <value>Warns when the battery falls to this level — the charger should go on.</value>
+  </data>
+  <data name="X19" xml:space="preserve">
+    <value>While the battery stays past a level, the alert repeats at this interval.</value>
+  </data>
+  <data name="X20" xml:space="preserve">
+    <value>Silence the reminders for part of the day. The smart plug keeps protecting the battery — a quiet hour is not a holiday.</value>
+  </data>
+  <data name="X21" xml:space="preserve">
+    <value>Enable quiet hours</value>
+  </data>
+  <data name="X22" xml:space="preserve">
+    <value>From and to (HH:mm)</value>
+  </data>
+  <data name="X23" xml:space="preserve">
+    <value>Also stay quiet when Windows Focus Assist is on</value>
+  </data>
+  <data name="X24" xml:space="preserve">
+    <value>Readings are recorded so the app can tell you how the battery is actually treated.</value>
+  </data>
+  <data name="X25" xml:space="preserve">
+    <value>Record battery history</value>
+  </data>
+  <data name="X26" xml:space="preserve">
+    <value>Ideal zone (%)</value>
+  </data>
+  <data name="X27" xml:space="preserve">
+    <value>Time inside this band counts as good treatment. Outside it counts against the battery.</value>
+  </data>
+  <data name="X28" xml:space="preserve">
+    <value>Switch the charger through a Tuya plug</value>
+  </data>
+  <data name="X29" xml:space="preserve">
+    <value>Switch the plug off when the laptop sleeps or shuts down</value>
+  </data>
+  <data name="X30" xml:space="preserve">
+    <value>The plug follows the High and Low levels set on the Alerts tab.</value>
+  </data>
+  <data name="X31" xml:space="preserve">
+    <value>Device ID</value>
+  </data>
+  <data name="X32" xml:space="preserve">
+    <value>IP address</value>
+  </data>
+  <data name="X33" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="X34" xml:space="preserve">
+    <value>Relay datapoint</value>
+  </data>
+  <data name="X35" xml:space="preserve">
+    <value>Local key</value>
+  </data>
+  <data name="X36" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="X37" xml:space="preserve">
+    <value>The key is stored encrypted for your Windows account only.</value>
+  </data>
+  <data name="X38" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="X39" xml:space="preserve">
+    <value>The language applies to this window immediately. The main window keeps its current language until the app is restarted.</value>
+  </data>
+  <data name="X40" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="X41" xml:space="preserve">
+    <value>Restart Battery Guardian to apply the language to the main window and the tray menu.</value>
+  </data>
+  <data name="X42" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="X43" xml:space="preserve">
+    <value>Write a diagnostic log</value>
+  </data>
+  <data name="X44" xml:space="preserve">
+    <value>Needed when reporting a problem. Failures in the smart plug and sleep paths are logged whether this is on or not.</value>
+  </data>
+  <data name="MsgNoChargeLimit" xml:space="preserve">
+    <value>No charge-limit controller is currently available.</value>
+  </data>
+  <data name="MsgAlreadyLatest" xml:space="preserve">
+    <value>You are already running the latest version.</value>
+  </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates right now. Please try again later.</value>
+  </data>
+  <data name="ToastReminderTitle" xml:space="preserve">
+    <value>Battery Guardian (Reminder)</value>
+  </data>
+  <data name="ToastTestTitle" xml:space="preserve">
+    <value>Battery Guardian (Test)</value>
+  </data>
+  <data name="TitleSmartPlug" xml:space="preserve">
+    <value>Smart Plug</value>
+  </data>
+  <data name="MsgCouldNotReadPlug" xml:space="preserve">
+    <value>Could not read the plug: </value>
+  </data>
+  <data name="WarnInvalidNumbers" xml:space="preserve">
+    <value>Please enter valid numeric values for the alert settings.</value>
+  </data>
+  <data name="WarnLowBelowHigh" xml:space="preserve">
+    <value>Low threshold must be strictly lower than High threshold.</value>
+  </data>
+  <data name="WarnIdealZone" xml:space="preserve">
+    <value>Ideal zone must be two numbers between 0 and 100, with the low value below the high value.</value>
+  </data>
+  <data name="WarnQuietStart" xml:space="preserve">
+    <value>Quiet-hours start must be a time in HH:mm format (e.g. 22:00).</value>
+  </data>
+  <data name="WarnQuietEnd" xml:space="preserve">
+    <value>Quiet-hours end must be a time in HH:mm format (e.g. 07:00).</value>
+  </data>
+  <data name="WarnQuietSame" xml:space="preserve">
+    <value>Quiet-hours start and end must not be identical.</value>
+  </data>
+  <data name="WarnKeyNotStored" xml:space="preserve">
+    <value>The local key could not be stored: </value>
+  </data>
+  <data name="TitleInvalidInput" xml:space="preserve">
+    <value>Invalid Input</value>
+  </data>
+  <data name="RptRoughGuide" xml:space="preserve">
+    <value>A rough guide, not a measurement.</value>
+  </data>
+  <data name="RptLevelsNote" xml:space="preserve">
+    <value>Above {0}% the battery sits full; below {1}% it is running out.</value>
+  </data>
+  <data name="RptAboveHeld" xml:space="preserve">
+    <value>Above {0}% — held full: </value>
+  </data>
+  <data name="RptAbove" xml:space="preserve">
+    <value>Above {0}%</value>
+  </data>
+  <data name="RptWearFmt" xml:space="preserve">
+    <value>At these habits, roughly {0}% of capacity per year.</value>
+  </data>
+  <data name="AlertHigh" xml:space="preserve">
+    <value>Battery is at {0}%. Consider unplugging the charger.</value>
+  </data>
+  <data name="AlertLow" xml:space="preserve">
+    <value>Battery is low at {0}%. Please connect the charger.</value>
+  </data>
+  <data name="RptBelowRunning" xml:space="preserve">
+    <value>Below {0}% — running out: </value>
+  </data>
+  <data name="RptBelow" xml:space="preserve">
+    <value>Below {0}%</value>
+  </data>
+  <data name="RptDrainFmt" xml:space="preserve">
+    <value>Draining about {0}% per hour</value>
+  </data>
+  <data name="RptIdeal" xml:space="preserve">
+    <value>In the ideal zone</value>
+  </data>
+  <data name="RptEmptyExplain" xml:space="preserve">
+    <value>Leave the app running and the report fills in over a day or two.</value>
+  </data>
+  <data name="RptLevelsHead" xml:space="preserve">
+    <value>Levels: ideal zone {0}–{1}% (from Settings).</value>
+  </data>
+  <data name="RptNoDrain" xml:space="preserve">
+    <value>No drain rate yet — the battery has not been discharging long enough to measure one.</value>
+  </data>
+  <data name="RptEmpty" xml:space="preserve">
+    <value>No readings yet.</value>
+  </data>
+  <data name="RptNoWear" xml:space="preserve">
+    <value>No wear to report — the battery has stayed inside the ideal zone.</value>
+  </data>
+  <data name="RptLevelsEmptyNote" xml:space="preserve">
+    <value>Once there are readings, each zone shows how much time went into it.</value>
+  </data>
+  <data name="TipGoogleSearch" xml:space="preserve">
+    <value>Opens a Google search in your browser</value>
+  </data>
+  <data name="TipSleepRestore" xml:space="preserve">
+    <value>The state is put back when the laptop wakes or starts again.</value>
+  </data>
+  <data name="MsgWholeNumber" xml:space="preserve">
+    <value>Please enter a whole number between </value>
+  </data>
+  <data name="MsgUpdateAvailable" xml:space="preserve">
+    <value>A new version of Battery Guardian is available.</value>
+  </data>
+  <data name="MsgPlugNotConfigured" xml:space="preserve">
+    <value>The smart plug is not configured. Turn it on in Settings and enter the device ID, IP address and local key.</value>
+  </data>
+  <data name="TitleChargeLimit" xml:space="preserve">
+    <value>Charge limit</value>
+  </data>
+</root>

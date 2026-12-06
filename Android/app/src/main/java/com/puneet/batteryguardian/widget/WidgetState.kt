@@ -1,5 +1,7 @@
 package com.puneet.batteryguardian.widget
 
+import androidx.annotation.StringRes
+import com.puneet.batteryguardian.R
 import com.puneet.batteryguardian.battery.BatterySnapshot
 import com.puneet.batteryguardian.core.BatteryHealth
 
@@ -11,13 +13,13 @@ import com.puneet.batteryguardian.core.BatteryHealth
  */
 data class WidgetState(
     val levelText: String,
-    val statusText: String,
+    /** Which status string to show; resolved by the provider in the user's language. */
+    @get:StringRes
+    val statusRes: Int,
     val healthText: String?
 ) {
     companion object {
         const val LEVEL_UNKNOWN = "--"
-        const val STATUS_CHARGING = "Charging"
-        const val STATUS_ON_BATTERY = "On battery"
 
         /**
          * Builds the widget state from a snapshot. Unknown readings render as a
@@ -27,8 +29,8 @@ data class WidgetState(
             val level = if (snapshot.percent in 0..100) "${snapshot.percent}%" else LEVEL_UNKNOWN
 
             val status = when {
-                snapshot.isCharging || snapshot.isFull -> STATUS_CHARGING
-                else -> STATUS_ON_BATTERY
+                snapshot.isCharging || snapshot.isFull -> R.string.widget_charging
+                else -> R.string.widget_not_charging
             }
 
             val healthText = snapshot.health?.let { reading ->
@@ -39,7 +41,7 @@ data class WidgetState(
                 health?.let { "Health: ${it.healthPercent}%" }
             }
 
-            return WidgetState(levelText = level, statusText = status, healthText = healthText)
+            return WidgetState(levelText = level, statusRes = status, healthText = healthText)
         }
     }
 }

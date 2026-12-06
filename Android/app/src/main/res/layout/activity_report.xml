@@ -46,7 +46,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Where the time went"
+                android:text="@string/report_where_time"
                 android:textStyle="bold" />
 
             <TextView
@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Last seven days"
+                android:text="@string/report_last_days"
                 android:textStyle="bold" />
             <LinearLayout
                 android:id="@+id/reportDays"
@@ -94,7 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="One line per day: the average charge, and the lowest and highest reading that day."
+                android:text="@string/report_days_explain"
                 android:textSize="12sp"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
@@ -111,13 +111,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Clear history" />
+            android:text="@string/report_clear_history" />
 
         <Button
             android:id="@+id/reportClose"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Close" />
+            android:text="@string/report_close" />
     </LinearLayout>
 </LinearLayout>

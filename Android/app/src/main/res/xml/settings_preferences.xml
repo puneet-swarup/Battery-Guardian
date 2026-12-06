@@ -139,42 +139,42 @@
 
     <Preference
         app:key="language_entry"
-        app:title="Language and voice"
-        app:summary="Choose a language to download, and the voice for spoken alerts" />
+        app:title="@string/settings_language_title"
+        app:summary="@string/settings_language_summary" />
 
-    <PreferenceScreen app:key="screen_smart_plug" app:title="Smart Plug (Tuya)">
+    <PreferenceScreen app:key="screen_smart_plug" app:title="@string/settings_plug_title">
  <SwitchPreferenceCompat
   app:key="sp_enabled"
-  app:title="Enable smart-plug control"
-  app:summary="Automatically switch the Tuya plug by battery level"
+  app:title="@string/settings_plug_enable"
+  app:summary="@string/settings_plug_enable_summary"
   app:defaultValue="false" />
  <EditTextPreference
   app:key="sp_device_id"
-  app:title="Device ID"
+  app:title="@string/settings_plug_device_id"
   app:dialogTitle="Tuya Device ID" />
  <EditTextPreference
   app:key="sp_host"
-  app:title="Device IP address"
+  app:title="@string/settings_plug_host"
   app:dialogTitle="Device IP Address" />
  <EditTextPreference
   app:key="sp_local_key"
-  app:title="Local Key"
-  app:summary="Stored securely in the Android Keystore"
+  app:title="@string/settings_plug_key"
+  app:summary="@string/settings_plug_key_summary"
   app:dialogTitle="Tuya Local Key" />
  <EditTextPreference
   app:key="sp_port"
-  app:title="Port"
+  app:title="@string/settings_plug_port"
   app:defaultValue="6668" />
  <EditTextPreference
   app:key="sp_dp"
-  app:title="Relay datapoint"
+  app:title="@string/settings_plug_dp"
   app:defaultValue="1" />
  <Preference
   app:key="sp_levels_note"
   app:persistent="false"
   app:selectable="false"
-  app:summary="The plug follows the High and Low levels under Alerts."
-  app:title="Switch levels" />
+  app:summary="@string/settings_plug_levels_note"
+  app:title="@string/settings_plug_levels_title" />
  </PreferenceScreen>
 
 </PreferenceScreen>

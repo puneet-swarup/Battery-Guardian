@@ -1,5 +1,7 @@
 package com.puneet.batteryguardian.core
 
+import com.puneet.batteryguardian.R
+
 import com.puneet.batteryguardian.domain.signals.BatteryBand
 import com.puneet.batteryguardian.domain.signals.ThresholdMonitor
 import com.puneet.batteryguardian.domain.signals.ThresholdPair
@@ -24,7 +26,8 @@ class AlertEvaluatorTest {
         val state = AlertEvaluator.evaluate(96, band(96, 95, 15), isOnAcPower = true)
         assertTrue(state.highAlertShouldBeActive)
         assertFalse(state.lowAlertShouldBeActive)
-        assertTrue(state.highAlertMessage.contains("96%"))
+        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
+        assertEquals(96, state.batteryPercent)
     }
 
     @Test
@@ -50,7 +53,8 @@ class AlertEvaluatorTest {
         val state = AlertEvaluator.evaluate(14, band(14, 95, 15), isOnAcPower = false)
         assertFalse(state.highAlertShouldBeActive)
         assertTrue(state.lowAlertShouldBeActive)
-        assertTrue(state.lowAlertMessage.contains("14%"))
+        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
+        assertEquals(14, state.batteryPercent)
     }
 
     @Test
@@ -75,7 +79,7 @@ class AlertEvaluatorTest {
     fun `no alert in the safe middle band`() {
         val state = AlertEvaluator.evaluate(50, band(50, 95, 15), isOnAcPower = false)
         assertFalse(state.anyActive)
-        assertEquals("", state.activeMessage)
+        assertEquals(0, state.activeAlertRes)
     }
 
     @Test
@@ -84,10 +88,11 @@ class AlertEvaluatorTest {
         val state = AlertState(
             highAlertShouldBeActive = true,
             lowAlertShouldBeActive = true,
-            highAlertMessage = "HIGH",
-            lowAlertMessage = "LOW"
+            highAlertRes = 1,
+            lowAlertRes = 2,
+            batteryPercent = 50
         )
-        assertEquals("HIGH", state.activeMessage)
+        assertEquals(1, state.activeAlertRes)
     }
 
     // ---- Additional edge-case coverage ----
@@ -116,14 +121,16 @@ class AlertEvaluatorTest {
     fun `zero percent on battery fires low alert`() {
         val state = AlertEvaluator.evaluate(0, band(0), isOnAcPower = false)
         assertTrue(state.lowAlertShouldBeActive)
-        assertTrue(state.lowAlertMessage.contains("0%"))
+        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
+        assertEquals(0, state.batteryPercent)
     }
 
     @Test
     fun `one hundred percent plugged in fires high alert`() {
         val state = AlertEvaluator.evaluate(100, band(100), isOnAcPower = true)
         assertTrue(state.highAlertShouldBeActive)
-        assertTrue(state.highAlertMessage.contains("100%"))
+        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
+        assertEquals(100, state.batteryPercent)
     }
 
     @Test
@@ -141,22 +148,25 @@ class AlertEvaluatorTest {
     }
 
     @Test
-    fun `inactive branches produce empty messages`() {
+    fun `inactive branches carry no string`() {
         val state = AlertEvaluator.evaluate(50, band(50), isOnAcPower = false)
-        assertEquals("", state.highAlertMessage)
-        assertEquals("", state.lowAlertMessage)
+        assertEquals(0, state.highAlertRes)
+        assertEquals(0, state.lowAlertRes)
+        assertEquals(0, state.activeAlertRes)
     }
 
     @Test
-    fun `high alert message contains actionable guidance`() {
+    fun `the high alert points at the unplug string`() {
         val state = AlertEvaluator.evaluate(97, band(97), isOnAcPower = true)
-        assertTrue(state.highAlertMessage.contains("unplugging", ignoreCase = true))
+        assertEquals(R.string.alert_high_fmt, state.highAlertRes)
+        assertEquals(97, state.batteryPercent)
     }
 
     @Test
-    fun `low alert message contains actionable guidance`() {
+    fun `the low alert points at the connect string`() {
         val state = AlertEvaluator.evaluate(5, band(5), isOnAcPower = false)
-        assertTrue(state.lowAlertMessage.contains("connect", ignoreCase = true))
+        assertEquals(R.string.alert_low_fmt, state.lowAlertRes)
+        assertEquals(5, state.batteryPercent)
     }
 
     @Test

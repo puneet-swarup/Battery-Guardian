@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>ओपन बैटरी गार्डियन</value>
+  </data>
+  <data name="TraySettings" xml:space="preserve">
+    <value>सेटिंग्स</value>
+  </data>
+  <data name="TrayAbout" xml:space="preserve">
+    <value>के बारे में</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="TrayHistory" xml:space="preserve">
+    <value>बैटरी हिस्ट्री और ट्रेंड्स</value>
+  </data>
+  <data name="TraySnooze" xml:space="preserve">
+    <value>अलर्ट्स को स्नूज़ करें</value>
+  </data>
+  <data name="TrayReadPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग अभी पढ़ें</value>
+  </data>
+  <data name="TrayTestSleep" xml:space="preserve">
+    <value>स्लीप हैंडलिंग टेस्ट करें</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन सेटिंग्स</value>
+  </data>
+  <data name="SettingsTabAlerts" xml:space="preserve">
+    <value>अलर्ट्स</value>
+  </data>
+  <data name="SettingsTabQuietHours" xml:space="preserve">
+    <value>शांत समय</value>
+  </data>
+  <data name="SettingsTabHistory" xml:space="preserve">
+    <value>हिस्ट्री</value>
+  </data>
+  <data name="SettingsTabSmartPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग</value>
+  </data>
+  <data name="SettingsTabAdvanced" xml:space="preserve">
+    <value>एडवांस्ड</value>
+  </data>
+  <data name="SettingsTabLanguage" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="SettingsHighThreshold" xml:space="preserve">
+    <value>हाई थ्रेशोल्ड (%)</value>
+  </data>
+  <data name="SettingsLowThreshold" xml:space="preserve">
+    <value>लो थ्रेसहोल्ड (%)</value>
+  </data>
+  <data name="SettingsRepeatInterval" xml:space="preserve">
+    <value>हर (सेकंड) पर अलर्ट दोहराएं</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>सेटिंग्स सेव करें</value>
+  </data>
+  <data name="SettingsLanguageHeading" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="SettingsLanguageExplain" xml:space="preserve">
+    <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के दोबारा शुरू होने तक अपनी मौजूदा भाषा में ही रहती है।</value>
+  </data>
+  <data name="SettingsLanguageRestartNote" xml:space="preserve">
+    <value>मुख्य विंडो और ट्रे मेनू पर भाषा लागू करने के लिए बैटरी गार्डियन को रीस्टार्ट करें।</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>अंग्रेज़ी</value>
+  </data>
+  <data name="LanguageHindi" xml:space="preserve">
+    <value>हिंदी</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>बैटरी रिपोर्ट</value>
+  </data>
+  <data name="ReportClose" xml:space="preserve">
+    <value>बंद करें</value>
+  </data>
+  <data name="ReportLastSevenDays" xml:space="preserve">
+    <value>पिछले सात दिन</value>
+  </data>
+  <data name="ReportWhereTimeWent" xml:space="preserve">
+    <value>समय कहाँ चला गया</value>
+  </data>
+  <data name="TrayTestHigh" xml:space="preserve">
+    <value>हाई अलर्ट टेस्ट करें</value>
+  </data>
+  <data name="TrayTestLow" xml:space="preserve">
+    <value>लो अलर्ट टेस्ट करें</value>
+  </data>
+  <data name="TrayDiagnostics" xml:space="preserve">
+    <value>डायग्नोस्टिक लॉग खोलें</value>
+  </data>
+  <data name="TrayChargeLimit" xml:space="preserve">
+    <value>चार्ज लिमिट सेट करें...</value>
+  </data>
+  <data name="TraySnooze30" xml:space="preserve">
+    <value>30 मिनट के लिए स्नूज़ करें</value>
+  </data>
+  <data name="TraySnooze60" xml:space="preserve">
+    <value>1 घंटे के लिए स्नूज़ करें</value>
+  </data>
+  <data name="TrayResume" xml:space="preserve">
+    <value>अलर्ट्स फिर शुरू करें</value>
+  </data>
+  <data name="X01" xml:space="preserve">
+    <value>बैटरी गार्डियन के बारे में</value>
+  </data>
+  <data name="BrandName" xml:space="preserve">
+    <value>Battery Guardian</value>
+  </data>
+  <data name="X03" xml:space="preserve">
+    <value>एक हल्का यूटिलिटी जो बैटरी की सेहत को यह बताकर सुरक्षित रखता है कि कब प्लग इन या अनप्लग करना है - और, एक Tuya स्मार्ट प्लग के साथ, खुद चार्जर को स्विच करके।</value>
+  </data>
+  <data name="X04" xml:space="preserve">
+    <value>गिटहब रिपॉजिटरी</value>
+  </data>
+  <data name="X05" xml:space="preserve">
+    <value>लेटेस्ट रिलीज़</value>
+  </data>
+  <data name="X06" xml:space="preserve">
+    <value>बंद करें</value>
+  </data>
+  <data name="X09" xml:space="preserve">
+    <value>बैटरी: --%</value>
+  </data>
+  <data name="X10" xml:space="preserve">
+    <value>स्टेटस: अज्ञात</value>
+  </data>
+  <data name="X11" xml:space="preserve">
+    <value>पिछला अपडेट: --</value>
+  </data>
+  <data name="X12" xml:space="preserve">
+    <value>अभी रिफ्रेश करें</value>
+  </data>
+  <data name="X13" xml:space="preserve">
+    <value>बैटरी रिपोर्ट</value>
+  </data>
+  <data name="X14" xml:space="preserve">
+    <value>प्रति दिन एक लाइन: औसत चार्ज, और उस दिन का सबसे कम और सबसे अधिक रीडिंग।</value>
+  </data>
+  <data name="X15" xml:space="preserve">
+    <value>बैटरी गार्डियन सेटिंग्स</value>
+  </data>
+  <data name="X16" xml:space="preserve">
+    <value>अलर्ट तब बजते हैं जब बैटरी एक स्तर पार करती है, और जब तक यह उस स्तर पर रहती है तब तक दोहराए जाते हैं।</value>
+  </data>
+  <data name="X17" xml:space="preserve">
+    <value>चेतावनी तब देता है जब बैटरी इस स्तर पर पहुँचती है — चार्जर हटा देना चाहिए।</value>
+  </data>
+  <data name="X18" xml:space="preserve">
+    <value>चेतावनी तब देता है जब बैटरी इस स्तर तक गिरती है — चार्जर लगा देना चाहिए।</value>
+  </data>
+  <data name="X19" xml:space="preserve">
+    <value>जब तक बैटरी एक स्तर के पार रहती है, अलर्ट इस अंतराल पर दोहराया जाता है।</value>
+  </data>
+  <data name="X20" xml:space="preserve">
+    <value>दिन के कुछ हिस्से के लिए रिमाइंडर को म्यूट करें। स्मार्ट प्लग बैटरी को सुरक्षित रखना जारी रखता है — एक शांत घंटा छुट्टी नहीं है।</value>
+  </data>
+  <data name="X21" xml:space="preserve">
+    <value>शांत घंटे सक्षम करें</value>
+  </data>
+  <data name="X22" xml:space="preserve">
+    <value>से और तक (HH:mm)</value>
+  </data>
+  <data name="X23" xml:space="preserve">
+    <value>जब विंडोज फोकस असिस्ट चालू हो तब भी शांत रहें</value>
+  </data>
+  <data name="X24" xml:space="preserve">
+    <value>रीडिंग्स रिकॉर्ड की जाती हैं ताकि ऐप आपको बता सके कि बैटरी के साथ वास्तव में कैसा व्यवहार किया जा रहा है।</value>
+  </data>
+  <data name="X25" xml:space="preserve">
+    <value>बैटरी इतिहास रिकॉर्ड करें</value>
+  </data>
+  <data name="X26" xml:space="preserve">
+    <value>आदर्श क्षेत्र (%)</value>
+  </data>
+  <data name="X27" xml:space="preserve">
+    <value>इस बैंड के अंदर का समय अच्छे व्यवहार के रूप में गिना जाता है। इसके बाहर का समय बैटरी के खिलाफ गिना जाता है।</value>
+  </data>
+  <data name="X28" xml:space="preserve">
+    <value>Tuya प्लग के ज़रिए चार्जर को स्विच करें</value>
+  </data>
+  <data name="X29" xml:space="preserve">
+    <value>लैपटॉप के स्लीप या बंद होने पर प्लग को बंद कर दें</value>
+  </data>
+  <data name="X30" xml:space="preserve">
+    <value>प्लग Alerts टैब पर सेट किए गए High और Low लेवल का पालन करता है।</value>
+  </data>
+  <data name="X31" xml:space="preserve">
+    <value>डिवाइस आईडी</value>
+  </data>
+  <data name="X32" xml:space="preserve">
+    <value>आईपी एड्रेस</value>
+  </data>
+  <data name="X33" xml:space="preserve">
+    <value>पोर्ट</value>
+  </data>
+  <data name="X34" xml:space="preserve">
+    <value>रिले डेटापॉइंट</value>
+  </data>
+  <data name="X35" xml:space="preserve">
+    <value>लोकल की</value>
+  </data>
+  <data name="X36" xml:space="preserve">
+    <value>कनेक्शन टेस्ट करें</value>
+  </data>
+  <data name="X37" xml:space="preserve">
+    <value>की केवल आपके विंडोज़ अकाउंट के लिए एन्क्रिप्टेड रूप में स्टोर की जाती है।</value>
+  </data>
+  <data name="X38" xml:space="preserve">
+    <value>भाषा</value>
+  </data>
+  <data name="X39" xml:space="preserve">
+    <value>भाषा इस विंडो पर तुरंत लागू हो जाती है। मुख्य विंडो ऐप के रीस्टार्ट होने तक अपनी वर्तमान भाषा बनाए रखती है।</value>
+  </data>
+  <data name="X40" xml:space="preserve">
+    <value>अंग्रेज़ी</value>
+  </data>
+  <data name="X41" xml:space="preserve">
+    <value>मुख्य विंडो और ट्रे मेनू पर भाषा लागू करने के लिए Battery Guardian को रीस्टार्ट करें।</value>
+  </data>
+  <data name="X42" xml:space="preserve">
+    <value>अपडेट्स को स्वचालित रूप से चेक करें</value>
+  </data>
+  <data name="X43" xml:space="preserve">
+    <value>डायग्नोस्टिक लॉग लिखें</value>
+  </data>
+  <data name="X44" xml:space="preserve">
+    <value>समस्या की रिपोर्ट करते समय इसकी आवश्यकता होती है। स्मार्ट प्लग और स्लीप पाथ में आने वाली कमियां, इस विकल्प के चालू या बंद होने के बावजूद लॉग की जाती हैं।</value>
+  </data>
+  <data name="MsgNoChargeLimit" xml:space="preserve">
+    <value>कोई चार्ज-लिमिट कंट्रोलर अभी उपलब्ध नहीं है।</value>
+  </data>
+  <data name="MsgAlreadyLatest" xml:space="preserve">
+    <value>आप पहले से ही नवीनतम संस्करण चला रहे हैं।</value>
+  </data>
+  <data name="MsgUpdateCheckFailed" xml:space="preserve">
+    <value>अभी अपडेट चेक नहीं किया जा सका। कृपया बाद में फिर से प्रयास करें।</value>
+  </data>
+  <data name="ToastReminderTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन (रिमाइंडर)</value>
+  </data>
+  <data name="ToastTestTitle" xml:space="preserve">
+    <value>बैटरी गार्डियन (टेस्ट)</value>
+  </data>
+  <data name="TitleSmartPlug" xml:space="preserve">
+    <value>स्मार्ट प्लग</value>
+  </data>
+  <data name="MsgCouldNotReadPlug" xml:space="preserve">
+    <value>प्लग को पढ़ा नहीं जा सका: </value>
+  </data>
+  <data name="WarnInvalidNumbers" xml:space="preserve">
+    <value>अलर्ट सेटिंग्स के लिए कृपया वैध संख्यात्मक मान दर्ज करें।</value>
+  </data>
+  <data name="WarnLowBelowHigh" xml:space="preserve">
+    <value>लो थ्रेशोल्ड हाई थ्रेशोल्ड से सख्ती से कम होना चाहिए।</value>
+  </data>
+  <data name="WarnIdealZone" xml:space="preserve">
+    <value>आइडियल ज़ोन 0 और 100 के बीच की दो संख्याएं होनी चाहिए, जिसमें लो वैल्यू हाई वैल्यू से कम हो।</value>
+  </data>
+  <data name="WarnQuietStart" xml:space="preserve">
+    <value>क्वाइट-आवर्स स्टार्ट HH:mm फॉर्मेट में समय होना चाहिए (जैसे 22:00)।</value>
+  </data>
+  <data name="WarnQuietEnd" xml:space="preserve">
+    <value>क्वाइट-आवर्स एंड HH:mm फॉर्मेट में समय होना चाहिए (जैसे 07:00)।</value>
+  </data>
+  <data name="WarnQuietSame" xml:space="preserve">
+    <value>क्वाइट-आवर्स स्टार्ट और एंड समान नहीं होने चाहिए।</value>
+  </data>
+  <data name="WarnKeyNotStored" xml:space="preserve">
+    <value>लोकल की स्टोर नहीं की जा सकी: </value>
+  </data>
+  <data name="TitleInvalidInput" xml:space="preserve">
+    <value>अमान्य इनपुट</value>
+  </data>
+  <data name="RptRoughGuide" xml:space="preserve">
+    <value>एक अनुमानित गाइड, कोई सटीक माप नहीं।</value>
+  </data>
+  <data name="RptLevelsNote" xml:space="preserve">
+    <value>हाई लेवल {0}% के ऊपर बैटरी पूरी भरी है; लो लेवल {1}% के नीचे यह खत्म हो रही है।</value>
+  </data>
+  <data name="RptAboveHeld" xml:space="preserve">
+    <value>{0}% से ऊपर — पूरी भरी हुई: </value>
+  </data>
+  <data name="RptAbove" xml:space="preserve">
+    <value>{0}% से ऊपर</value>
+  </data>
+  <data name="RptWearFmt" xml:space="preserve">
+    <value>इन आदतों से, प्रति वर्ष लगभग {0}% क्षमता।</value>
+  </data>
+  <data name="AlertHigh" xml:space="preserve">
+    <value>बैटरी {0}% पर है। चार्जर निकालने पर विचार करें।</value>
+  </data>
+  <data name="AlertLow" xml:space="preserve">
+    <value>बैटरी {0}% पर लो है। कृपया चार्जर कनेक्ट करें।</value>
+  </data>
+  <data name="RptBelowRunning" xml:space="preserve">
+    <value>{0}% से नीचे — खत्म हो रही है: </value>
+  </data>
+  <data name="RptBelow" xml:space="preserve">
+    <value>{0}% से नीचे</value>
+  </data>
+  <data name="RptDrainFmt" xml:space="preserve">
+    <value>प्रति घंटे लगभग {0}% डिस्चार्ज</value>
+  </data>
+  <data name="RptIdeal" xml:space="preserve">
+    <value>आइडियल ज़ोन में</value>
+  </data>
+  <data name="RptEmptyExplain" xml:space="preserve">
+    <value>ऐप को चालू रहने दें और रिपोर्ट एक या दो दिन में भर जाएगी।</value>
+  </data>
+  <data name="RptLevelsHead" xml:space="preserve">
+    <value>लेवल: सेटिंग्स से आइडियल ज़ोन {0}–{1}%।</value>
+  </data>
+  <data name="RptNoDrain" xml:space="preserve">
+    <value>अभी कोई डिस्चार्ज दर नहीं है — बैटरी को मापने लायक डिस्चार्ज हुए अभी पर्याप्त समय नहीं हुआ है।</value>
+  </data>
+  <data name="RptEmpty" xml:space="preserve">
+    <value>अभी कोई रीडिंग नहीं है।</value>
+  </data>
+  <data name="RptNoWear" xml:space="preserve">
+    <value>रिपोर्ट करने के लिए कोई घिसावट नहीं है — बैटरी आइडियल ज़ोन के अंदर ही रही है।</value>
+  </data>
+  <data name="RptLevelsEmptyNote" xml:space="preserve">
+    <value>एक बार रीडिंग आने पर, हर ज़ोन दिखाता है कि उसमें कितना समय लगा।</value>
+  </data>
+  <data name="TipGoogleSearch" xml:space="preserve">
+    <value>आपके ब्राउज़र में Google सर्च खोलता है</value>
+  </data>
+  <data name="TipSleepRestore" xml:space="preserve">
+    <value>लैपटॉप के जागने या दोबारा शुरू होने पर स्थिति वापस लगा दी जाती है।</value>
+  </data>
+  <data name="MsgWholeNumber" xml:space="preserve">
+    <value>कृपया एक पूर्ण संख्या दर्ज करें जो इनके बीच हो </value>
+  </data>
+  <data name="MsgUpdateAvailable" xml:space="preserve">
+    <value>Battery Guardian का एक नया संस्करण उपलब्ध है।</value>
+  </data>
+  <data name="MsgPlugNotConfigured" xml:space="preserve">
+    <value>स्मार्ट प्लग कॉन्फ़िगर नहीं है। इसे Settings में चालू करें और डिवाइस ID, IP एड्रेस और लोकल की दर्ज करें।</value>
+  </data>
+  <data name="TitleChargeLimit" xml:space="preserve">
+    <value>चार्ज लिमिट</value>
+  </data>
+</root>
