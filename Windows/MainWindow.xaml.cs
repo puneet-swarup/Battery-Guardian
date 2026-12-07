@@ -50,6 +50,14 @@ namespace BatteryGuardian
  private SmartPlugController? _smartPlugController;
  private readonly TuyaCredentialStore _smartPlugCredStore = new TuyaCredentialStore();
 
+ // One lock for _smartPlugController. It is created on the refresh tick and
+ // disposed and nulled by the resume handler, the settings window and the
+ // shutdown path, on three different threads. Without a lock two of those ran
+ // at once: the controller was disposed while an evaluation was still using
+ // it, the evaluation failed on a closed socket, and the reading was lost
+ // with nothing said. Every create, read and dispose goes through this lock.
+ private readonly object _smartPlugLock = new();
+
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _alarmTimer;
 
@@ -1187,8 +1195,9 @@ namespace BatteryGuardian
   {
    // The connection certainly died while the machine was asleep, and the
    // adapter has no way to know if the OS never told it. Start clean.
-   _smartPlugController?.Dispose();
-   _smartPlugController = null;
+   // Detached under the lock and disposed on the pool: this handler runs on a
+   // SystemEvents thread, but the same field is being replaced from the tick.
+   _ = DisposeSmartPlugControllerAsync("resume");
 
    // Decide from the current charge and the current relay state, immediately -
    // waiting for the next tick would leave the plug cut for up to 30 seconds
@@ -1290,7 +1299,10 @@ namespace BatteryGuardian
   // handed to the thread pool and the handler returns at once.
   try
   {
-   SmartPlugController? controller = _smartPlugController;
+   // Read under the lock that guards disposal. A bare read here could take a
+   // reference to a controller another thread had already detached and was
+   // closing, and the cut then went out on a socket being torn down.
+   SmartPlugController? controller = CurrentSmartPlugController();
 
    DiagnosticLog.WriteAlways(
     $"SLEEP: going away ({reason}). plugEnabled={_settings.SmartPlugEnabled} " +
@@ -1343,7 +1355,14 @@ namespace BatteryGuardian
 
  private SmartPlugController? EnsureSmartPlugController()
  {
- if (!_settings.SmartPlugEnabled) { _smartPlugController?.Dispose(); _smartPlugController = null; return null; }
+ if (!_settings.SmartPlugEnabled)
+ {
+  // Through the one lock-guarded dispose path. Disposing here directly raced
+  // the resume handler and the settings window, which could be detaching the
+  // same instance at that moment.
+  _ = DisposeSmartPlugControllerAsync("plug control is off");
+  return null;
+ }
  var localKey = _smartPlugCredStore.Load();
  if (localKey == null)
  {
@@ -1359,30 +1378,94 @@ namespace BatteryGuardian
   DiagnosticLog.WriteAlways($"PLUG: configuration rejected - {configError}");
   return null;
  }
- if (_smartPlugController == null)
+
+ // Created under the lock. Two callers - the refresh tick and the tray item -
+ // could reach here together and each build a controller; the second then
+ // overwrote the first without disposing it, which left an open socket behind
+ // for the life of the process.
+ lock (_smartPlugLock)
  {
- byte[] keyBytes;
- try
+  if (_smartPlugController == null)
+  {
+   byte[] keyBytes;
+   try
+   {
+    keyBytes = TuyaLocalKey.Parse(localKey);
+   }
+   catch (ArgumentException ex)
+   {
+    // A stored key that cannot be parsed used to throw into a catch that only
+    // wrote when logging was on, so the plug simply never worked.
+    DiagnosticLog.WriteAlways($"PLUG: stored local key is unusable - {ex.Message}");
+    return null;
+   }
+   var plug = new TuyaSmartPlug(
+    _settings.SmartPlugDeviceId,
+    _settings.SmartPlugHost,
+    _settings.SmartPlugPort,
+    keyBytes,
+    _settings.SmartPlugRelayDp,
+    protocolVersion: _settings.SmartPlugProtocolVersion);
+   _smartPlugController = new SmartPlugController(plug, config);
+  }
+  return _smartPlugController;
+ }
+ }
+
+ /// <summary>
+ /// The one place the controller is detached from the field. Returns what it
+ /// removed, so two callers racing to dispose it cannot both dispose the same
+ /// instance - the second one gets null.
+ /// </summary>
+ private SmartPlugController? DetachSmartPlugController()
  {
-  keyBytes = TuyaLocalKey.Parse(localKey);
+  lock (_smartPlugLock)
+  {
+   SmartPlugController? controller = _smartPlugController;
+   _smartPlugController = null;
+   return controller;
+  }
  }
- catch (ArgumentException ex)
+
+ /// <summary>
+ /// The current controller, read under the lock that guards creation and
+ /// disposal, so a caller never picks up a reference that is being torn down.
+ /// </summary>
+ private SmartPlugController? CurrentSmartPlugController()
  {
-  // A stored key that cannot be parsed used to throw into a catch that only
-  // wrote when logging was on, so the plug simply never worked.
-  DiagnosticLog.WriteAlways($"PLUG: stored local key is unusable - {ex.Message}");
-  return null;
+  lock (_smartPlugLock)
+  {
+   return _smartPlugController;
+  }
  }
- var plug = new TuyaSmartPlug(
-  _settings.SmartPlugDeviceId,
-  _settings.SmartPlugHost,
-  _settings.SmartPlugPort,
-  keyBytes,
-  _settings.SmartPlugRelayDp,
-  protocolVersion: _settings.SmartPlugProtocolVersion);
- _smartPlugController = new SmartPlugController(plug, config);
- }
- return _smartPlugController;
+
+ /// <summary>
+ /// Detaches the plug controller and disposes it on the thread pool.
+ /// </summary>
+ /// <remarks>
+ /// Disposal closes the socket, and TuyaSmartPlug.Dispose waits for that
+ /// teardown to finish. Called inline from a UI handler it blocked the window
+ /// for as long as the plug took to answer, so the work is handed to the pool
+ /// and the caller awaits the returned task.
+ /// </remarks>
+ private Task DisposeSmartPlugControllerAsync(string reason)
+ {
+  SmartPlugController? controller = DetachSmartPlugController();
+  if (controller == null) return Task.CompletedTask;
+
+  DiagnosticLog.WriteAlways($"PLUG: disposing the controller ({reason}).");
+
+  return Task.Run(() =>
+  {
+   try
+   {
+    controller.Dispose();
+   }
+   catch (Exception ex)
+   {
+    DiagnosticLog.WriteException($"DisposeSmartPlugController ({reason})", ex);
+   }
+  });
  }
 
  private void ShowToastNotification(string title, string message)
