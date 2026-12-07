@@ -50,6 +50,14 @@ namespace BatteryGuardian
  private SmartPlugController? _smartPlugController;
  private readonly TuyaCredentialStore _smartPlugCredStore = new TuyaCredentialStore();
 
+ // One lock for _smartPlugController. It is created on the refresh tick and
+ // disposed and nulled by the resume handler, the settings window and the
+ // shutdown path, on three different threads. Without a lock two of those ran
+ // at once: the controller was disposed while an evaluation was still using
+ // it, the evaluation failed on a closed socket, and the reading was lost
+ // with nothing said. Every create, read and dispose goes through this lock.
+ private readonly object _smartPlugLock = new();
+
         private readonly DispatcherTimer _refreshTimer;
         private readonly DispatcherTimer _alarmTimer;
 
@@ -58,12 +66,26 @@ namespace BatteryGuardian
         private bool _highAlertActive;
         private bool _lowAlertActive;
         private bool _isExiting;
+
+        // Set once the shutdown work has finished, so the close it raises is
+        // allowed through; without it the first close is cancelled to run the
+        // cut and the second one is cancelled again.
+        private bool _shutdownComplete;
+        private bool _closedCleanupDone;
+
         private string _currentAlertMessage = "";
         private readonly UpdateService _updateService = new();
         private readonly BatteryHistoryAnalyzer _historyAnalyzer = new();
         private readonly IBatteryHistoryStore _historyStore = JsonFileBatteryHistoryStore.CreateDefault();
         private readonly QuietHoursEvaluator _quietHoursEvaluator;
         private DateTime _lastHistoryWriteUtc = DateTime.MinValue;
+
+        // History writes run on the pool now, one after another. The chain is
+        // what keeps them in the order the readings were recorded; the lock
+        // stops two UI ticks from swapping links underneath each other.
+        private Task _historyWriteChain = Task.CompletedTask;
+        private readonly object _historyWriteLock = new();
+
         private bool _updateCheckInProgress;
  private const int RefreshIntervalSeconds = 30;
 
@@ -596,15 +618,116 @@ namespace BatteryGuardian
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
-            if (!_isExiting) { e.Cancel = true; Hide(); }
+            if (!_isExiting) { e.Cancel = true; Hide(); return; }
+
+            // Exit now cuts the plug before the process goes away, and that cut
+            // is awaited. The close is held open for it and repeated once the
+            // work is done. Without this, choosing Exit ended the process with
+            // the charger still switched on: the cut lived only in the sleep
+            // path, and nothing on the exit path ever switched anything.
+            if (!_shutdownComplete)
+            {
+                e.Cancel = true;
+                _ = FinishShutdownAsync("exit");
+            }
+        }
+
+        /// <summary>
+        /// Runs the shutdown path and then closes the window for real.
+        /// </summary>
+        private async Task FinishShutdownAsync(string reason)
+        {
+            try
+            {
+                await ShutdownAsync(reason);
+            }
+            catch (Exception ex)
+            {
+                DiagnosticLog.WriteException("FinishShutdownAsync", ex);
+            }
+            finally
+            {
+                _shutdownComplete = true;
+                // Close even when the cut failed: an app that will not exit is
+                // worse than a plug left on.
+                Dispatcher.BeginInvoke(new Action(Close));
+            }
+        }
+
+        /// <summary>
+        /// The one shutdown path: cut the plug, let the queued history write
+        /// finish and release the controller. Reached from Exit and from session
+        /// end.
+        /// </summary>
+        /// <remarks>
+        /// A session end never raises <c>Closed</c> - Windows tears the process
+        /// down - so the cleanup that lived there ran on Exit only, while the
+        /// cut that lived in the sleep path was fired and forgotten on a thread
+        /// that was killed with the process. A shutdown or a log-off therefore
+        /// left the charger switched on. Both paths come through here now.
+        /// </remarks>
+        private async Task ShutdownAsync(string reason)
+        {
+            DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): starting.");
+
+            SmartPlugController? controller = DetachSmartPlugController();
+
+            if (controller == null)
+            {
+                DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): no controller - nothing to cut.");
+            }
+            else if (!SmartPlugSleepPolicy.ShouldSwitchOff(_settings.SmartPlugEnabled, _settings.SmartPlugOffWhenSleeping))
+            {
+                DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): not cutting - feature or plug control is off.");
+            }
+            else
+            {
+                // One attempt, short timeout, verified: a shutdown gives the app
+                // a few seconds at most, and a cut nobody checked is exactly the
+                // state that left the charger running overnight.
+                await CutAndVerifyAsync(controller, $"SHUTDOWN ({reason})", TimeSpan.FromSeconds(3));
+            }
+
+            if (controller != null)
+            {
+                // Off the calling thread: Dispose closes the socket and waits
+                // for the teardown to finish.
+                await Task.Run(() =>
+                {
+                    try
+                    {
+                        controller.Dispose();
+                    }
+                    catch (Exception ex)
+                    {
+                        DiagnosticLog.WriteException("Shutdown.Dispose", ex);
+                    }
+                });
+            }
+
+            // The history append runs on the pool now, so wait for what is
+            // already queued: otherwise the flush below could be overtaken by an
+            // append still in flight and the last reading would be lost.
+            Task pending;
+            lock (_historyWriteLock) { pending = _historyWriteChain; }
+            await Task.WhenAny(pending, Task.Delay(TimeSpan.FromSeconds(2)));
+
+            _historyStore.Flush();
+            DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): done.");
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             DiagnosticLog.Enabled = _settings.DiagnosticLoggingEnabled;
+
+            // Rotated, not cleared. The previous run stays as diagnostic.log.1,
+            // so a crash - or a sleep cut that never landed - can still be
+            // investigated after the restart that followed it. Rotated whether
+            // or not logging is enabled, because the always-on lines written by
+            // the sleep and shutdown paths land in this file regardless.
+            DiagnosticLog.Rotate();
             if (DiagnosticLog.Enabled)
             {
-                DiagnosticLog.Clear();
                 DiagnosticLog.Write("=== App STARTED ===");
             }
 
@@ -621,6 +744,24 @@ namespace BatteryGuardian
 
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
+            RunClosedCleanup();
+        }
+
+        /// <summary>
+        /// Stops the timers, flushes what is buffered and releases the tray icon
+        /// and the speech engine.
+        /// </summary>
+        /// <remarks>
+        /// Safe to run twice: a session end calls it directly because Windows
+        /// never raises Closed there, and Closed may still follow. Without the
+        /// guard the second pass would dispose an icon and a speech engine that
+        /// are already gone.
+        /// </remarks>
+        private void RunClosedCleanup()
+        {
+            if (_closedCleanupDone) return;
+            _closedCleanupDone = true;
+
             DiagnosticLog.Write("=== App CLOSED ===");
 
             SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
@@ -778,24 +919,29 @@ namespace BatteryGuardian
             File.Move(tempPath, settingsPath, overwrite: true);
         }
 
-        private void OpenSettingsWindow()
+        private async void OpenSettingsWindow()
         {
             var settingsWindow = new SettingsWindow(_settings) { Owner = this };
-            if (settingsWindow.ShowDialog() == true)
-            {
-                _settings = settingsWindow.Settings;
-                SaveSettings(_settings);
+            if (settingsWindow.ShowDialog() != true) return;
 
-                // The controller caches its configuration; without this a change
-                // to the plug settings only took effect after a restart.
-                _smartPlugController?.Dispose();
-                _smartPlugController = null;
-                _highAlertActive = false;
-                _lowAlertActive = false;
-                _currentAlertMessage = "";
-                _alarmTimer.Stop();
-                RefreshBatteryStatus();
-            }
+            _settings = settingsWindow.Settings;
+            SaveSettings(_settings);
+
+            // The controller caches its configuration; without this a change
+            // to the plug settings only took effect after a restart.
+            //
+            // Awaited, and off the UI thread. Disposing the controller closes
+            // its socket, and TuyaSmartPlug.Dispose waits for that teardown to
+            // finish: called inline here it froze this window - the whole UI
+            // thread - for as long as the plug took to answer, which on an
+            // unplugged plug was the full socket timeout.
+            await DisposeSmartPlugControllerAsync("settings changed");
+
+            _highAlertActive = false;
+            _lowAlertActive = false;
+            _currentAlertMessage = "";
+            _alarmTimer.Stop();
+            RefreshBatteryStatus();
         }
 
         private void EnsureStartup()
@@ -808,7 +954,17 @@ namespace BatteryGuardian
                     RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
                     if (key != null)
                     {
-                        key.SetValue("BatteryGuardian", exePath);
+                        // Only write when the value differs. Rewriting the same
+                        // path on every launch was a needless registry write at
+                        // every start-up: it wakes every registry watcher, and it
+                        // made the app look like it had changed the entry even on
+                        // the launches where it had nothing new to say. Compared
+                        // case-insensitively because Windows paths are.
+                        string? current = key.GetValue("BatteryGuardian") as string;
+                        if (!string.Equals(current, exePath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            key.SetValue("BatteryGuardian", exePath);
+                        }
                         key.Close();
                     }
                 }
@@ -1066,13 +1222,35 @@ namespace BatteryGuardian
             if ((now - _lastHistoryWriteUtc).TotalMinutes < 5) return;
             _lastHistoryWriteUtc = now;
 
-            try
+            var entry = new BatteryHistoryEntry(now, percent, isOnAcPower);
+
+            // Written off the UI thread. Append serialises the whole list and
+            // rewrites the file, and this is called from the 30-second UI tick:
+            // as the history grew towards its 5000-entry cap that write became
+            // visible jank every five minutes, on the window and on the tray
+            // menu alike.
+            //
+            // Chained rather than run in parallel, so the entries still reach the
+            // file in the order they were recorded and two writes never race for
+            // one file. Each link swallows its own failure: a history write must
+            // not take the monitoring down with it.
+            lock (_historyWriteLock)
             {
-                _historyStore.Append(new BatteryHistoryEntry(now, percent, isOnAcPower));
-            }
-            catch (Exception ex)
-            {
-                DiagnosticLog.WriteException("RecordHistory", ex);
+                _historyWriteChain = _historyWriteChain.ContinueWith(
+                    _ =>
+                    {
+                        try
+                        {
+                            _historyStore.Append(entry);
+                        }
+                        catch (Exception ex)
+                        {
+                            DiagnosticLog.WriteException("RecordHistory", ex);
+                        }
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.None,
+                    TaskScheduler.Default);
             }
         }
 
@@ -1187,8 +1365,9 @@ namespace BatteryGuardian
   {
    // The connection certainly died while the machine was asleep, and the
    // adapter has no way to know if the OS never told it. Start clean.
-   _smartPlugController?.Dispose();
-   _smartPlugController = null;
+   // Detached under the lock and disposed on the pool: this handler runs on a
+   // SystemEvents thread, but the same field is being replaced from the tick.
+   _ = DisposeSmartPlugControllerAsync("resume");
 
    // Decide from the current charge and the current relay state, immediately -
    // waiting for the next tick would leave the plug cut for up to 30 seconds
@@ -1204,7 +1383,23 @@ namespace BatteryGuardian
  private void SystemEvents_SessionEnding(object sender, SessionEndingEventArgs e)
  {
   DiagnosticLog.WriteAlways("SLEEP: SessionEnding");
-  HandleGoingAway("session end");
+
+  // The same path Exit takes. Waiting here is deliberate and is not a UI
+  // freeze: this runs on a SystemEvents thread, and Windows waits for the
+  // handler to return before it kills the process - the only window the cut
+  // has to complete in. Bounded, because a shutdown waits for nobody forever.
+  try
+  {
+   if (!ShutdownAsync("session end").Wait(TimeSpan.FromSeconds(4)))
+   {
+    DiagnosticLog.WriteAlways("SHUTDOWN (session end): did not finish in time.");
+   }
+  }
+  catch (Exception ex) { DiagnosticLog.WriteException("SessionEnding", ex); }
+
+  // Closed is never raised on a session end, so the rest of the cleanup has to
+  // happen here or not at all.
+  RunClosedCleanup();
  }
 
  /// <summary>
@@ -1290,7 +1485,10 @@ namespace BatteryGuardian
   // handed to the thread pool and the handler returns at once.
   try
   {
-   SmartPlugController? controller = _smartPlugController;
+   // Read under the lock that guards disposal. A bare read here could take a
+   // reference to a controller another thread had already detached and was
+   // closing, and the cut then went out on a socket being torn down.
+   SmartPlugController? controller = CurrentSmartPlugController();
 
    DiagnosticLog.WriteAlways(
     $"SLEEP: going away ({reason}). plugEnabled={_settings.SmartPlugEnabled} " +
@@ -1319,18 +1517,14 @@ namespace BatteryGuardian
 
    // Fire and forget. If the machine suspends before this completes, the plug
    // stays on - accepted, and logged on the way back in.
+   // The timeout is three seconds rather than two: the cut now confirms itself
+   // with one read inside the same budget, and a confirmation that never gets
+   // its round trip is reported as a cut that could not be confirmed.
    _ = Task.Run(async () =>
    {
     try
     {
-     SmartPlugStatus status = await controller.SetRelayAsync(
-      on: false,
-      timeout: TimeSpan.FromSeconds(2),
-      verify: false,
-      waitForGate: false,
-      retryBackoffMs: Array.Empty<int>());
-
-     DiagnosticLog.WriteAlways($"SLEEP: cut finished, error={status.LastError} message='{status.Message}'.");
+     await CutAndVerifyAsync(controller, $"SLEEP ({reason})", TimeSpan.FromSeconds(3));
     }
     catch (Exception ex)
     {
@@ -1341,9 +1535,54 @@ namespace BatteryGuardian
   catch (Exception ex) { DiagnosticLog.WriteException("HandleGoingAway", ex); }
  }
 
+ /// <summary>
+ /// Sends the cut and then asks the plug what it actually did.
+ /// </summary>
+ /// <param name="controller">The controller to cut through.</param>
+ /// <param name="context">Prefix for the log lines, e.g. <c>SLEEP (suspend)</c>.</param>
+ /// <param name="timeout">Hard limit for the send and for the confirming read.</param>
+ /// <remarks>
+ /// The cut used to go out with verification off, so the app called it done as
+ /// soon as the packet left. A plug that had gone half-open on the way to sleep
+ /// dropped the command and stayed switched on, and nothing anywhere said so:
+ /// the charger ran all night and the log looked like a clean cut. The read
+ /// costs one round trip inside the same timeout, and a cut that cannot be
+ /// confirmed is now logged and put in front of the user.
+ /// </remarks>
+ private async Task CutAndVerifyAsync(SmartPlugController controller, string context, TimeSpan timeout)
+ {
+  SmartPlugStatus status = await controller.SetRelayAsync(
+   on: false,
+   timeout: timeout,
+   verify: true,
+   waitForGate: false,
+   retryBackoffMs: Array.Empty<int>()).ConfigureAwait(false);
+
+  DiagnosticLog.WriteAlways(
+   $"{context}: cut finished, error={status.LastError} relay={status.Relay} message='{status.Message}'.");
+
+  if (status.LastError == SmartPlugError.None && status.Relay == RelayState.Off) return;
+
+  // Not confirmed: the send failed, or the confirming read came back as
+  // anything but Off. Both mean the charger may still be live, so say it.
+  DiagnosticLog.WriteAlways(
+   $"{context}: the plug did not confirm the cut - relay={status.Relay}, error={status.LastError}.");
+
+  ShowToastNotification("Battery Guardian",
+   "The smart plug did not confirm that the charger was switched off - check the socket. " +
+   $"{status.Message}");
+ }
+
  private SmartPlugController? EnsureSmartPlugController()
  {
- if (!_settings.SmartPlugEnabled) { _smartPlugController?.Dispose(); _smartPlugController = null; return null; }
+ if (!_settings.SmartPlugEnabled)
+ {
+  // Through the one lock-guarded dispose path. Disposing here directly raced
+  // the resume handler and the settings window, which could be detaching the
+  // same instance at that moment.
+  _ = DisposeSmartPlugControllerAsync("plug control is off");
+  return null;
+ }
  var localKey = _smartPlugCredStore.Load();
  if (localKey == null)
  {
@@ -1359,30 +1598,94 @@ namespace BatteryGuardian
   DiagnosticLog.WriteAlways($"PLUG: configuration rejected - {configError}");
   return null;
  }
- if (_smartPlugController == null)
+
+ // Created under the lock. Two callers - the refresh tick and the tray item -
+ // could reach here together and each build a controller; the second then
+ // overwrote the first without disposing it, which left an open socket behind
+ // for the life of the process.
+ lock (_smartPlugLock)
  {
- byte[] keyBytes;
- try
+  if (_smartPlugController == null)
+  {
+   byte[] keyBytes;
+   try
+   {
+    keyBytes = TuyaLocalKey.Parse(localKey);
+   }
+   catch (ArgumentException ex)
+   {
+    // A stored key that cannot be parsed used to throw into a catch that only
+    // wrote when logging was on, so the plug simply never worked.
+    DiagnosticLog.WriteAlways($"PLUG: stored local key is unusable - {ex.Message}");
+    return null;
+   }
+   var plug = new TuyaSmartPlug(
+    _settings.SmartPlugDeviceId,
+    _settings.SmartPlugHost,
+    _settings.SmartPlugPort,
+    keyBytes,
+    _settings.SmartPlugRelayDp,
+    protocolVersion: _settings.SmartPlugProtocolVersion);
+   _smartPlugController = new SmartPlugController(plug, config);
+  }
+  return _smartPlugController;
+ }
+ }
+
+ /// <summary>
+ /// The one place the controller is detached from the field. Returns what it
+ /// removed, so two callers racing to dispose it cannot both dispose the same
+ /// instance - the second one gets null.
+ /// </summary>
+ private SmartPlugController? DetachSmartPlugController()
  {
-  keyBytes = TuyaLocalKey.Parse(localKey);
+  lock (_smartPlugLock)
+  {
+   SmartPlugController? controller = _smartPlugController;
+   _smartPlugController = null;
+   return controller;
+  }
  }
- catch (ArgumentException ex)
+
+ /// <summary>
+ /// The current controller, read under the lock that guards creation and
+ /// disposal, so a caller never picks up a reference that is being torn down.
+ /// </summary>
+ private SmartPlugController? CurrentSmartPlugController()
  {
-  // A stored key that cannot be parsed used to throw into a catch that only
-  // wrote when logging was on, so the plug simply never worked.
-  DiagnosticLog.WriteAlways($"PLUG: stored local key is unusable - {ex.Message}");
-  return null;
+  lock (_smartPlugLock)
+  {
+   return _smartPlugController;
+  }
  }
- var plug = new TuyaSmartPlug(
-  _settings.SmartPlugDeviceId,
-  _settings.SmartPlugHost,
-  _settings.SmartPlugPort,
-  keyBytes,
-  _settings.SmartPlugRelayDp,
-  protocolVersion: _settings.SmartPlugProtocolVersion);
- _smartPlugController = new SmartPlugController(plug, config);
- }
- return _smartPlugController;
+
+ /// <summary>
+ /// Detaches the plug controller and disposes it on the thread pool.
+ /// </summary>
+ /// <remarks>
+ /// Disposal closes the socket, and TuyaSmartPlug.Dispose waits for that
+ /// teardown to finish. Called inline from a UI handler it blocked the window
+ /// for as long as the plug took to answer, so the work is handed to the pool
+ /// and the caller awaits the returned task.
+ /// </remarks>
+ private Task DisposeSmartPlugControllerAsync(string reason)
+ {
+  SmartPlugController? controller = DetachSmartPlugController();
+  if (controller == null) return Task.CompletedTask;
+
+  DiagnosticLog.WriteAlways($"PLUG: disposing the controller ({reason}).");
+
+  return Task.Run(() =>
+  {
+   try
+   {
+    controller.Dispose();
+   }
+   catch (Exception ex)
+   {
+    DiagnosticLog.WriteException($"DisposeSmartPlugController ({reason})", ex);
+   }
+  });
  }
 
  private void ShowToastNotification(string title, string message)

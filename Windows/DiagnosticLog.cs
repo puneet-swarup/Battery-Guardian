@@ -58,6 +58,36 @@ namespace BatteryGuardian
             try { if (File.Exists(_logPath)) File.Delete(_logPath); } catch { }
         }
 
+        /// <summary>
+        /// Keeps the log from the previous run as <c>diagnostic.log.1</c> and
+        /// starts this run with an empty file.
+        /// </summary>
+        /// <remarks>
+        /// Start-up used to call <see cref="Clear"/>, which deleted the log. The
+        /// run that crashed, or that failed to cut the plug on the way to sleep,
+        /// was therefore erased by the restart that followed it - the evidence
+        /// was destroyed at exactly the moment someone would go looking for it.
+        /// Only the previous run is kept, so the folder does not grow.
+        /// </remarks>
+        public static void Rotate()
+        {
+            try
+            {
+                lock (_lock)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(_logPath)!);
+
+                    string previousPath = _logPath + ".1";
+                    if (File.Exists(_logPath))
+                    {
+                        File.Copy(_logPath, previousPath, overwrite: true);
+                        File.Delete(_logPath);
+                    }
+                }
+            }
+            catch { }
+        }
+
         public static string GetLogPath() => _logPath;
     }
 }

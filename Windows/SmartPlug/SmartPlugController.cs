@@ -253,6 +253,28 @@ namespace BatteryGuardian.SmartPlug
   public async Task<SmartPlugStatus> ReadStatusAsync(TimeSpan timeout)
   {
    using var cts = new CancellationTokenSource(timeout);
+
+   // Serialised on the same gate as every command. Without it this read could
+   // run while an evaluation, a sleep cut or another read already held the
+   // socket, and two frames interleaved on one connection: the relay state
+   // recorded afterwards then belonged to whichever operation finished last,
+   // so a plug that had just been switched off could be reported as on.
+   bool acquired;
+   try
+   {
+    acquired = await _gate.WaitAsync(timeout, cts.Token).ConfigureAwait(false);
+   }
+   catch (OperationCanceledException)
+   {
+    acquired = false;
+   }
+
+   if (!acquired)
+   {
+    _status = _status with { Message = "The plug was busy; the state was not read." };
+    return _status;
+   }
+
    try
    {
     RelayState observed = await _plug.GetStatusAsync(cts.Token).ConfigureAwait(false);
@@ -272,6 +294,10 @@ namespace BatteryGuardian.SmartPlug
    catch (Exception ex)
    {
     _status = _status with { Connected = false, LastError = SmartPlugError.Unreachable, Message = ex.Message };
+   }
+   finally
+   {
+    _gate.Release();
    }
 
    return _status;
