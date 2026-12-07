@@ -38,6 +38,9 @@ class AlertCoordinator(
     private var highAlertActive = false
     private var lowAlertActive = false
     private var lastAlertAtMillis: Long = 0L
+
+    /** Whether the previous evaluation found the user snoozed. */
+    private var wasSnoozed: Boolean = false
     private var currentMessage: String = ""
 
     /** The band the alert levels were in last time, so a crossing can be seen. */
@@ -99,7 +102,16 @@ class AlertCoordinator(
         }
 
         // Snooze check.
-        if (settings.isSnoozed(clock())) {
+        val snoozedNow = settings.isSnoozed(clock())
+        if (!snoozedNow && wasSnoozed) {
+            // The snooze has just lifted. Reset the repeat clock so the alert is due
+            // now rather than after the remainder of the interval - the user asked to
+            // be told again when the snooze ended, and Windows behaves this way.
+            lastAlertAtMillis = 0L
+        }
+        wasSnoozed = snoozedNow
+
+        if (snoozedNow) {
             log.write("Evaluation: alert active but snoozed")
             return EvaluationResult(
                 snapshot = snapshot,
@@ -141,6 +153,7 @@ class AlertCoordinator(
         lowAlertActive = false
         lastAlertAtMillis = 0L
         currentMessage = ""
+        wasSnoozed = false
     }
 
     fun isAlertActive(): Boolean = highAlertActive || lowAlertActive

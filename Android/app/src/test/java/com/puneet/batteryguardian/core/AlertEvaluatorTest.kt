@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.puneet.batteryguardian.data.Settings
 
 /**
  * Unit tests for the pure alert logic. Ported from BatteryAlertEvaluatorTests.cs
@@ -93,23 +94,46 @@ class AlertEvaluatorTest {
     // ---- Additional edge-case coverage ----
 
     @Test
-    fun `uses default thresholds when none supplied`() {
-        // Default high = 95, low = 15.
-        assertTrue(
-            AlertEvaluator.evaluate(96, band(96), isOnAcPower = true).highAlertShouldBeActive
+    fun `the settings the app ships with use the documented thresholds`() {
+        // The previous version of this test asserted 95/15 against a helper it had
+        // supplied itself, so deleting the constants changed nothing. These are the
+        // defaults a fresh install actually gets.
+        val fresh = Settings()
+        assertEquals(95, fresh.highBatteryThreshold)
+        assertEquals(15, fresh.lowBatteryThreshold)
+    }
+
+    @Test
+    fun `a fresh install alerts at the high level when charging`() {
+        val fresh = Settings()
+        val atDefaultHigh = AlertEvaluator.evaluate(
+            fresh.highBatteryThreshold,
+            band(fresh.highBatteryThreshold),
+            isOnAcPower = true
         )
         assertTrue(
-            AlertEvaluator.evaluate(10, band(10), isOnAcPower = false).lowAlertShouldBeActive
-        )
-        assertFalse(
-            AlertEvaluator.evaluate(50, band(50), isOnAcPower = false).anyActive
+            "a reading at the shipped high threshold must alert",
+            atDefaultHigh.highAlertShouldBeActive
         )
     }
 
     @Test
-    fun `default threshold constants match documented values`() {
-        assertEquals(95, AlertEvaluator.DEFAULT_HIGH_THRESHOLD)
-        assertEquals(15, AlertEvaluator.DEFAULT_LOW_THRESHOLD)
+    fun `a fresh install alerts at the low level on battery`() {
+        val fresh = Settings()
+        val atDefaultLow = AlertEvaluator.evaluate(
+            fresh.lowBatteryThreshold,
+            band(fresh.lowBatteryThreshold),
+            isOnAcPower = false
+        )
+        assertTrue(
+            "a reading at the shipped low threshold must alert",
+            atDefaultLow.lowAlertShouldBeActive
+        )
+    }
+
+    @Test
+    fun `a reading between the thresholds is quiet`() {
+        assertFalse(AlertEvaluator.evaluate(50, band(50), isOnAcPower = false).anyActive)
     }
 
     @Test

@@ -356,7 +356,15 @@ class BatteryMonitorService : Service() {
  // A bad key means "no plug", not "no app".
  val controller = runCatching { smartPlugManager.controllerFor(settings) }
   .onFailure { log.writeException("evaluateSmartPlug.controller", it) }
-  .getOrNull() ?: return
+  .getOrNull()
+
+ if (controller == null) {
+  // No plug configured. The band is dropped rather than kept: re-enabling the plug
+  // later would otherwise apply hysteresis to a reading from an arbitrary earlier
+  // time - a HIGH held from 96% would switch the charger off at 92%.
+  plugBand = BatteryBand.UNKNOWN
+  return
+ }
 
  // One reading, classified once, against the plug's own levels.
  val signal = ThresholdMonitor.evaluate(
