@@ -66,6 +66,13 @@ namespace BatteryGuardian
         private bool _highAlertActive;
         private bool _lowAlertActive;
         private bool _isExiting;
+
+        // Set once the shutdown work has finished, so the close it raises is
+        // allowed through; without it the first close is cancelled to run the
+        // cut and the second one is cancelled again.
+        private bool _shutdownComplete;
+        private bool _closedCleanupDone;
+
         private string _currentAlertMessage = "";
         private readonly UpdateService _updateService = new();
         private readonly BatteryHistoryAnalyzer _historyAnalyzer = new();
@@ -611,7 +618,102 @@ namespace BatteryGuardian
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
-            if (!_isExiting) { e.Cancel = true; Hide(); }
+            if (!_isExiting) { e.Cancel = true; Hide(); return; }
+
+            // Exit now cuts the plug before the process goes away, and that cut
+            // is awaited. The close is held open for it and repeated once the
+            // work is done. Without this, choosing Exit ended the process with
+            // the charger still switched on: the cut lived only in the sleep
+            // path, and nothing on the exit path ever switched anything.
+            if (!_shutdownComplete)
+            {
+                e.Cancel = true;
+                _ = FinishShutdownAsync("exit");
+            }
+        }
+
+        /// <summary>
+        /// Runs the shutdown path and then closes the window for real.
+        /// </summary>
+        private async Task FinishShutdownAsync(string reason)
+        {
+            try
+            {
+                await ShutdownAsync(reason);
+            }
+            catch (Exception ex)
+            {
+                DiagnosticLog.WriteException("FinishShutdownAsync", ex);
+            }
+            finally
+            {
+                _shutdownComplete = true;
+                // Close even when the cut failed: an app that will not exit is
+                // worse than a plug left on.
+                Dispatcher.BeginInvoke(new Action(Close));
+            }
+        }
+
+        /// <summary>
+        /// The one shutdown path: cut the plug, let the queued history write
+        /// finish and release the controller. Reached from Exit and from session
+        /// end.
+        /// </summary>
+        /// <remarks>
+        /// A session end never raises <c>Closed</c> - Windows tears the process
+        /// down - so the cleanup that lived there ran on Exit only, while the
+        /// cut that lived in the sleep path was fired and forgotten on a thread
+        /// that was killed with the process. A shutdown or a log-off therefore
+        /// left the charger switched on. Both paths come through here now.
+        /// </remarks>
+        private async Task ShutdownAsync(string reason)
+        {
+            DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): starting.");
+
+            SmartPlugController? controller = DetachSmartPlugController();
+
+            if (controller == null)
+            {
+                DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): no controller - nothing to cut.");
+            }
+            else if (!SmartPlugSleepPolicy.ShouldSwitchOff(_settings.SmartPlugEnabled, _settings.SmartPlugOffWhenSleeping))
+            {
+                DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): not cutting - feature or plug control is off.");
+            }
+            else
+            {
+                // One attempt, short timeout, verified: a shutdown gives the app
+                // a few seconds at most, and a cut nobody checked is exactly the
+                // state that left the charger running overnight.
+                await CutAndVerifyAsync(controller, $"SHUTDOWN ({reason})", TimeSpan.FromSeconds(3));
+            }
+
+            if (controller != null)
+            {
+                // Off the calling thread: Dispose closes the socket and waits
+                // for the teardown to finish.
+                await Task.Run(() =>
+                {
+                    try
+                    {
+                        controller.Dispose();
+                    }
+                    catch (Exception ex)
+                    {
+                        DiagnosticLog.WriteException("Shutdown.Dispose", ex);
+                    }
+                });
+            }
+
+            // The history append runs on the pool now, so wait for what is
+            // already queued: otherwise the flush below could be overtaken by an
+            // append still in flight and the last reading would be lost.
+            Task pending;
+            lock (_historyWriteLock) { pending = _historyWriteChain; }
+            await Task.WhenAny(pending, Task.Delay(TimeSpan.FromSeconds(2)));
+
+            _historyStore.Flush();
+            DiagnosticLog.WriteAlways($"SHUTDOWN ({reason}): done.");
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -636,6 +738,24 @@ namespace BatteryGuardian
 
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
+            RunClosedCleanup();
+        }
+
+        /// <summary>
+        /// Stops the timers, flushes what is buffered and releases the tray icon
+        /// and the speech engine.
+        /// </summary>
+        /// <remarks>
+        /// Safe to run twice: a session end calls it directly because Windows
+        /// never raises Closed there, and Closed may still follow. Without the
+        /// guard the second pass would dispose an icon and a speech engine that
+        /// are already gone.
+        /// </remarks>
+        private void RunClosedCleanup()
+        {
+            if (_closedCleanupDone) return;
+            _closedCleanupDone = true;
+
             DiagnosticLog.Write("=== App CLOSED ===");
 
             SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
@@ -1247,7 +1367,23 @@ namespace BatteryGuardian
  private void SystemEvents_SessionEnding(object sender, SessionEndingEventArgs e)
  {
   DiagnosticLog.WriteAlways("SLEEP: SessionEnding");
-  HandleGoingAway("session end");
+
+  // The same path Exit takes. Waiting here is deliberate and is not a UI
+  // freeze: this runs on a SystemEvents thread, and Windows waits for the
+  // handler to return before it kills the process - the only window the cut
+  // has to complete in. Bounded, because a shutdown waits for nobody forever.
+  try
+  {
+   if (!ShutdownAsync("session end").Wait(TimeSpan.FromSeconds(4)))
+   {
+    DiagnosticLog.WriteAlways("SHUTDOWN (session end): did not finish in time.");
+   }
+  }
+  catch (Exception ex) { DiagnosticLog.WriteException("SessionEnding", ex); }
+
+  // Closed is never raised on a session end, so the rest of the cleanup has to
+  // happen here or not at all.
+  RunClosedCleanup();
  }
 
  /// <summary>
