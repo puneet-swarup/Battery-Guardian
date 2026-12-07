@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.4] - 2026-12-07
+
+### Fixed - Windows
+Nine defects from the vetting pass, all on ordinary paths:
+- **The plug controller had disposal races.** It was created, used and disposed from
+  the timer, the sleep handler and the settings path without a lock; two callers could
+  each build one and leak a socket. One lock now guards all of it.
+- **Closing the socket blocked the UI thread.** It is awaited off the UI thread.
+- **Cleanup never ran on shutdown.** Session end never raises `Closed`, and choosing
+  Exit cleaned up without cutting the plug at all. Both paths now cut, verify and
+  dispose.
+- **A blanket exception handler swallowed everything**, which is how a cross-thread
+  crash on every resume went unnoticed for several releases. Everything is still
+  logged; only genuinely recoverable exceptions are marked handled.
+- **`ReadStatusAsync` was ungated** and could interleave with a command on one socket.
+- **Autostart was rewritten on every launch**; now only when it differs.
+- **The sleep cut was never verified** - it is read back now, and says so when the
+  relay did not confirm.
+- **The diagnostic log was wiped at startup**, so a crash could not be investigated
+  after a restart. It rotates.
+- **History was written on the UI thread** every 30 seconds.
+
+### Fixed - Android
+- **The plug band survived with no plug configured**, so re-enabling it applied
+  hysteresis from an arbitrary earlier reading - a HIGH held from 96% switched the
+  charger off at 92%.
+- **A snooze that lifted did not re-alert** until the repeat interval elapsed, up to
+  90 minutes with a 2-hour interval, while Windows re-alerted at once.
+
+### Changed - tests
+Three tests that could not fail are replaced with ones that can: the default
+thresholds are now asserted against the settings a fresh install actually gets, a
+three-day span must report three days, and a battery that never left the ideal zone
+must report exactly zero wear.
+
 ## [2.8.3] - 2026-12-07
 
 ### Fixed - Android
