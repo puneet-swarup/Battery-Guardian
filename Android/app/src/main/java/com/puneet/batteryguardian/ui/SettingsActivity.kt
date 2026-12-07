@@ -3,6 +3,7 @@ package com.puneet.batteryguardian.ui
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.puneet.batteryguardian.R
+import androidx.activity.OnBackPressedCallback
 
 /**
  * Hosts the [SettingsFragment]. Mirrors SettingsWindow.xaml in the Windows app.
@@ -14,6 +15,7 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        registerBackHandling()
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
@@ -32,12 +34,19 @@ class SettingsActivity : AppCompatActivity() {
      * Back inside a section returns to the section list, the way every settings
      * screen behaves. Without this, opening a section and pressing Back would
      * close the whole window.
+     *
+     * Registered on the dispatcher rather than by overriding onBackPressed: with
+     * predictive back enabled on API 33+, the system drives the dispatcher and an
+     * override is simply never called, so Back closed the whole screen.
      */
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (currentFragment()?.navigateBackToRoot() == true) return
-        @Suppress("DEPRECATION")
-        super.onBackPressed()
+    private fun registerBackHandling() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (currentFragment()?.navigateBackToRoot() == true) return
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+            }
+        })
     }
 
     private fun currentFragment(): SettingsFragment? =

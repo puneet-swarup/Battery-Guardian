@@ -4,7 +4,7 @@
 
     <!-- Foreground service keeps the watchdog alive under Android 9 background limits. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Restart after reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -78,25 +78,32 @@
             android:label="@string/about_title"
             android:parentActivityName=".ui.MainActivity" />
 
-        <!-- Foreground watchdog service. -->
+        <!--
+          Foreground watchdog service.
+
+          specialUse, not dataSync. Android 15 gives dataSync six hours in every
+          twenty-four and kills a service that overruns, which an always-on monitor
+          does on its first full day; it also forbids starting a dataSync service
+          from BOOT_COMPLETED, so monitoring silently stopped after a restart. This
+          service is not syncing data - it watches a battery and switches a plug -
+          which is what specialUse is for. The subtype is required from Android 14.
+        -->
         <service
             android:name=".service.BatteryMonitorService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="dataSync" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Continuous local battery monitoring and smart-plug control. No data leaves the device." />
+        </service>
 
-        <!-- Receives live battery changes. Registered in the manifest so the
-             system can wake us even when the app process is not running. -->
-        <receiver
-            android:name=".service.BatteryStateReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BATTERY_CHANGED" />
-            </intent-filter>
-        </receiver>
+        <!-- Battery changes are received by a receiver the service registers at
+             runtime: ACTION_BATTERY_CHANGED is never delivered to a manifest
+             receiver, so declaring one here only looked like a safety net. -->
 
-        <!-- Cut the plug when the phone is switched off, and remember its state. -->
+        <!-- Cut the plug when the phone is switched off. Nothing is remembered: the
+             state is read live on the next start. -->
         <receiver
             android:name=".service.ShutdownReceiver"
             android:enabled="true"
@@ -133,7 +140,12 @@
         <receiver
             android:name=".update.UpdateCheckReceiver"
             android:enabled="true"
-            android:exported="false" />
+            android:exported="false">
+            <!-- The only other sender is the monitor service, which may be dead. -->
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Home-screen battery widget. -->
         <receiver

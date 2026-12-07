@@ -148,4 +148,7 @@
     <string name="health_service_restarted">Monitoring service was restarted</string>
     <string name="voice_sample">This is how the charge alerts will sound.</string>
     <string name="settings_threshold_gap">High and Low must be at least 5 points apart, or the alert cannot tell which side the battery is on.</string>
+    <string name="settings_plug_key_stored">Stored securely</string>
+    <string name="settings_plug_key_not_set">Not set</string>
+    <string name="settings_plug_key_failed">Could not store the key on this device</string>
 </resources>

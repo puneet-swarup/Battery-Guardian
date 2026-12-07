@@ -241,11 +241,25 @@ class SettingsFragment : PreferenceFragmentCompat() {
  // The plug follows the High and Low levels above; it no longer has its own.
  val credStore = TuyaCredentialStore(requireContext())
  findPreference<EditTextPreference>("sp_local_key")?.apply {
- summary = if (credStore.hasKey()) "Stored securely" else "Not set"
+ summary = if (credStore.hasKey()) getString(R.string.settings_plug_key_stored)
+  else getString(R.string.settings_plug_key_not_set)
  setOnPreferenceChangeListener { pref, newValue ->
  val v = (newValue as? String)?.trim().orEmpty()
- if (v.isEmpty()) credStore.clear() else credStore.save(v)
- (pref as EditTextPreference).summary = if (credStore.hasKey()) "Stored securely" else "Not set"
+ // The Keystore can throw on a device whose keystore was reset or
+ // whose vendor implementation is broken. Unguarded, that escaped the
+ // preference listener and crashed the settings screen.
+ val failure = runCatching {
+  if (v.isEmpty()) credStore.clear() else credStore.save(v)
+ }.exceptionOrNull()
+ if (failure != null) {
+  DiagnosticLog.get(requireContext()).writeException("settings.saveLocalKey", failure)
+  toast(R.string.settings_plug_key_failed)
+ }
+ (pref as EditTextPreference).summary = when {
+  failure != null -> getString(R.string.settings_plug_key_failed)
+  credStore.hasKey() -> getString(R.string.settings_plug_key_stored)
+  else -> getString(R.string.settings_plug_key_not_set)
+ }
  false
  }
  }

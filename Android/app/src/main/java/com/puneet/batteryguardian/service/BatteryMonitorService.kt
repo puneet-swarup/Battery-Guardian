@@ -137,10 +137,21 @@ class BatteryMonitorService : Service() {
      */
     private fun ensureForeground() {
         try {
-            startForeground(
-                OngoingNotification.NOTIF_ID_SERVICE,
-                OngoingNotification.build(this, batteryReader.read())
-            )
+            // The type must be passed explicitly on API 29+: a service declared
+            // specialUse that calls the two-argument overload is started as the
+            // wrong type and is rejected on 34+.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    OngoingNotification.NOTIF_ID_SERVICE,
+                    OngoingNotification.build(this, batteryReader.read()),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(
+                    OngoingNotification.NOTIF_ID_SERVICE,
+                    OngoingNotification.build(this, batteryReader.read())
+                )
+            }
         } catch (t: Throwable) {
             log.writeException("ensureForeground", t)
         }
