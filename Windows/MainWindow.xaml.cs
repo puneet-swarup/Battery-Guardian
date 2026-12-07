@@ -948,7 +948,17 @@ namespace BatteryGuardian
                     RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
                     if (key != null)
                     {
-                        key.SetValue("BatteryGuardian", exePath);
+                        // Only write when the value differs. Rewriting the same
+                        // path on every launch was a needless registry write at
+                        // every start-up: it wakes every registry watcher, and it
+                        // made the app look like it had changed the entry even on
+                        // the launches where it had nothing new to say. Compared
+                        // case-insensitively because Windows paths are.
+                        string? current = key.GetValue("BatteryGuardian") as string;
+                        if (!string.Equals(current, exePath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            key.SetValue("BatteryGuardian", exePath);
+                        }
                         key.Close();
                     }
                 }
