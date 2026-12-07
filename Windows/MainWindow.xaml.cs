@@ -786,24 +786,29 @@ namespace BatteryGuardian
             File.Move(tempPath, settingsPath, overwrite: true);
         }
 
-        private void OpenSettingsWindow()
+        private async void OpenSettingsWindow()
         {
             var settingsWindow = new SettingsWindow(_settings) { Owner = this };
-            if (settingsWindow.ShowDialog() == true)
-            {
-                _settings = settingsWindow.Settings;
-                SaveSettings(_settings);
+            if (settingsWindow.ShowDialog() != true) return;
 
-                // The controller caches its configuration; without this a change
-                // to the plug settings only took effect after a restart.
-                _smartPlugController?.Dispose();
-                _smartPlugController = null;
-                _highAlertActive = false;
-                _lowAlertActive = false;
-                _currentAlertMessage = "";
-                _alarmTimer.Stop();
-                RefreshBatteryStatus();
-            }
+            _settings = settingsWindow.Settings;
+            SaveSettings(_settings);
+
+            // The controller caches its configuration; without this a change
+            // to the plug settings only took effect after a restart.
+            //
+            // Awaited, and off the UI thread. Disposing the controller closes
+            // its socket, and TuyaSmartPlug.Dispose waits for that teardown to
+            // finish: called inline here it froze this window - the whole UI
+            // thread - for as long as the plug took to answer, which on an
+            // unplugged plug was the full socket timeout.
+            await DisposeSmartPlugControllerAsync("settings changed");
+
+            _highAlertActive = false;
+            _lowAlertActive = false;
+            _currentAlertMessage = "";
+            _alarmTimer.Stop();
+            RefreshBatteryStatus();
         }
 
         private void EnsureStartup()
