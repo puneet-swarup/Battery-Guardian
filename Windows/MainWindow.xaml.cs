@@ -1336,18 +1336,14 @@ namespace BatteryGuardian
 
    // Fire and forget. If the machine suspends before this completes, the plug
    // stays on - accepted, and logged on the way back in.
+   // The timeout is three seconds rather than two: the cut now confirms itself
+   // with one read inside the same budget, and a confirmation that never gets
+   // its round trip is reported as a cut that could not be confirmed.
    _ = Task.Run(async () =>
    {
     try
     {
-     SmartPlugStatus status = await controller.SetRelayAsync(
-      on: false,
-      timeout: TimeSpan.FromSeconds(2),
-      verify: false,
-      waitForGate: false,
-      retryBackoffMs: Array.Empty<int>());
-
-     DiagnosticLog.WriteAlways($"SLEEP: cut finished, error={status.LastError} message='{status.Message}'.");
+     await CutAndVerifyAsync(controller, $"SLEEP ({reason})", TimeSpan.FromSeconds(3));
     }
     catch (Exception ex)
     {
@@ -1356,6 +1352,44 @@ namespace BatteryGuardian
    });
   }
   catch (Exception ex) { DiagnosticLog.WriteException("HandleGoingAway", ex); }
+ }
+
+ /// <summary>
+ /// Sends the cut and then asks the plug what it actually did.
+ /// </summary>
+ /// <param name="controller">The controller to cut through.</param>
+ /// <param name="context">Prefix for the log lines, e.g. <c>SLEEP (suspend)</c>.</param>
+ /// <param name="timeout">Hard limit for the send and for the confirming read.</param>
+ /// <remarks>
+ /// The cut used to go out with verification off, so the app called it done as
+ /// soon as the packet left. A plug that had gone half-open on the way to sleep
+ /// dropped the command and stayed switched on, and nothing anywhere said so:
+ /// the charger ran all night and the log looked like a clean cut. The read
+ /// costs one round trip inside the same timeout, and a cut that cannot be
+ /// confirmed is now logged and put in front of the user.
+ /// </remarks>
+ private async Task CutAndVerifyAsync(SmartPlugController controller, string context, TimeSpan timeout)
+ {
+  SmartPlugStatus status = await controller.SetRelayAsync(
+   on: false,
+   timeout: timeout,
+   verify: true,
+   waitForGate: false,
+   retryBackoffMs: Array.Empty<int>()).ConfigureAwait(false);
+
+  DiagnosticLog.WriteAlways(
+   $"{context}: cut finished, error={status.LastError} relay={status.Relay} message='{status.Message}'.");
+
+  if (status.LastError == SmartPlugError.None && status.Relay == RelayState.Off) return;
+
+  // Not confirmed: the send failed, or the confirming read came back as
+  // anything but Off. Both mean the charger may still be live, so say it.
+  DiagnosticLog.WriteAlways(
+   $"{context}: the plug did not confirm the cut - relay={status.Relay}, error={status.LastError}.");
+
+  ShowToastNotification("Battery Guardian",
+   "The smart plug did not confirm that the charger was switched off - check the socket. " +
+   $"{status.Message}");
  }
 
  private SmartPlugController? EnsureSmartPlugController()
