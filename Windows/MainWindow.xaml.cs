@@ -72,6 +72,13 @@ namespace BatteryGuardian
         private readonly IBatteryHistoryStore _historyStore = JsonFileBatteryHistoryStore.CreateDefault();
         private readonly QuietHoursEvaluator _quietHoursEvaluator;
         private DateTime _lastHistoryWriteUtc = DateTime.MinValue;
+
+        // History writes run on the pool now, one after another. The chain is
+        // what keeps them in the order the readings were recorded; the lock
+        // stops two UI ticks from swapping links underneath each other.
+        private Task _historyWriteChain = Task.CompletedTask;
+        private readonly object _historyWriteLock = new();
+
         private bool _updateCheckInProgress;
  private const int RefreshIntervalSeconds = 30;
 
@@ -1079,13 +1086,35 @@ namespace BatteryGuardian
             if ((now - _lastHistoryWriteUtc).TotalMinutes < 5) return;
             _lastHistoryWriteUtc = now;
 
-            try
+            var entry = new BatteryHistoryEntry(now, percent, isOnAcPower);
+
+            // Written off the UI thread. Append serialises the whole list and
+            // rewrites the file, and this is called from the 30-second UI tick:
+            // as the history grew towards its 5000-entry cap that write became
+            // visible jank every five minutes, on the window and on the tray
+            // menu alike.
+            //
+            // Chained rather than run in parallel, so the entries still reach the
+            // file in the order they were recorded and two writes never race for
+            // one file. Each link swallows its own failure: a history write must
+            // not take the monitoring down with it.
+            lock (_historyWriteLock)
             {
-                _historyStore.Append(new BatteryHistoryEntry(now, percent, isOnAcPower));
-            }
-            catch (Exception ex)
-            {
-                DiagnosticLog.WriteException("RecordHistory", ex);
+                _historyWriteChain = _historyWriteChain.ContinueWith(
+                    _ =>
+                    {
+                        try
+                        {
+                            _historyStore.Append(entry);
+                        }
+                        catch (Exception ex)
+                        {
+                            DiagnosticLog.WriteException("RecordHistory", ex);
+                        }
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.None,
+                    TaskScheduler.Default);
             }
         }
 
