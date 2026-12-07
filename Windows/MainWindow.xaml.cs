@@ -719,9 +719,15 @@ namespace BatteryGuardian
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             DiagnosticLog.Enabled = _settings.DiagnosticLoggingEnabled;
+
+            // Rotated, not cleared. The previous run stays as diagnostic.log.1,
+            // so a crash - or a sleep cut that never landed - can still be
+            // investigated after the restart that followed it. Rotated whether
+            // or not logging is enabled, because the always-on lines written by
+            // the sleep and shutdown paths land in this file regardless.
+            DiagnosticLog.Rotate();
             if (DiagnosticLog.Enabled)
             {
-                DiagnosticLog.Clear();
                 DiagnosticLog.Write("=== App STARTED ===");
             }
 
