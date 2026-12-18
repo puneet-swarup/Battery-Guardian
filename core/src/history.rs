@@ -327,11 +327,7 @@ mod tests {
         assert_eq!(one_day.days, 1);
         assert_eq!(one_day.annual_wear, 1.46, "1 h * 0.0040 * 365 / 1");
 
-        let two_days = analyze(
-            &[reading(0, 90, false), reading(90_000, 90, false)],
-            80,
-            20,
-        );
+        let two_days = analyze(&[reading(0, 90, false), reading(90_000, 90, false)], 80, 20);
         assert_eq!(two_days.days, 2, "25 hours spans two days");
         assert_eq!(two_days.annual_wear, 18.25, "25 h * 0.0040 * 365 / 2");
     }
