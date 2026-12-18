@@ -86,14 +86,25 @@ jobs:
       - name: Build the cdylib
         run: |
           TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          # Plain CC/AR rather than CC_<target>: bash will not accept a variable
-          # name containing a hyphen, which is what every Rust target triple has.
+          # The linker must be the NDK's clang. Without this cargo uses the host
+          # cc, which then cannot find -llog or -lunwind.
+          #
+          # CARGO_TARGET_<TRIPLE>_LINKER takes underscores, which bash accepts;
+          # CC_<triple> does not, because the triple contains hyphens.
           case "${{ matrix.target }}" in
-            aarch64-linux-android)   export CC="$TOOLCHAIN/aarch64-linux-android24-clang" ;;
-            armv7-linux-androideabi) export CC="$TOOLCHAIN/armv7a-linux-androideabi24-clang" ;;
-            x86_64-linux-android)    export CC="$TOOLCHAIN/x86_64-linux-android24-clang" ;;
+            aarch64-linux-android)
+              CLANG="$TOOLCHAIN/aarch64-linux-android24-clang"
+              LINKER_VAR=CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER ;;
+            armv7-linux-androideabi)
+              CLANG="$TOOLCHAIN/armv7a-linux-androideabi24-clang"
+              LINKER_VAR=CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER ;;
+            x86_64-linux-android)
+              CLANG="$TOOLCHAIN/x86_64-linux-android24-clang"
+              LINKER_VAR=CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER ;;
           esac
+          export CC="$CLANG"
           export AR="$TOOLCHAIN/llvm-ar"
+          export "$LINKER_VAR=$CLANG"
           cargo build --release --target "${{ matrix.target }}"
 
       - name: Show what was produced

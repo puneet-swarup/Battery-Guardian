@@ -318,18 +318,22 @@ mod tests {
 
     #[test]
     fn the_wear_is_scaled_by_the_days_covered() {
+        // One hour above the zone on a one-day history, against the same pattern
+        // stretched to 25 hours over a two-day history. The annual figure is
+        // `wear * 365 / days`, so the day count has to be right for the number to
+        // mean anything - which is exactly what the two platform copies disagreed
+        // about.
         let one_day = analyze(&[reading(0, 90, false), reading(3600, 90, false)], 80, 20);
+        assert_eq!(one_day.days, 1);
+        assert_eq!(one_day.annual_wear, 1.46, "1 h * 0.0040 * 365 / 1");
+
         let two_days = analyze(
-            &[reading(0, 90, false), reading(86_400 + 3600, 90, false)],
+            &[reading(0, 90, false), reading(90_000, 90, false)],
             80,
             20,
         );
-        assert_eq!(one_day.days, 1);
-        assert_eq!(two_days.days, 2);
-        assert!(
-            two_days.annual_wear < one_day.annual_wear,
-            "the same wear spread over more days is less per year"
-        );
+        assert_eq!(two_days.days, 2, "25 hours spans two days");
+        assert_eq!(two_days.annual_wear, 18.25, "25 h * 0.0040 * 365 / 2");
     }
 
     #[test]
