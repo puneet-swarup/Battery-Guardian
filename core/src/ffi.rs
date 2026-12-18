@@ -192,8 +192,10 @@ pub struct BgReading {
 #[no_mangle]
 pub extern "C" fn bg_version() -> u32 {
     // Major in the top byte, minor in the next, patch in the low half. Kept as a
-    // number so the boundary needs no string ownership.
-    (0 << 24) | (1 << 16) | 0
+    // number so the boundary needs no string ownership, and written as one literal
+    // so a compiler can fold it and clippy has nothing to say about it.
+    // 0.1.0
+    0x0000_0100
 }
 
 /// Whether a plug configuration is usable: 0 fine, otherwise the error code.
