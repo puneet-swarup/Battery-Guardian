@@ -1,0 +1,27 @@
+[package]
+name = "batteryguardian-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "The rules Battery Guardian runs on every platform: thresholds, alerts, quiet hours, history and smart-plug decisions."
+license = "PolyForm-Noncommercial-1.0.0"
+repository = "https://github.com/puneet-swarup/Battery-Guardian"
+
+[lib]
+name = "batteryguardian_core"
+# rlib for Rust tests, cdylib for Windows P/Invoke and Android JNI,
+# staticlib for anyone who wants to link it without a dynamic loader.
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+# Deliberately empty. This crate must stay a pure function library: no I/O,
+# no threads, no allocator surprises, no platform types. Every dependency is a
+# thing that can fail to build on one of the three platforms we ship to.
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
