@@ -88,7 +88,12 @@ pub extern "C" fn bg_evaluate_alert(band: u8, on_ac: u8) -> u8 {
 
 /// 1 when the minute falls inside the quiet window.
 #[no_mangle]
-pub extern "C" fn bg_is_quiet_at(enabled: u8, start_minute: u16, end_minute: u16, minute: u16) -> u8 {
+pub extern "C" fn bg_is_quiet_at(
+    enabled: u8,
+    start_minute: u16,
+    end_minute: u16,
+    minute: u16,
+) -> u8 {
     let schedule = QuietHours {
         enabled: enabled != 0,
         start_minute,

@@ -144,17 +144,44 @@ fn history_vectors() {
         let expect = &case["expect"];
         let name = case["name"].as_str().unwrap_or("unnamed");
 
-        assert_eq!(stats.total, expect["total"].as_u64().unwrap() as usize, "{name}: total");
-        assert_eq!(stats.average, expect["average"].as_i64().unwrap() as i32, "{name}: average");
+        assert_eq!(
+            stats.total,
+            expect["total"].as_u64().unwrap() as usize,
+            "{name}: total"
+        );
+        assert_eq!(
+            stats.average,
+            expect["average"].as_i64().unwrap() as i32,
+            "{name}: average"
+        );
         assert_eq!(stats.min, expect["min"].as_i64().unwrap() as i32, "{name}: min");
         assert_eq!(stats.max, expect["max"].as_i64().unwrap() as i32, "{name}: max");
-        assert_eq!(stats.above_secs, expect["above_secs"].as_i64().unwrap(), "{name}: above");
-        assert_eq!(stats.below_secs, expect["below_secs"].as_i64().unwrap(), "{name}: below");
-        assert_eq!(stats.ideal_secs, expect["ideal_secs"].as_i64().unwrap(), "{name}: ideal");
-        assert_eq!(stats.days, expect["days"].as_i64().unwrap() as i32, "{name}: days");
+        assert_eq!(
+            stats.above_secs,
+            expect["above_secs"].as_i64().unwrap(),
+            "{name}: above"
+        );
+        assert_eq!(
+            stats.below_secs,
+            expect["below_secs"].as_i64().unwrap(),
+            "{name}: below"
+        );
+        assert_eq!(
+            stats.ideal_secs,
+            expect["ideal_secs"].as_i64().unwrap(),
+            "{name}: ideal"
+        );
+        assert_eq!(
+            stats.days,
+            expect["days"].as_i64().unwrap() as i32,
+            "{name}: days"
+        );
 
         match expect["drain_per_hour"].as_f64() {
-            None => assert!(stats.drain_per_hour.is_none(), "{name}: drain should be unknown"),
+            None => assert!(
+                stats.drain_per_hour.is_none(),
+                "{name}: drain should be unknown"
+            ),
             Some(want) => {
                 let got = stats.drain_per_hour.expect("drain should be known");
                 assert!((got - want).abs() < 1e-9, "{name}: drain {got} != {want}");
@@ -162,8 +189,15 @@ fn history_vectors() {
         }
 
         match expect["time_to_empty_secs"].as_i64() {
-            None => assert!(stats.time_to_empty_secs.is_none(), "{name}: time to empty should be unknown"),
-            Some(want) => assert_eq!(stats.time_to_empty_secs, Some(want), "{name}: time to empty"),
+            None => assert!(
+                stats.time_to_empty_secs.is_none(),
+                "{name}: time to empty should be unknown"
+            ),
+            Some(want) => assert_eq!(
+                stats.time_to_empty_secs,
+                Some(want),
+                "{name}: time to empty"
+            ),
         }
 
         let want_wear = expect["annual_wear"].as_f64().unwrap();
