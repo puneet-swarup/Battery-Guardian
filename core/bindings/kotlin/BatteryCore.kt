@@ -18,7 +18,10 @@ object BatteryCore {
         // The JVM unit tests run on the build machine, where java.library.path is
         // unreliable in a forked test worker, so Gradle passes the built library's
         // absolute path and it is loaded directly.
+        // Both are checked: a system property is not reliably inherited by a
+        // forked Gradle test worker, but an environment variable always is.
         val explicit = System.getProperty("batteryguardian.core.path")
+            ?: System.getenv("BATTERYGUARDIAN_CORE_PATH")
         if (explicit != null) {
             System.load(explicit)
         } else {

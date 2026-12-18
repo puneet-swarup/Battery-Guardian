@@ -149,12 +149,22 @@ val cargoBuildHost by tasks.registering(Exec::class) {
 
 tasks.withType<Test>().configureEach {
     dependsOn(cargoBuildHost)
+
     // The absolute path of the built library. java.library.path is not reliable in
-    // a forked test worker, so the loader is told exactly where the file is.
-    systemProperty(
-        "batteryguardian.core.path",
-        File(hostLibraryDir, "libbatteryguardian_core.so").absolutePath,
-    )
+    // a forked test worker, so the loader is told exactly where the file is - as a
+    // property and as an environment variable, because the property alone did not
+    // reach the worker.
+    val library = File(hostLibraryDir, "libbatteryguardian_core.so")
+    systemProperty("batteryguardian.core.path", library.absolutePath)
+    environment("BATTERYGUARDIAN_CORE_PATH", library.absolutePath)
+
+    // Fail with the real reason rather than a hundred UnsatisfiedLinkErrors.
+    doFirst {
+        check(library.exists()) {
+            "the shared core was not built: ${library.absolutePath} is missing. " +
+                "cargoBuildHost should have produced it."
+        }
+    }
 }
 
 // AGP 9 replaces android.kotlinOptions with this top-level block.
