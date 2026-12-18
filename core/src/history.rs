@@ -281,7 +281,11 @@ mod tests {
     #[test]
     fn a_negative_span_contributes_nothing() {
         // Two readings with the same timestamp, or a clock that stepped back.
-        let stats = analyze(&[reading(3600, 90, false), reading(3600, 50, false)], 80, 20);
+        let stats = analyze(
+            &[reading(3600, 90, false), reading(3600, 50, false)],
+            80,
+            20,
+        );
         assert_eq!(stats.above_secs, 0);
         assert_eq!(stats.below_secs, 0);
         assert_eq!(stats.ideal_secs, 0);
@@ -305,7 +309,9 @@ mod tests {
         // A one point drop over a long window rounds the rate to a very small
         // number; time to empty must not divide by it into nonsense.
         let stats = analyze(&[reading(0, 100, false), reading(5400, 99, false)], 80, 20);
-        let rate = stats.drain_per_hour.expect("a small drain is still a drain");
+        let rate = stats
+            .drain_per_hour
+            .expect("a small drain is still a drain");
         assert!(rate > 0.0);
         assert!(stats.time_to_empty_secs.is_none() || stats.time_to_empty_secs.unwrap() > 0);
     }
@@ -348,7 +354,10 @@ mod tests {
     #[test]
     fn a_midpoint_average_rounds_up() {
         let stats = analyze(&[reading(0, 80, false), reading(60, 81, false)], 80, 20);
-        assert_eq!(stats.average, 81, "80.5 must round away from zero, not to even");
+        assert_eq!(
+            stats.average, 81,
+            "80.5 must round away from zero, not to even"
+        );
     }
 
     #[test]

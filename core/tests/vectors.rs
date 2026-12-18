@@ -73,7 +73,11 @@ fn alert_vectors() {
         let on_ac = case["on_ac"].as_bool().unwrap();
         let state: AlertState = evaluate_alert(band, on_ac);
 
-        assert_eq!(state.high_active, case["high"].as_bool().unwrap(), "{case:?}");
+        assert_eq!(
+            state.high_active,
+            case["high"].as_bool().unwrap(),
+            "{case:?}"
+        );
         assert_eq!(state.low_active, case["low"].as_bool().unwrap(), "{case:?}");
     }
 }
@@ -154,8 +158,16 @@ fn history_vectors() {
             expect["average"].as_i64().unwrap() as i32,
             "{name}: average"
         );
-        assert_eq!(stats.min, expect["min"].as_i64().unwrap() as i32, "{name}: min");
-        assert_eq!(stats.max, expect["max"].as_i64().unwrap() as i32, "{name}: max");
+        assert_eq!(
+            stats.min,
+            expect["min"].as_i64().unwrap() as i32,
+            "{name}: min"
+        );
+        assert_eq!(
+            stats.max,
+            expect["max"].as_i64().unwrap() as i32,
+            "{name}: max"
+        );
         assert_eq!(
             stats.above_secs,
             expect["above_secs"].as_i64().unwrap(),
