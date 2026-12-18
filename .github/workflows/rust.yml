@@ -105,7 +105,7 @@ jobs:
           export CC="$CLANG"
           export AR="$TOOLCHAIN/llvm-ar"
           export "$LINKER_VAR=$CLANG"
-          cargo build --release --target "${{ matrix.target }}"
+          cargo build --release --features jni --target "${{ matrix.target }}"
 
       - name: Show what was produced
         run: ls -l "target/${{ matrix.target }}/release/"*.so

@@ -13,6 +13,11 @@ name = "batteryguardian_core"
 # staticlib for anyone who wants to link it without a dynamic loader.
 crate-type = ["rlib", "cdylib", "staticlib"]
 
+[features]
+# The JNI entry points, built into the Android .so.
+default = []
+jni = []
+
 [dependencies]
 # Deliberately empty. This crate must stay a pure function library: no I/O,
 # no threads, no allocator surprises, no platform types. Every dependency is a

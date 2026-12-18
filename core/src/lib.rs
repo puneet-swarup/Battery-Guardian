@@ -26,6 +26,8 @@
 pub mod alert;
 pub mod ffi;
 pub mod history;
+#[cfg(feature = "jni")]
+pub mod jni;
 pub mod plug;
 pub mod quiet;
 pub mod threshold;
