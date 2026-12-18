@@ -121,6 +121,39 @@ android {
     }
 }
 
+
+// ---- The shared Rust core -------------------------------------------------
+//
+// The rules live in ../../core and are compiled into a native library. Two builds
+// are needed:
+//
+//  * one for the host, so the JVM unit tests can load it - they run on the build
+//    machine, not on a device, and a test that cannot load the library proves
+//    nothing;
+//  * one per Android ABI, which Gradle packages from src/main/jniLibs.
+//
+// The ABI builds are done by core/build-android.sh in CI, which has the NDK
+// environment set up; doing it from Gradle would duplicate that setup.
+val coreDir = rootProject.file("../core")
+val hostLibraryDir = File(coreDir, "target/release")
+
+val cargoBuildHost by tasks.registering(Exec::class) {
+    description = "Builds the shared core for this machine, for the unit tests."
+    workingDir = coreDir
+    commandLine("cargo", "build", "--release")
+    // Only rebuild when the sources changed.
+    inputs.dir(File(coreDir, "src"))
+    inputs.file(File(coreDir, "Cargo.toml"))
+    outputs.dir(hostLibraryDir)
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(cargoBuildHost)
+    // System.loadLibrary searches java.library.path, which the test JVM reads at
+    // start-up.
+    systemProperty("java.library.path", hostLibraryDir.absolutePath)
+}
+
 // AGP 9 replaces android.kotlinOptions with this top-level block.
 kotlin {
     compilerOptions {

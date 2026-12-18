@@ -1,7 +1,16 @@
 package com.puneet.batteryguardian.domain.signals
 
+import com.puneet.batteryguardian.core.BatteryCore
+
 /** Which side of a pair of levels a battery reading falls on. */
-enum class BatteryBand { UNKNOWN, LOW, IN_BAND, HIGH }
+enum class BatteryBand {
+    UNKNOWN,
+    LOW,
+    IN_BAND,
+    HIGH;
+
+    companion object
+}
 
 /**
  * A pair of levels, with the rule that they must be usable together. Alerts and
@@ -18,17 +27,29 @@ data class ThresholdPair(
     val margin: Int = DEFAULT_MARGIN
 ) {
 
-    /** Null when the pair can be used, otherwise what is wrong with it. */
-    fun validationError(): String? {
-        if (low < 0 || high > 100 || high < 0 || low > 100) return "Thresholds must be within 0-100."
-        if (low >= high) return "Low threshold must be below high threshold."
-        if (high - low < MINIMUM_GAP) return "Thresholds must be at least $MINIMUM_GAP points apart."
-        if (margin < 0) return "The margin cannot be negative."
-        return null
+    /**
+     * Null when the pair can be used, otherwise what is wrong with it.
+     *
+     * The rule is the core's (`bg_validate_thresholds`), so Android and Windows
+     * refuse exactly the same pairs. The wording stays here because it is
+     * user-facing text.
+     */
+    fun validationError(): String? = when (BatteryCore.validateThresholds(high, low, margin)) {
+        ERROR_OUT_OF_RANGE -> "Thresholds must be within 0-100."
+        ERROR_LOW_NOT_BELOW_HIGH -> "Low threshold must be below high threshold."
+        ERROR_GAP_TOO_SMALL -> "Thresholds must be at least $MINIMUM_GAP points apart."
+        ERROR_NEGATIVE_MARGIN -> "The margin cannot be negative."
+        else -> null
     }
 
     companion object {
         const val MINIMUM_GAP = 5
+
+        /** Codes returned by the core, matching `ValidationError::as_u8`. */
+        private const val ERROR_OUT_OF_RANGE = 1
+        private const val ERROR_LOW_NOT_BELOW_HIGH = 2
+        private const val ERROR_GAP_TOO_SMALL = 3
+        private const val ERROR_NEGATIVE_MARGIN = 4
         const val DEFAULT_MARGIN = 3
         val DEFAULT = ThresholdPair(95, 15)
     }
@@ -68,6 +89,11 @@ object ThresholdMonitor {
     /**
      * Classifies one reading. [previous] is the band the caller saw last time,
      * which is what makes the change flag meaningful.
+     *
+     * The rule itself lives in the shared Rust core (`core/src/threshold.rs`), the
+     * same code Windows runs, so the two platforms cannot drift apart again. This
+     * function is the Kotlin face of it: it maps the enum and the pair across the
+     * boundary and maps the answer back.
      */
     fun evaluate(
         batteryPercent: Int,
@@ -75,40 +101,35 @@ object ThresholdMonitor {
         pair: ThresholdPair?,
         previous: BatteryBand
     ): ThresholdSignal {
-        if (pair == null) return ThresholdSignal.unknown(previous)
-        if (pair.validationError() != null) return ThresholdSignal.unknown(previous)
+        val signal = BatteryCore.evaluateThreshold(
+            batteryPercent = batteryPercent,
+            readingUsable = readingUsable,
+            hasPair = pair != null,
+            high = pair?.high ?: 0,
+            low = pair?.low ?: 0,
+            margin = pair?.margin ?: 0,
+            previous = previous.toCore(),
+        )
 
-        // An unusable reading says nothing about the battery, so it must not
-        // clear a band. Reporting UNKNOWN here used to drop an active alert,
-        // which then re-fired on the next good reading.
-        if (!readingUsable || batteryPercent < 0 || batteryPercent > 100) {
-            return ThresholdSignal(previous, previous, false)
-        }
-
-        // Hysteresis: entering a band needs the level, leaving it needs the level
-        // plus the margin. The margin is clamped so that a tight pair - 95/90 -
-        // still works; it just gets less room to wobble.
-        val margin = minOf(pair.margin, (pair.high - pair.low - 1) / 2)
-        val band = when (previous) {
-            // Leaving HIGH can land anywhere: a jump from 96 straight to 5 is a
-            // LOW reading, not a vague one in between.
-            BatteryBand.HIGH -> when {
-                batteryPercent >= pair.high - margin -> BatteryBand.HIGH
-                batteryPercent <= pair.low -> BatteryBand.LOW
-                else -> BatteryBand.IN_BAND
-            }
-            BatteryBand.LOW -> when {
-                batteryPercent <= pair.low + margin -> BatteryBand.LOW
-                batteryPercent >= pair.high -> BatteryBand.HIGH
-                else -> BatteryBand.IN_BAND
-            }
-            else -> when {
-                batteryPercent >= pair.high -> BatteryBand.HIGH
-                batteryPercent <= pair.low -> BatteryBand.LOW
-                else -> BatteryBand.IN_BAND
-            }
-        }
-
-        return ThresholdSignal(band, previous, band != previous)
+        return ThresholdSignal(
+            band = BatteryBand.fromCore(signal.band),
+            previous = BatteryBand.fromCore(signal.previous),
+            changed = signal.changed,
+        )
     }
+}
+
+/** The band as the core numbers it: 0 unknown, 1 low, 2 in band, 3 high. */
+internal fun BatteryBand.toCore(): Int = when (this) {
+    BatteryBand.UNKNOWN -> BatteryCore.BAND_UNKNOWN
+    BatteryBand.LOW -> BatteryCore.BAND_LOW
+    BatteryBand.IN_BAND -> BatteryCore.BAND_IN_BAND
+    BatteryBand.HIGH -> BatteryCore.BAND_HIGH
+}
+
+internal fun BatteryBand.Companion.fromCore(value: Int): BatteryBand = when (value) {
+    BatteryCore.BAND_LOW -> BatteryBand.LOW
+    BatteryCore.BAND_IN_BAND -> BatteryBand.IN_BAND
+    BatteryCore.BAND_HIGH -> BatteryBand.HIGH
+    else -> BatteryBand.UNKNOWN
 }
