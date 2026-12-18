@@ -52,6 +52,9 @@ jobs:
     # The shared core is Rust; the unit tests load the host build of it.
     - name: Install the Rust toolchain
       uses: dtolnay/rust-toolchain@stable
+      with:
+        # Without these the cross-build fails with "can't find crate for std".
+        targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
     - name: Cache cargo
       uses: actions/cache@v4
