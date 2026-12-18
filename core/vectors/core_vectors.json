@@ -1,0 +1,436 @@
+{
+  "_comment": "The rules, as data. Every platform runs this same file against its own binding to the core, so a platform that drifts fails a test instead of shipping.",
+  "threshold": [
+    {
+      "percent": 96,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "High",
+      "changed": true
+    },
+    {
+      "percent": 95,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "High",
+      "changed": true
+    },
+    {
+      "percent": 94,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "High",
+      "band": "High",
+      "changed": false
+    },
+    {
+      "percent": 91,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "High",
+      "band": "InBand",
+      "changed": true
+    },
+    {
+      "percent": 15,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "Low",
+      "changed": true
+    },
+    {
+      "percent": 17,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "Low",
+      "band": "Low",
+      "changed": false
+    },
+    {
+      "percent": 19,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "Low",
+      "band": "InBand",
+      "changed": true
+    },
+    {
+      "percent": 50,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "InBand",
+      "changed": false
+    },
+    {
+      "percent": 200,
+      "usable": true,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "High",
+      "band": "High",
+      "changed": false
+    },
+    {
+      "percent": 50,
+      "usable": false,
+      "high": 95,
+      "low": 15,
+      "margin": 3,
+      "previous": "Low",
+      "band": "Low",
+      "changed": false
+    },
+    {
+      "percent": 96,
+      "usable": true,
+      "high": 95,
+      "low": 93,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "Unknown",
+      "changed": true
+    },
+    {
+      "percent": 50,
+      "usable": true,
+      "high": 0,
+      "low": 0,
+      "margin": 3,
+      "previous": "InBand",
+      "band": "Unknown",
+      "changed": true
+    }
+  ],
+  "alert": [
+    {
+      "band": "High",
+      "on_ac": true,
+      "high": true,
+      "low": false
+    },
+    {
+      "band": "High",
+      "on_ac": false,
+      "high": false,
+      "low": false
+    },
+    {
+      "band": "Low",
+      "on_ac": false,
+      "high": false,
+      "low": true
+    },
+    {
+      "band": "Low",
+      "on_ac": true,
+      "high": false,
+      "low": false
+    },
+    {
+      "band": "InBand",
+      "on_ac": true,
+      "high": false,
+      "low": false
+    },
+    {
+      "band": "Unknown",
+      "on_ac": false,
+      "high": false,
+      "low": false
+    }
+  ],
+  "quiet": [
+    {
+      "enabled": true,
+      "start": 1320,
+      "end": 420,
+      "minute": 1380,
+      "quiet": true
+    },
+    {
+      "enabled": true,
+      "start": 1320,
+      "end": 420,
+      "minute": 400,
+      "quiet": true
+    },
+    {
+      "enabled": true,
+      "start": 1320,
+      "end": 420,
+      "minute": 720,
+      "quiet": false
+    },
+    {
+      "enabled": true,
+      "start": 1320,
+      "end": 420,
+      "minute": 420,
+      "quiet": false
+    },
+    {
+      "enabled": true,
+      "start": 1320,
+      "end": 420,
+      "minute": 1320,
+      "quiet": true
+    },
+    {
+      "enabled": false,
+      "start": 1320,
+      "end": 420,
+      "minute": 1380,
+      "quiet": false
+    },
+    {
+      "enabled": true,
+      "start": 780,
+      "end": 870,
+      "minute": 800,
+      "quiet": true
+    },
+    {
+      "enabled": true,
+      "start": 780,
+      "end": 870,
+      "minute": 870,
+      "quiet": false
+    },
+    {
+      "enabled": true,
+      "start": 780,
+      "end": 870,
+      "minute": 779,
+      "quiet": false
+    }
+  ],
+  "plug": [
+    {
+      "band": "High",
+      "relay": "On",
+      "enabled": true,
+      "action": "TurnOff"
+    },
+    {
+      "band": "High",
+      "relay": "Off",
+      "enabled": true,
+      "action": "None"
+    },
+    {
+      "band": "High",
+      "relay": "Unknown",
+      "enabled": true,
+      "action": "TurnOff"
+    },
+    {
+      "band": "Low",
+      "relay": "Off",
+      "enabled": true,
+      "action": "TurnOn"
+    },
+    {
+      "band": "Low",
+      "relay": "On",
+      "enabled": true,
+      "action": "None"
+    },
+    {
+      "band": "Low",
+      "relay": "Unknown",
+      "enabled": true,
+      "action": "TurnOn"
+    },
+    {
+      "band": "InBand",
+      "relay": "On",
+      "enabled": true,
+      "action": "None"
+    },
+    {
+      "band": "High",
+      "relay": "On",
+      "enabled": false,
+      "action": "None"
+    },
+    {
+      "band": "Unknown",
+      "relay": "On",
+      "enabled": true,
+      "action": "None"
+    }
+  ],
+  "history": [
+    {
+      "name": "two readings an hour apart, inside the zone",
+      "high_zone": 80,
+      "low_zone": 20,
+      "readings": [
+        [
+          0,
+          80,
+          false
+        ],
+        [
+          3600,
+          60,
+          false
+        ]
+      ],
+      "expect": {
+        "total": 2,
+        "average": 70,
+        "min": 60,
+        "max": 80,
+        "above_secs": 0,
+        "below_secs": 0,
+        "ideal_secs": 3600,
+        "days": 1,
+        "drain_per_hour": 20.0,
+        "time_to_empty_secs": 7200,
+        "annual_wear": 0.0
+      }
+    },
+    {
+      "name": "midpoint average rounds half away from zero",
+      "high_zone": 80,
+      "low_zone": 20,
+      "readings": [
+        [
+          0,
+          80,
+          false
+        ],
+        [
+          60,
+          81,
+          false
+        ]
+      ],
+      "expect": {
+        "total": 2,
+        "average": 81,
+        "min": 80,
+        "max": 81,
+        "above_secs": 0,
+        "below_secs": 0,
+        "ideal_secs": 60,
+        "days": 1,
+        "drain_per_hour": null,
+        "time_to_empty_secs": null,
+        "annual_wear": 0.0
+      }
+    },
+    {
+      "name": "a three day span reports three days",
+      "high_zone": 80,
+      "low_zone": 20,
+      "readings": [
+        [
+          0,
+          50,
+          false
+        ],
+        [
+          259200,
+          50,
+          false
+        ]
+      ],
+      "expect": {
+        "total": 2,
+        "average": 50,
+        "min": 50,
+        "max": 50,
+        "above_secs": 0,
+        "below_secs": 0,
+        "ideal_secs": 259200,
+        "days": 3,
+        "drain_per_hour": null,
+        "time_to_empty_secs": null,
+        "annual_wear": 0.0
+      }
+    },
+    {
+      "name": "exactly on the high zone edge counts as ideal",
+      "high_zone": 80,
+      "low_zone": 20,
+      "readings": [
+        [
+          0,
+          80,
+          false
+        ],
+        [
+          3600,
+          80,
+          false
+        ]
+      ],
+      "expect": {
+        "total": 2,
+        "average": 80,
+        "min": 80,
+        "max": 80,
+        "above_secs": 0,
+        "below_secs": 0,
+        "ideal_secs": 3600,
+        "days": 1,
+        "drain_per_hour": null,
+        "time_to_empty_secs": null,
+        "annual_wear": 0.0
+      }
+    },
+    {
+      "name": "a gap over ninety minutes is a sleep, not a drain",
+      "high_zone": 80,
+      "low_zone": 20,
+      "readings": [
+        [
+          0,
+          90,
+          false
+        ],
+        [
+          7200,
+          60,
+          false
+        ]
+      ],
+      "expect": {
+        "total": 2,
+        "average": 75,
+        "min": 60,
+        "max": 90,
+        "above_secs": 7200,
+        "below_secs": 0,
+        "ideal_secs": 0,
+        "days": 1,
+        "drain_per_hour": null,
+        "time_to_empty_secs": null,
+        "annual_wear": 2.92
+      }
+    }
+  ]
+}
