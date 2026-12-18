@@ -149,9 +149,12 @@ val cargoBuildHost by tasks.registering(Exec::class) {
 
 tasks.withType<Test>().configureEach {
     dependsOn(cargoBuildHost)
-    // System.loadLibrary searches java.library.path, which the test JVM reads at
-    // start-up.
-    systemProperty("java.library.path", hostLibraryDir.absolutePath)
+    // The absolute path of the built library. java.library.path is not reliable in
+    // a forked test worker, so the loader is told exactly where the file is.
+    systemProperty(
+        "batteryguardian.core.path",
+        File(hostLibraryDir, "libbatteryguardian_core.so").absolutePath,
+    )
 }
 
 // AGP 9 replaces android.kotlinOptions with this top-level block.

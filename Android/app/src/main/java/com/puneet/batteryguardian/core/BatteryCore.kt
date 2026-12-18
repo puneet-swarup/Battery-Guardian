@@ -18,7 +18,16 @@ package com.puneet.batteryguardian.core
 object BatteryCore {
 
     init {
-        System.loadLibrary("batteryguardian_core")
+        // On a device the library is in the APK and System.loadLibrary finds it.
+        // The JVM unit tests run on the build machine, where java.library.path is
+        // unreliable in a forked test worker, so Gradle passes the built library's
+        // absolute path and it is loaded directly.
+        val explicit = System.getProperty("batteryguardian.core.path")
+        if (explicit != null) {
+            System.load(explicit)
+        } else {
+            System.loadLibrary("batteryguardian_core")
+        }
     }
 
     /** 0 unknown, 1 low, 2 in band, 3 high. */
