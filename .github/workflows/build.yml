@@ -37,6 +37,20 @@ jobs:
       with:
         dotnet-version: '10.x'
 
+    # The rules live in the shared Rust core; the app P/Invokes the DLL and the
+    # tests load it from the output directory.
+    - name: Install the Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Build the shared core
+      run: cargo build --release --manifest-path core/Cargo.toml
+
+    - name: Put the core next to the binaries
+      shell: pwsh
+      run: |
+        Copy-Item core/target/release/batteryguardian_core.dll Windows/ -Force
+        Copy-Item core/target/release/batteryguardian_core.dll Windows/BatteryGuardian.Tests/ -Force
+
     - name: Restore dependencies
       run: dotnet restore Windows/BatteryGuardian.slnx
 
@@ -48,6 +62,10 @@ jobs:
 
     - name: Publish (Self-Contained x64)
       run: dotnet publish Windows/BatteryGuardian.csproj -c Release -r win-x64 --self-contained true -o PublishOutput
+
+    - name: Ship the core with the published app
+      shell: pwsh
+      run: Copy-Item core/target/release/batteryguardian_core.dll PublishOutput/ -Force
 
     - name: Publish (Framework-Dependent x64)
       run: dotnet publish Windows/BatteryGuardian.csproj -c Release -o PublishOutput-FDD

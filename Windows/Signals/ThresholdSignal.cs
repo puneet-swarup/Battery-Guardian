@@ -1,4 +1,5 @@
 using System;
+using BatteryGuardian.Core;
 
 namespace BatteryGuardian.Signals
 {
@@ -32,14 +33,24 @@ namespace BatteryGuardian.Signals
         public static ThresholdPair Default => new(95, 15);
 
         /// <summary>Null when the pair can be used, otherwise what is wrong with it.</summary>
-        public string? ValidationError()
+        /// <remarks>
+        /// The rule is the core's, so Windows and Android refuse exactly the same
+        /// pairs. The wording stays here because it is user-facing text.
+        /// </remarks>
+        public string? ValidationError() => BatteryCore.ValidateThresholds(High, Low, Margin) switch
         {
-            if (Low < 0 || High > 100 || High < 0 || Low > 100) return "Thresholds must be within 0-100.";
-            if (Low >= High) return "Low threshold must be below high threshold.";
-            if (High - Low < MinimumGap) return $"Thresholds must be at least {MinimumGap} points apart.";
-            if (Margin < 0) return "The margin cannot be negative.";
-            return null;
-        }
+            ErrorOutOfRange => "Thresholds must be within 0-100.",
+            ErrorLowNotBelowHigh => "Low threshold must be below high threshold.",
+            ErrorGapTooSmall => $"Thresholds must be at least {MinimumGap} points apart.",
+            ErrorNegativeMargin => "The margin cannot be negative.",
+            _ => null,
+        };
+
+        /// <summary>Codes returned by the core, matching ValidationError::as_u8.</summary>
+        private const int ErrorOutOfRange = 1;
+        private const int ErrorLowNotBelowHigh = 2;
+        private const int ErrorGapTooSmall = 3;
+        private const int ErrorNegativeMargin = 4;
     }
 
     /// <summary>
@@ -78,45 +89,40 @@ namespace BatteryGuardian.Signals
         /// Classifies one reading. <paramref name="previous"/> is the band the
         /// caller saw last time, which is what makes the change flag meaningful.
         /// </summary>
+        /// <remarks>
+        /// The rule lives in the shared Rust core (`core/src/threshold.rs`), the same
+        /// code Android runs, so the two platforms cannot drift apart again. This is
+        /// the C# face of it: map the enum across the boundary and map the answer
+        /// back.
+        /// </remarks>
         public static ThresholdSignal Evaluate(int batteryPercent, bool readingUsable, ThresholdPair pair, BatteryBand previous)
         {
-            if (pair == null) return ThresholdSignal.Unknown(previous);
-            if (pair.ValidationError() != null) return ThresholdSignal.Unknown(previous);
+            var signal = BatteryCore.EvaluateThreshold(
+                batteryPercent,
+                readingUsable,
+                pair != null,
+                pair?.High ?? 0,
+                pair?.Low ?? 0,
+                pair?.Margin ?? 0,
+                ToCore(previous));
 
-            // An unusable reading says nothing about the battery, so it must not
-            // clear a band. Reporting Unknown here used to drop an active alert,
-            // which then re-fired on the next good reading - the double
-            // notification users saw.
-            if (!readingUsable || batteryPercent < 0 || batteryPercent > 100)
-                return new ThresholdSignal(previous, previous, false);
-
-            // Hysteresis: entering a band needs the level, leaving it needs the
-            // level plus the margin. The margin is clamped so a tight pair -
-            // 95/90 - still works; it simply gets less room to wobble.
-            int margin = Math.Min(pair.Margin, (pair.High - pair.Low - 1) / 2);
-            BatteryBand band;
-            switch (previous)
-            {
-                case BatteryBand.High:
-                    // Leaving High can land anywhere: a jump from 96 straight to
-                    // 5 is a Low reading, not a vague one in between.
-                    band = batteryPercent >= pair.High - margin ? BatteryBand.High :
-                           batteryPercent <= pair.Low ? BatteryBand.Low :
-                           BatteryBand.InBand;
-                    break;
-                case BatteryBand.Low:
-                    band = batteryPercent <= pair.Low + margin ? BatteryBand.Low :
-                           batteryPercent >= pair.High ? BatteryBand.High :
-                           BatteryBand.InBand;
-                    break;
-                default:
-                    band = batteryPercent >= pair.High ? BatteryBand.High :
-                           batteryPercent <= pair.Low ? BatteryBand.Low :
-                           BatteryBand.InBand;
-                    break;
-            }
-
-            return new ThresholdSignal(band, previous, band != previous);
+            return new ThresholdSignal(FromCore(signal.Band), FromCore(signal.Previous), signal.Changed);
         }
+
+        private static byte ToCore(BatteryBand band) => band switch
+        {
+            BatteryBand.Low => BatteryCore.BandLow,
+            BatteryBand.InBand => BatteryCore.BandInBand,
+            BatteryBand.High => BatteryCore.BandHigh,
+            _ => BatteryCore.BandUnknown,
+        };
+
+        private static BatteryBand FromCore(byte value) => value switch
+        {
+            BatteryCore.BandLow => BatteryBand.Low,
+            BatteryCore.BandInBand => BatteryBand.InBand,
+            BatteryCore.BandHigh => BatteryBand.High,
+            _ => BatteryBand.Unknown,
+        };
     }
 }
