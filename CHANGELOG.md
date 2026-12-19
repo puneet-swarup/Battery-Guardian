@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.5] - 2026-12-19
+
+**No behaviour change.** This release changes where the rules live, not what they do.
+
+### Changed
+- **The rules are now one implementation, shared by both apps.** Thresholds, the
+  hysteresis that stops an alert re-firing on a wobbling battery, threshold
+  validation, quiet hours and the plug decision live in a Rust library that Android
+  and Windows both call. On Android, alerts and quiet hours are wired too; on Windows
+  only the thresholds so far.
+
+  This exists because the same rules were written twice and the copies drifted: in one
+  month that produced three released bugs - the two platforms rounding the same
+  history to 81 and 80, Android only reporting a failed plug switch while the user was
+  snoozed, and the two disagreeing about how many days a history covers.
+
+  The rule set is checked by 41 tests in the library plus a shared file of 41 cases,
+  and both apps' existing test suites are unchanged and still pass - which is the
+  proof that nothing visible moved.
+
+### Packaging
+- The Android APK now contains `libbatteryguardian_core.so` for three ABIs; the
+  Windows builds carry `batteryguardian_core.dll`. Nothing to install or configure -
+  it ships inside the app - but it is a new file in both packages, which is the reason
+  this is a release rather than a silent change.
+
 ## [2.8.4] - 2026-12-07
 
 ### Fixed - Windows
