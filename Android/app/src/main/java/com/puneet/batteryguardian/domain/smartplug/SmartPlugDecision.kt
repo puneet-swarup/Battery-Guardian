@@ -1,7 +1,9 @@
 package com.puneet.batteryguardian.domain.smartplug
 
+import com.puneet.batteryguardian.core.BatteryCore
 import com.puneet.batteryguardian.data.tuya.RelayState
 import com.puneet.batteryguardian.domain.signals.BatteryBand
+import com.puneet.batteryguardian.domain.signals.toCore
 
 data class SmartPlugConfig(
  val enabled: Boolean = false,
@@ -34,6 +36,12 @@ data class SmartPlugConfig(
  }
 }
 
+private fun RelayState.toCore(): Int = when (this) {
+ RelayState.ON -> BatteryCore.RELAY_ON
+ RelayState.OFF -> BatteryCore.RELAY_OFF
+ else -> BatteryCore.RELAY_UNKNOWN
+}
+
 object SmartPlugDecision {
  enum class Action { NONE, TURN_ON, TURN_OFF }
  data class Decision(val action: Action, val reason: String)
@@ -46,19 +54,20 @@ object SmartPlugDecision {
   * asleep. An alert wants the edge; a switch wants the level.
   */
  fun evaluate(band: BatteryBand, relay: RelayState, config: SmartPlugConfig): Decision {
- if (!config.enabled) return Decision(Action.NONE, "Disabled.")
- if (band == BatteryBand.UNKNOWN) return Decision(Action.NONE, "Battery unknown.")
- // The relay state decides whether a command is needed, never whether one is
- // allowed. Requiring a successful read deadlocked the feature: when the plug
- // did not answer, the app did nothing, so turning the charger back on had to
- // be done by hand.
- if (band == BatteryBand.HIGH) {
-  return if (relay == RelayState.OFF) Decision(Action.NONE, "Battery >= high; plug already OFF.")
-  else Decision(Action.TURN_OFF, "Battery >= high; turn OFF.")
- }
- if (band == BatteryBand.LOW) {
-  return if (relay == RelayState.ON) Decision(Action.NONE, "Battery <= low; plug already ON.")
-  else Decision(Action.TURN_ON, "Battery <= low; turn ON.")
+ // Which action is due is the core's rule, shared with Windows. The reason string
+ // stays here because it goes to the log and to the user.
+ val action = BatteryCore.decidePlug(band.toCore(), relay.toCore(), config.enabled)
+ return when (action) {
+  BatteryCore.ACTION_TURN_OFF ->
+   if (relay == RelayState.OFF) Decision(Action.NONE, "Battery >= high; plug already OFF.")
+   else Decision(Action.TURN_OFF, "Battery >= high; turn OFF.")
+  BatteryCore.ACTION_TURN_ON ->
+   if (relay == RelayState.ON) Decision(Action.NONE, "Battery <= low; plug already ON.")
+   else Decision(Action.TURN_ON, "Battery <= low; turn ON.")
+  else ->
+   if (!config.enabled) Decision(Action.NONE, "Disabled.")
+   else if (band == BatteryBand.UNKNOWN) Decision(Action.NONE, "Battery unknown.")
+   else Decision(Action.NONE, "Within thresholds.")
  }
  return Decision(Action.NONE, "Within thresholds.")
  }

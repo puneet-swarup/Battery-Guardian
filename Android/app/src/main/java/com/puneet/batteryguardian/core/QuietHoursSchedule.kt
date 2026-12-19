@@ -1,5 +1,6 @@
 package com.puneet.batteryguardian.core
 
+import com.puneet.batteryguardian.core.BatteryCore
 import java.time.LocalTime
 
 /**
@@ -21,17 +22,12 @@ data class QuietHoursSchedule(
      * Determines whether [time] falls inside the quiet window. A disabled
      * schedule is never quiet.
      */
-    fun isQuietAt(time: LocalTime): Boolean {
-        if (!enabled) return false
-
-        return if (spansMidnight) {
-            // e.g. 22:00 -> 07:00 : quiet if t >= 22:00 OR t < 07:00
-            time >= start || time < end
-        } else {
-            // Same-day window, e.g. 13:00 -> 14:30 : quiet if start <= t < end
-            time >= start && time < end
-        }
-    }
+    fun isQuietAt(time: LocalTime): Boolean = BatteryCore.isQuietAt(
+        enabled = enabled,
+        startMinute = start.hour * 60 + start.minute,
+        endMinute = end.hour * 60 + end.minute,
+        minute = time.hour * 60 + time.minute,
+    )
 
     companion object {
         val DISABLED = QuietHoursSchedule(
