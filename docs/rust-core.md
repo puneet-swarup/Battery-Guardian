@@ -33,6 +33,24 @@ What is **not** in it: the message text. Each platform builds that from its own
 resource file, because a core that returned English would put the strings back in
 code, which is what made them untranslatable in the first place.
 
+## What is wired
+
+| rule | Android | Windows |
+|---|---|---|
+| thresholds, hysteresis, validation | yes | yes |
+| alerts | yes | no |
+| quiet hours | yes | no |
+| plug decisions | yes | no |
+| history analysis | no | no |
+
+Thresholds went first on both platforms because they are upstream of everything else.
+The rest follow the same pattern, one at a time, so a mistake in the wiring cannot
+hide among several changed behaviours.
+
+History is last because it returns a struct rather than a number: the JNI shape is
+different (a packed return or an out-parameter), and that deserves its own review
+rather than being folded in with three mechanical changes.
+
 ## How the platforms reach it
 
 Every platform calls the same C ABI, declared in `core/include/batteryguardian_core.h`.
