@@ -31,8 +31,11 @@ object AlertEvaluator {
         band: BatteryBand,
         isOnAcPower: Boolean
     ): AlertState {
-        val highCondition = isOnAcPower && band == BatteryBand.HIGH
-        val lowCondition = !isOnAcPower && band == BatteryBand.LOW
+        // Which alert applies is the core's rule; the wording below is ours,
+        // because it is user-facing text.
+        val flags = BatteryCore.evaluateAlert(band.toCore(), isOnAcPower)
+        val highCondition = flags and 1 != 0
+        val lowCondition = flags and 2 != 0
 
         return AlertState(
             highAlertShouldBeActive = highCondition,
