@@ -38,4 +38,18 @@
 		<Resource Include="Assets\app.ico" />
 	</ItemGroup>
 
+
+  <!--
+    The shared Rust core. Copied into the output directory so P/Invoke finds it, and
+    into the publish output so the shipped app has it. Conditioned on the file
+    existing so a C#-only build (no cargo) still works.
+  -->
+  <ItemGroup>
+    <None Include="..\core\target\release\batteryguardian_core.dll"
+          Condition="Exists('..\core\target\release\batteryguardian_core.dll')"
+          Link="batteryguardian_core.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

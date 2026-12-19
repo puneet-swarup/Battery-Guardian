@@ -22,4 +22,13 @@
     <ProjectReference Include="..\BatteryGuardian.csproj" />
   </ItemGroup>
 
+
+  <!-- The tests exercise the shared core, so it must be beside the test binaries. -->
+  <ItemGroup>
+    <None Include="..\..\core\target\release\batteryguardian_core.dll"
+          Condition="Exists('..\..\core\target\release\batteryguardian_core.dll')"
+          Link="batteryguardian_core.dll"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
