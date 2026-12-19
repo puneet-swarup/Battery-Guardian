@@ -26,10 +26,23 @@ object BatteryCore {
         // forked Gradle test worker, but an environment variable always is.
         val explicit = System.getProperty("batteryguardian.core.path")
             ?: System.getenv("BATTERYGUARDIAN_CORE_PATH")
-        if (explicit != null) {
-            System.load(explicit)
-        } else {
-            System.loadLibrary("batteryguardian_core")
+
+        // Rethrown with the path in the message: an UnsatisfiedLinkError on its own
+        // does not say whether the path was missing or the load itself failed.
+        try {
+            if (explicit != null) {
+                System.load(explicit)
+            } else {
+                System.loadLibrary("batteryguardian_core")
+            }
+        } catch (error: UnsatisfiedLinkError) {
+            throw UnsatisfiedLinkError(
+                "could not load the shared core. property=" +
+                    System.getProperty("batteryguardian.core.path") +
+                    " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
+                    " java.library.path=" + System.getProperty("java.library.path") +
+                    " cause=" + error.message
+            )
         }
     }
 

@@ -157,6 +157,9 @@ tasks.withType<Test>().configureEach {
     val library = File(hostLibraryDir, "libbatteryguardian_core.so")
     systemProperty("batteryguardian.core.path", library.absolutePath)
     environment("BATTERYGUARDIAN_CORE_PATH", library.absolutePath)
+    // Belt and braces: jvmArgs reaches the forked worker even when the property map
+    // does not.
+    jvmArgs("-Dbatteryguardian.core.path=${library.absolutePath}")
 
     // Fail with the real reason rather than a hundred UnsatisfiedLinkErrors.
     doFirst {
