@@ -54,6 +54,25 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
           echo "keystore_path=$RUNNER_TEMP/release.keystore" >> "$GITHUB_OUTPUT"
 
+      # The bundle must carry the native library too. Without this the AAB ships
+      # with no lib/ directory at all and every Play install crashes on the first
+      # threshold check - which is exactly what happened to 2.8.5.
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Build the shared core
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cd "$GITHUB_WORKSPACE"
+          ./core/build-android.sh
+
+      - name: Check the bundle will contain the library
+        run: |
+          test -f "$GITHUB_WORKSPACE/Android/app/src/main/jniLibs/arm64-v8a/libbatteryguardian_core.so" \
+            || { echo "::error::jniLibs is empty - the AAB would ship without the core"; exit 1; }
+
       - name: Build Release AAB
         env:
           BG_STORE_FILE: ${{ steps.decode_keystore.outputs.keystore_path }}
@@ -61,6 +80,16 @@ jobs:
           BG_KEY_ALIAS: ${{ secrets.BG_KEY_ALIAS }}
           BG_KEY_PASSWORD: ${{ secrets.BG_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon
+
+      - name: Check the built bundle really contains the library
+        run: |
+          BUNDLE=$(ls "$GITHUB_WORKSPACE"/Android/app/build/outputs/bundle/release/*.aab)
+          COUNT=$(unzip -l "$BUNDLE" | grep -c 'lib/.*/libbatteryguardian_core.so' || true)
+          echo "native libraries in the bundle: $COUNT"
+          if [ "$COUNT" -lt 3 ]; then
+            echo "::error::the AAB has $COUNT native libraries, expected 3 - it would crash on device"
+            exit 1
+          fi
 
       - name: Upload Signed AAB
         uses: actions/upload-artifact@v4
