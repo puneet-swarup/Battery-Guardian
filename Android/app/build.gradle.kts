@@ -121,6 +121,59 @@ android {
     }
 }
 
+
+// ---- The shared Rust core -------------------------------------------------
+//
+// The rules live in ../../core and are compiled into a native library. Two builds
+// are needed:
+//
+//  * one for the host, so the JVM unit tests can load it - they run on the build
+//    machine, not on a device, and a test that cannot load the library proves
+//    nothing;
+//  * one per Android ABI, which Gradle packages from src/main/jniLibs.
+//
+// The ABI builds are done by core/build-android.sh in CI, which has the NDK
+// environment set up; doing it from Gradle would duplicate that setup.
+val coreDir = rootProject.file("../core")
+val hostLibraryDir = File(coreDir, "target/release")
+
+val cargoBuildHost by tasks.registering(Exec::class) {
+    description = "Builds the shared core for this machine, for the unit tests."
+    workingDir = coreDir
+    // --features jni is essential: the JNI entry points are behind that feature,
+    // and without it the library builds with the C ABI only. The tests then load it
+    // successfully and fail on the first native call with UnsatisfiedLinkError,
+    // which looks like a path problem and is not.
+    commandLine("cargo", "build", "--release", "--features", "jni")
+    // Only rebuild when the sources changed.
+    inputs.dir(File(coreDir, "src"))
+    inputs.file(File(coreDir, "Cargo.toml"))
+    outputs.dir(hostLibraryDir)
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(cargoBuildHost)
+
+    // The absolute path of the built library. java.library.path is not reliable in
+    // a forked test worker, so the loader is told exactly where the file is - as a
+    // property and as an environment variable, because the property alone did not
+    // reach the worker.
+    val library = File(hostLibraryDir, "libbatteryguardian_core.so")
+    systemProperty("batteryguardian.core.path", library.absolutePath)
+    environment("BATTERYGUARDIAN_CORE_PATH", library.absolutePath)
+    // Belt and braces: jvmArgs reaches the forked worker even when the property map
+    // does not.
+    jvmArgs("-Dbatteryguardian.core.path=${library.absolutePath}")
+
+    // Fail with the real reason rather than a hundred UnsatisfiedLinkErrors.
+    doFirst {
+        check(library.exists()) {
+            "the shared core was not built: ${library.absolutePath} is missing. " +
+                "cargoBuildHost should have produced it."
+        }
+    }
+}
+
 // AGP 9 replaces android.kotlinOptions with this top-level block.
 kotlin {
     compilerOptions {

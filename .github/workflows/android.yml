@@ -49,6 +49,34 @@ jobs:
       # local build use the same version by construction. This action only adds
       # dependency caching on top of it.
 
+    # The shared core is Rust; the unit tests load the host build of it.
+    - name: Install the Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        # Without these the cross-build fails with "can't find crate for std".
+        targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+    - name: Cache cargo
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          core/target
+        key: cargo-android-${{ runner.os }}-${{ hashFiles('core/Cargo.toml') }}
+
+    # Absolute paths: this job's default working directory is Android/.
+    - name: Build the core for the host and every ABI
+      env:
+        ANDROID_NDK_HOME: ${{ github.workspace }}/android-ndk
+      run: |
+        # The runner exposes the NDK as ANDROID_NDK_LATEST_HOME, a shell variable
+        # rather than a workflow env, so it is copied here.
+        export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+        cd "$GITHUB_WORKSPACE/core"
+        cargo build --release
+        cd "$GITHUB_WORKSPACE"
+        ./core/build-android.sh
+
     - name: Install Android SDK components
       run: |
         yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true

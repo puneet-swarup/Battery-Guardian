@@ -14,7 +14,32 @@ package com.puneet.batteryguardian.core
 object BatteryCore {
 
     init {
-        System.loadLibrary("batteryguardian_core")
+        // On a device the library is in the APK and System.loadLibrary finds it.
+        // The JVM unit tests run on the build machine, where java.library.path is
+        // unreliable in a forked test worker, so Gradle passes the built library's
+        // absolute path and it is loaded directly.
+        // Both are checked: a system property is not reliably inherited by a
+        // forked Gradle test worker, but an environment variable always is.
+        val explicit = System.getProperty("batteryguardian.core.path")
+            ?: System.getenv("BATTERYGUARDIAN_CORE_PATH")
+
+        // Rethrown with the path in the message: an UnsatisfiedLinkError on its own
+        // does not say whether the path was missing or the load itself failed.
+        try {
+            if (explicit != null) {
+                System.load(explicit)
+            } else {
+                System.loadLibrary("batteryguardian_core")
+            }
+        } catch (error: UnsatisfiedLinkError) {
+            throw UnsatisfiedLinkError(
+                "could not load the shared core. property=" +
+                    System.getProperty("batteryguardian.core.path") +
+                    " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
+                    " java.library.path=" + System.getProperty("java.library.path") +
+                    " cause=" + error.message
+            )
+        }
     }
 
     /** 0 unknown, 1 low, 2 in band, 3 high. */
