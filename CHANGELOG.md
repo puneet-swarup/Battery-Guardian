@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.6] - 2026-12-19
+
+### Fixed
+- **2.8.5's Play bundle shipped without the native library.** The APK built by one
+  workflow carried it; the `.aab` built by another did not, because only the first
+  built the Rust core. Every Play install of 2.8.5 would have crashed on the first
+  threshold check. The AAB is removed from that release; use this one.
+
+  Two checks now guard it: the release job fails if `jniLibs` is empty before the
+  build, and again if the produced bundle does not contain all three ABIs.
+
 ## [2.8.5] - 2026-12-19
 
 **No behaviour change.** This release changes where the rules live, not what they do.
