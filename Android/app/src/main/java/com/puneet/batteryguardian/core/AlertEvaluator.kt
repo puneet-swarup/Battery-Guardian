@@ -1,6 +1,7 @@
 package com.puneet.batteryguardian.core
 
 import com.puneet.batteryguardian.domain.signals.BatteryBand
+import com.puneet.batteryguardian.domain.signals.toCore
 
 /**
  * Pure logic for deciding whether a High or Low battery alert should currently

@@ -3,6 +3,7 @@ package com.puneet.batteryguardian.domain.smartplug
 import com.puneet.batteryguardian.core.BatteryCore
 import com.puneet.batteryguardian.data.tuya.RelayState
 import com.puneet.batteryguardian.domain.signals.BatteryBand
+import com.puneet.batteryguardian.domain.signals.toCore
 
 data class SmartPlugConfig(
  val enabled: Boolean = false,
