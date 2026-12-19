@@ -140,7 +140,11 @@ val hostLibraryDir = File(coreDir, "target/release")
 val cargoBuildHost by tasks.registering(Exec::class) {
     description = "Builds the shared core for this machine, for the unit tests."
     workingDir = coreDir
-    commandLine("cargo", "build", "--release")
+    // --features jni is essential: the JNI entry points are behind that feature,
+    // and without it the library builds with the C ABI only. The tests then load it
+    // successfully and fail on the first native call with UnsatisfiedLinkError,
+    // which looks like a path problem and is not.
+    commandLine("cargo", "build", "--release", "--features", "jni")
     // Only rebuild when the sources changed.
     inputs.dir(File(coreDir, "src"))
     inputs.file(File(coreDir, "Cargo.toml"))
