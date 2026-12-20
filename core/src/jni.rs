@@ -148,7 +148,6 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeVe
     crate::ffi::bg_version() as i32
 }
 
-
 /// A history analysis in progress.
 ///
 /// JNI cannot return a struct, and reading a Java array needs the JNI environment
