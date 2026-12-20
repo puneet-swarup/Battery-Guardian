@@ -1,4 +1,5 @@
 ﻿using System;
+using BatteryGuardian.Core;
 using BatteryGuardian.Signals;
 
 namespace BatteryGuardian
@@ -33,10 +34,21 @@ namespace BatteryGuardian
         /// <param name="batteryPercent">Current battery percentage, for the message.</param>
         /// <param name="band">Where that percentage sits against the alert levels.</param>
         /// <param name="isOnAcPower">True if the charger is physically plugged in.</param>
+        private static byte ToCore(BatteryBand band) => band switch
+        {
+            BatteryBand.Low => BatteryCore.BandLow,
+            BatteryBand.InBand => BatteryCore.BandInBand,
+            BatteryBand.High => BatteryCore.BandHigh,
+            _ => BatteryCore.BandUnknown,
+        };
+
         public AlertState Evaluate(int batteryPercent, BatteryBand band, bool isOnAcPower)
         {
-            bool highCondition = isOnAcPower && band == BatteryBand.High;
-            bool lowCondition = !isOnAcPower && band == BatteryBand.Low;
+            // Which alert applies is the shared core's rule; the wording below is
+            // ours, because it is user-facing text.
+            int flags = BatteryCore.EvaluateAlert(ToCore(band), isOnAcPower);
+            bool highCondition = (flags & 1) != 0;
+            bool lowCondition = (flags & 2) != 0;
 
             var state = new AlertState
             {
