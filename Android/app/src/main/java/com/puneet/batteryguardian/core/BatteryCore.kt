@@ -123,6 +123,76 @@ object BatteryCore {
     fun decidePlug(band: Int, relay: Int, enabled: Boolean): Int =
         nativeDecidePlug(band, relay, if (enabled) 1 else 0)
 
+    /**
+     * Analyse a history of readings.
+     *
+     * The readings are handed over one at a time because a JNI call cannot take a
+     * struct array without the core linking against the JNI environment, which it
+     * deliberately does not. The handles are released in `finally`, so none escapes.
+     */
+    fun analyze(readings: List<Reading>, highZone: Int = 80, lowZone: Int = 20): Stats {
+        val analysis = nativeAnalysisBegin(highZone, lowZone)
+        // nativeAnalysisFinish consumes the handle. Releasing it again would be a
+        // double free, so the abandon path is guarded by this flag rather than
+        // sitting in an unconditional finally.
+        var finished = false
+        try {
+            for (reading in readings) {
+                nativeAnalysisAdd(analysis, reading.utcSeconds, reading.percent, if (reading.onAc) 1 else 0)
+            }
+            val handle = nativeAnalysisFinish(analysis)
+            finished = true
+            try {
+                return Stats(
+                    total = nativeStatsInt(handle, FIELD_TOTAL).toInt(),
+                    average = nativeStatsInt(handle, FIELD_AVERAGE).toInt(),
+                    min = nativeStatsInt(handle, FIELD_MIN).toInt(),
+                    max = nativeStatsInt(handle, FIELD_MAX).toInt(),
+                    aboveSeconds = nativeStatsInt(handle, FIELD_ABOVE_SECS),
+                    belowSeconds = nativeStatsInt(handle, FIELD_BELOW_SECS),
+                    idealSeconds = nativeStatsInt(handle, FIELD_IDEAL_SECS),
+                    days = nativeStatsInt(handle, FIELD_DAYS).toInt(),
+                    drainPerHour = if (nativeStatsInt(handle, FIELD_HAS_DRAIN) != 0L) {
+                        nativeStatsDouble(handle, FIELD_DRAIN_PER_HOUR)
+                    } else null,
+                    timeToEmptySeconds = if (nativeStatsInt(handle, FIELD_HAS_TIME_TO_EMPTY) != 0L) {
+                        nativeStatsInt(handle, FIELD_TIME_TO_EMPTY_SECS)
+                    } else null,
+                    annualWear = nativeStatsDouble(handle, FIELD_ANNUAL_WEAR),
+                )
+            } finally {
+                nativeStatsFree(handle)
+            }
+        } finally {
+            if (!finished) nativeAnalysisAbandon(analysis)
+        }
+    }
+
+    /** One reading, as the analysis takes it. */
+    data class Reading(val utcSeconds: Long, val percent: Int, val onAc: Boolean)
+
+    private const val FIELD_TOTAL = 0
+    private const val FIELD_AVERAGE = 1
+    private const val FIELD_MIN = 2
+    private const val FIELD_MAX = 3
+    private const val FIELD_ABOVE_SECS = 4
+    private const val FIELD_BELOW_SECS = 5
+    private const val FIELD_IDEAL_SECS = 6
+    private const val FIELD_DAYS = 7
+    private const val FIELD_HAS_DRAIN = 8
+    private const val FIELD_HAS_TIME_TO_EMPTY = 9
+    private const val FIELD_TIME_TO_EMPTY_SECS = 10
+    private const val FIELD_DRAIN_PER_HOUR = 11
+    private const val FIELD_ANNUAL_WEAR = 12
+
+    private external fun nativeAnalysisBegin(highZone: Int, lowZone: Int): Long
+    private external fun nativeAnalysisAdd(handle: Long, utcSeconds: Long, percent: Int, onAc: Int)
+    private external fun nativeAnalysisFinish(handle: Long): Long
+    private external fun nativeAnalysisAbandon(handle: Long)
+    private external fun nativeStatsInt(handle: Long, field: Int): Long
+    private external fun nativeStatsDouble(handle: Long, field: Int): Double
+    private external fun nativeStatsFree(handle: Long)
+
     /** The core's version, packed as major << 16 | minor << 8 | patch. */
     fun version(): Int = nativeVersion()
 
