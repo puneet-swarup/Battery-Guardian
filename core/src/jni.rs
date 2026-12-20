@@ -147,3 +147,182 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeVe
 ) -> i32 {
     crate::ffi::bg_version() as i32
 }
+
+
+/// A history analysis in progress.
+///
+/// JNI cannot return a struct, and reading a Java array needs the JNI environment
+/// table, which would put a dependency in a library that has none. So the caller
+/// builds the reading list one entry at a time with primitive arguments, which the
+/// boundary handles natively, and gets back an opaque handle to the result.
+///
+/// The Kotlin binding wraps this so no handle escapes into application code.
+struct Analysis {
+    readings: Vec<crate::history::Reading>,
+    high_zone: i32,
+    low_zone: i32,
+}
+
+/// Starts an analysis. Returns a handle, or 0 if the zones are unusable.
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisBegin(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    high_zone: i32,
+    low_zone: i32,
+) -> i64 {
+    let analysis = Analysis {
+        readings: Vec::new(),
+        high_zone,
+        low_zone,
+    };
+    Box::into_raw(Box::new(analysis)) as i64
+}
+
+/// Appends one reading. A zero handle is ignored.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisBegin` and still be alive.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAdd(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+    utc_secs: i64,
+    percent: i32,
+    on_ac: i32,
+) {
+    if handle == 0 {
+        return;
+    }
+    // SAFETY: the handle came from nativeAnalysisBegin and is still alive.
+    let analysis = unsafe { &mut *(handle as *mut Analysis) };
+    analysis.readings.push(crate::history::Reading {
+        utc_secs,
+        percent,
+        on_ac: on_ac != 0,
+    });
+}
+
+/// Runs the analysis and returns a handle to the statistics.
+///
+/// The analysis handle is consumed. The statistics handle must be released with
+/// `nativeStatsFree`.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisBegin` and must not be used afterwards.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisFinish(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+) -> i64 {
+    if handle == 0 {
+        return 0;
+    }
+    // SAFETY: the handle came from nativeAnalysisBegin and is consumed here.
+    let analysis = unsafe { Box::from_raw(handle as *mut Analysis) };
+    let stats = crate::history::analyze(&analysis.readings, analysis.high_zone, analysis.low_zone);
+
+    let packed = crate::ffi::BgStats {
+        total: stats.total as u32,
+        average: stats.average,
+        min: stats.min,
+        max: stats.max,
+        above_secs: stats.above_secs,
+        below_secs: stats.below_secs,
+        ideal_secs: stats.ideal_secs,
+        days: stats.days,
+        has_drain: u8::from(stats.drain_per_hour.is_some()),
+        drain_per_hour: stats.drain_per_hour.unwrap_or(0.0),
+        has_time_to_empty: u8::from(stats.time_to_empty_secs.is_some()),
+        time_to_empty_secs: stats.time_to_empty_secs.unwrap_or(0),
+        annual_wear: stats.annual_wear,
+    };
+
+    Box::into_raw(Box::new(packed)) as i64
+}
+
+/// Releases an analysis handle that was never finished.
+///
+/// Separate from `nativeAnalysisFinish`, which consumes the handle. Having one
+/// function do both would mean the caller cannot tell whether it still owns the
+/// handle, and a double free is undefined behaviour.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisBegin` and must not have been finished.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAbandon(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+) {
+    if handle == 0 {
+        return;
+    }
+    // SAFETY: the handle came from nativeAnalysisBegin and was never finished.
+    drop(unsafe { Box::from_raw(handle as *mut Analysis) });
+}
+
+/// Reads one integer field from a statistics handle.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisFinish` and still be alive.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsInt(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+    field: i32,
+) -> i64 {
+    if handle == 0 {
+        return 0;
+    }
+    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
+    unsafe { crate::ffi::bg_stats_get_int(handle as *const crate::ffi::BgStats, field as u8) }
+}
+
+/// Reads one floating point field from a statistics handle.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisFinish` and still be alive.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsDouble(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+    field: i32,
+) -> f64 {
+    if handle == 0 {
+        return 0.0;
+    }
+    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
+    unsafe { crate::ffi::bg_stats_get_double(handle as *const crate::ffi::BgStats, field as u8) }
+}
+
+/// Releases a statistics handle.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisFinish` and must not be used afterwards.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsFree(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+) {
+    if handle == 0 {
+        return;
+    }
+    // SAFETY: the handle came from nativeAnalysisFinish and is consumed here.
+    unsafe { crate::ffi::bg_stats_free(handle as *mut crate::ffi::BgStats) };
+}

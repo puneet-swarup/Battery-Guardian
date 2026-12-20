@@ -231,3 +231,104 @@ pub extern "C" fn bg_action_of(action: u8) -> u8 {
         _ => Action::None.as_u8(),
     }
 }
+
+/// Runs the analysis and hands back an opaque handle.
+///
+/// JNI cannot return a struct, and the alternatives are worse than this one: a
+/// packed return makes every caller unpack bitfields, and writing into a
+/// caller-supplied buffer needs the JNI environment table in the core, which would
+/// put a dependency in a library that has none.
+///
+/// The handle is a `*mut BgStats` the caller owns and must release with
+/// [`bg_stats_free`]. The Kotlin binding does that in a `finally`, so the handle
+/// never escapes into application code.
+///
+/// # Safety
+///
+/// `readings` must point to `count` valid `BgReading` values, or be null.
+#[no_mangle]
+pub unsafe extern "C" fn bg_analyze_alloc(
+    readings: *const BgReading,
+    count: usize,
+    high_zone: i32,
+    low_zone: i32,
+) -> *mut BgStats {
+    let stats = unsafe { bg_analyze(readings, count, high_zone, low_zone) };
+    Box::into_raw(Box::new(stats))
+}
+
+/// Releases a handle from [`bg_analyze_alloc`]. A null handle is ignored.
+///
+/// # Safety
+///
+/// `handle` must come from `bg_analyze_alloc` and must not be used afterwards.
+#[no_mangle]
+pub unsafe extern "C" fn bg_stats_free(handle: *mut BgStats) {
+    if handle.is_null() {
+        return;
+    }
+    // SAFETY: the caller owns exactly one allocation per handle.
+    drop(unsafe { Box::from_raw(handle) });
+}
+
+/// Which field a caller is asking for. Kept as numbers so one getter serves all.
+pub const BG_FIELD_TOTAL: u8 = 0;
+pub const BG_FIELD_AVERAGE: u8 = 1;
+pub const BG_FIELD_MIN: u8 = 2;
+pub const BG_FIELD_MAX: u8 = 3;
+pub const BG_FIELD_ABOVE_SECS: u8 = 4;
+pub const BG_FIELD_BELOW_SECS: u8 = 5;
+pub const BG_FIELD_IDEAL_SECS: u8 = 6;
+pub const BG_FIELD_DAYS: u8 = 7;
+pub const BG_FIELD_HAS_DRAIN: u8 = 8;
+pub const BG_FIELD_HAS_TIME_TO_EMPTY: u8 = 9;
+pub const BG_FIELD_TIME_TO_EMPTY_SECS: u8 = 10;
+pub const BG_FIELD_DRAIN_PER_HOUR: u8 = 11;
+pub const BG_FIELD_ANNUAL_WEAR: u8 = 12;
+
+/// Reads one integer field from a handle. Unknown fields read as zero.
+///
+/// # Safety
+///
+/// `handle` must come from `bg_analyze_alloc` and still be alive.
+#[no_mangle]
+pub unsafe extern "C" fn bg_stats_get_int(handle: *const BgStats, field: u8) -> i64 {
+    if handle.is_null() {
+        return 0;
+    }
+    // SAFETY: the handle is a live BgStats, checked for null above.
+    let stats = unsafe { &*handle };
+    match field {
+        BG_FIELD_TOTAL => stats.total as i64,
+        BG_FIELD_AVERAGE => stats.average as i64,
+        BG_FIELD_MIN => stats.min as i64,
+        BG_FIELD_MAX => stats.max as i64,
+        BG_FIELD_ABOVE_SECS => stats.above_secs,
+        BG_FIELD_BELOW_SECS => stats.below_secs,
+        BG_FIELD_IDEAL_SECS => stats.ideal_secs,
+        BG_FIELD_DAYS => stats.days as i64,
+        BG_FIELD_HAS_DRAIN => stats.has_drain as i64,
+        BG_FIELD_HAS_TIME_TO_EMPTY => stats.has_time_to_empty as i64,
+        BG_FIELD_TIME_TO_EMPTY_SECS => stats.time_to_empty_secs,
+        _ => 0,
+    }
+}
+
+/// Reads one floating point field from a handle.
+///
+/// # Safety
+///
+/// `handle` must come from `bg_analyze_alloc` and still be alive.
+#[no_mangle]
+pub unsafe extern "C" fn bg_stats_get_double(handle: *const BgStats, field: u8) -> f64 {
+    if handle.is_null() {
+        return 0.0;
+    }
+    // SAFETY: the handle is a live BgStats, checked for null above.
+    let stats = unsafe { &*handle };
+    match field {
+        BG_FIELD_DRAIN_PER_HOUR => stats.drain_per_hour,
+        BG_FIELD_ANNUAL_WEAR => stats.annual_wear,
+        _ => 0.0,
+    }
+}
