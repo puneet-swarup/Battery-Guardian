@@ -1,4 +1,5 @@
 using System;
+using BatteryGuardian.Core;
 
 namespace BatteryGuardian.QuietHours
 {
@@ -29,20 +30,23 @@ namespace BatteryGuardian.QuietHours
         /// Determines whether the supplied local time falls inside the quiet window.
         /// A disabled schedule is never quiet.
         /// </summary>
+        /// <summary>
+        /// Determines whether the supplied local time falls inside the quiet window.
+        /// </summary>
+        /// <remarks>
+        /// The window test is the shared core's, the same code Android runs, so the
+        /// two cannot disagree about a window that spans midnight. The time is passed
+        /// as minutes since midnight, which is what the core expects and what removes
+        /// the need for a date type on either side.
+        /// </remarks>
         public bool IsQuietAt(TimeSpan localTimeOfDay)
         {
-            if (!Enabled) return false;
-
             var t = Normalize(localTimeOfDay);
-
-            if (SpansMidnight)
-            {
-                // e.g. 22:00 -> 07:00 : quiet if t >= 22:00 OR t < 07:00
-                return t >= Start || t < End;
-            }
-
-            // Same-day window, e.g. 13:00 -> 14:30 : quiet if start <= t < end
-            return t >= Start && t < End;
+            return BatteryCore.IsQuietAt(
+                Enabled,
+                (ushort)(int)Start.TotalMinutes,
+                (ushort)(int)End.TotalMinutes,
+                (ushort)(int)t.TotalMinutes);
         }
 
         private static TimeSpan Normalize(TimeSpan value)

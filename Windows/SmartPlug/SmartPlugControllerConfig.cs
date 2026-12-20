@@ -1,4 +1,5 @@
 using System;
+using BatteryGuardian.Core;
 using BatteryGuardian.Signals;
 using System.Threading;
 using System.Threading.Tasks;
@@ -59,28 +60,44 @@ namespace BatteryGuardian.SmartPlug
  /// </remarks>
  public static Decision Evaluate(BatteryBand band, RelayState relay, SmartPlugConfig config)
  {
-  if (!config.Enabled) return new Decision(Action.None, "Smart-plug control disabled.");
-  if (band == BatteryBand.Unknown)
-   return new Decision(Action.None, "Battery percentage unknown; no action.");
+  // Which action is due is the shared core's rule; the reason strings below are
+  // ours, because they go to the log and to the user.
+  byte action = BatteryCore.DecidePlug(ToCore(band), ToCore(relay), config.Enabled);
 
-  // The relay state decides whether a command is needed, never whether one is
-  // allowed: when the plug cannot be read the state is unknown, and both
-  // commands are idempotent, so acting is safe.
-  if (band == BatteryBand.High)
+  if (action == BatteryCore.ActionTurnOff)
   {
    return relay == RelayState.Off
     ? new Decision(Action.None, "Battery at or above the high level, plug already OFF.")
     : new Decision(Action.TurnOff, "Battery at or above the high level; turn plug OFF.");
   }
 
-  if (band == BatteryBand.Low)
+  if (action == BatteryCore.ActionTurnOn)
   {
    return relay == RelayState.On
     ? new Decision(Action.None, "Battery at or below the low level, plug already ON.")
     : new Decision(Action.TurnOn, "Battery at or below the low level; turn plug ON.");
   }
 
+  if (!config.Enabled) return new Decision(Action.None, "Smart-plug control disabled.");
+  if (band == BatteryBand.Unknown)
+   return new Decision(Action.None, "Battery percentage unknown; no action.");
+
   return new Decision(Action.None, "Within the levels; retain the current relay state.");
  }
+
+ private static byte ToCore(BatteryBand band) => band switch
+ {
+  BatteryBand.Low => BatteryCore.BandLow,
+  BatteryBand.InBand => BatteryCore.BandInBand,
+  BatteryBand.High => BatteryCore.BandHigh,
+  _ => BatteryCore.BandUnknown,
+ };
+
+ private static byte ToCore(RelayState relay) => relay switch
+ {
+  RelayState.On => BatteryCore.RelayOn,
+  RelayState.Off => BatteryCore.RelayOff,
+  _ => BatteryCore.RelayUnknown,
+ };
  }
 }
