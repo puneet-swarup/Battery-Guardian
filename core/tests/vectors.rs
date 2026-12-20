@@ -220,3 +220,55 @@ fn history_vectors() {
         );
     }
 }
+
+#[test]
+fn the_handle_api_returns_the_same_numbers() {
+    // The JNI path builds the readings one at a time and returns a handle, so it is
+    // a different route to the same answer. If it drifted, Android would show
+    // different figures from Windows for the same history.
+    let readings = [
+        Reading {
+            utc_secs: 0,
+            percent: 80,
+            on_ac: false,
+        },
+        Reading {
+            utc_secs: 3600,
+            percent: 60,
+            on_ac: false,
+        },
+    ];
+
+    let direct = analyze(&readings, 80, 20);
+
+    // The same readings, through the pointer the JNI layer hands over.
+    let native: Vec<batteryguardian_core::ffi::BgReading> = readings
+        .iter()
+        .map(|r| batteryguardian_core::ffi::BgReading {
+            utc_secs: r.utc_secs,
+            percent: r.percent,
+            on_ac: u8::from(r.on_ac),
+        })
+        .collect();
+
+    let handle = unsafe {
+        batteryguardian_core::ffi::bg_analyze_alloc(native.as_ptr(), native.len(), 80, 20)
+    };
+    assert!(!handle.is_null());
+
+    unsafe {
+        assert_eq!(
+            batteryguardian_core::ffi::bg_stats_get_int(handle, 1),
+            direct.average as i64
+        );
+        assert_eq!(
+            batteryguardian_core::ffi::bg_stats_get_int(handle, 4),
+            direct.above_secs
+        );
+        assert_eq!(
+            batteryguardian_core::ffi::bg_stats_get_double(handle, 12),
+            direct.annual_wear
+        );
+        batteryguardian_core::ffi::bg_stats_free(handle);
+    }
+}
