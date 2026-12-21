@@ -36,13 +36,20 @@ object BatteryCore {
                 System.loadLibrary("batteryguardian_core")
             }
         } catch (error: UnsatisfiedLinkError) {
-            throw UnsatisfiedLinkError(
-                "could not load the shared core. property=" +
-                    System.getProperty("batteryguardian.core.path") +
-                    " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
-                    " java.library.path=" + System.getProperty("java.library.path") +
-                    " cause=" + error.message
-            )
+            // Robolectric gives each sandbox its own classloader, and the JVM refuses
+            // to load the same file into two of them. The library is stateless, so a
+            // private copy per classloader is harmless and keeps the tests runnable
+            // on the JVM rather than requiring a device for every rule.
+            val recovered = if (explicit != null) loadPrivateCopy(explicit) else false
+            if (!recovered) {
+                throw UnsatisfiedLinkError(
+                    "could not load the shared core. property=" +
+                        System.getProperty("batteryguardian.core.path") +
+                        " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
+                        " java.library.path=" + System.getProperty("java.library.path") +
+                        " cause=" + error.message
+                )
+            }
         }
     }
 
@@ -246,4 +253,21 @@ object BatteryCore {
 
     private external fun nativeDecidePlug(band: Int, relay: Int, enabled: Int): Int
     private external fun nativeVersion(): Int
+
+    /**
+     * Loads a private copy of the library, for a classloader that cannot share the
+     * one already loaded.
+     *
+     * Only used when the caller told us where the file is, which is the JVM test
+     * path. On a device the library lives in the APK and is loaded once.
+     */
+    private fun loadPrivateCopy(path: String): Boolean = runCatching {
+        val source = java.io.File(path)
+        if (!source.exists()) return false
+        val copy = java.io.File.createTempFile("batteryguardian_core", ".so")
+        copy.deleteOnExit()
+        source.copyTo(copy, overwrite = true)
+        System.load(copy.absolutePath)
+        true
+    }.getOrDefault(false)
 }
