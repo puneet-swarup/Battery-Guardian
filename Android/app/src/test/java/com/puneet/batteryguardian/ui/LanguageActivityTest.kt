@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * 2.8.1 because it did not work on either platform, so what is left is the voice.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class LanguageActivityTest {
 
     private fun launch() = Robolectric.buildActivity(LanguageActivity::class.java).setup().get()

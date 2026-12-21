@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * leave the engine alone rather than fail.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class VoiceSelectorTest {
 
     private fun voice(
