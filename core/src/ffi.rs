@@ -341,9 +341,11 @@ pub unsafe extern "C" fn bg_stats_get_int(handle: *const BgAnalysis, field: u8) 
         BG_FIELD_BELOW_SECS => stats.below_secs,
         BG_FIELD_IDEAL_SECS => stats.ideal_secs,
         BG_FIELD_DAYS => stats.days as i64,
-        BG_FIELD_HAS_DRAIN => stats.has_drain as i64,
-        BG_FIELD_HAS_TIME_TO_EMPTY => stats.has_time_to_empty as i64,
-        BG_FIELD_TIME_TO_EMPTY_SECS => stats.time_to_empty_secs,
+        // The core keeps these as options; the C struct flattens them into a flag
+        // and a value. Deriving the flag here keeps one representation of truth.
+        BG_FIELD_HAS_DRAIN => i64::from(stats.drain_per_hour.is_some()),
+        BG_FIELD_HAS_TIME_TO_EMPTY => i64::from(stats.time_to_empty_secs.is_some()),
+        BG_FIELD_TIME_TO_EMPTY_SECS => stats.time_to_empty_secs.unwrap_or(0),
         _ => 0,
     }
 }
@@ -362,7 +364,7 @@ pub unsafe extern "C" fn bg_stats_get_double(handle: *const BgAnalysis, field: u
     let analysis = unsafe { &*handle };
     let stats = &analysis.stats;
     match field {
-        BG_FIELD_DRAIN_PER_HOUR => stats.drain_per_hour,
+        BG_FIELD_DRAIN_PER_HOUR => stats.drain_per_hour.unwrap_or(0.0),
         BG_FIELD_ANNUAL_WEAR => stats.annual_wear,
         _ => 0.0,
     }
