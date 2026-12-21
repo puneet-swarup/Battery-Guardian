@@ -76,6 +76,8 @@ object BatteryCore {
         val drainPerHour: Double?,
         val timeToEmptySeconds: Long?,
         val annualWear: Double,
+        /** One row per calendar day, oldest first. */
+        val daily: List<Daily> = emptyList(),
     )
 
     /**
@@ -159,6 +161,15 @@ object BatteryCore {
                         nativeStatsInt(handle, FIELD_TIME_TO_EMPTY_SECS)
                     } else null,
                     annualWear = nativeStatsDouble(handle, FIELD_ANNUAL_WEAR),
+                    daily = (0 until nativeStatsInt(handle, FIELD_DAILY_COUNT).toInt()).map { index ->
+                        Daily(
+                            dayIndex = nativeDailyInt(handle, index, DAY_INDEX),
+                            average = nativeDailyInt(handle, index, DAY_AVERAGE).toInt(),
+                            min = nativeDailyInt(handle, index, DAY_MIN).toInt(),
+                            max = nativeDailyInt(handle, index, DAY_MAX).toInt(),
+                            count = nativeDailyInt(handle, index, DAY_COUNT).toInt(),
+                        )
+                    },
                 )
             } finally {
                 nativeStatsFree(handle)
@@ -167,6 +178,16 @@ object BatteryCore {
             if (!finished) nativeAnalysisAbandon(analysis)
         }
     }
+
+    /** One day of the analysis, as the core groups it. */
+    data class Daily(
+        /** Days since the Unix epoch, UTC. */
+        val dayIndex: Long,
+        val average: Int,
+        val min: Int,
+        val max: Int,
+        val count: Int,
+    )
 
     /** One reading, as the analysis takes it. */
     data class Reading(val utcSeconds: Long, val percent: Int, val onAc: Boolean)
@@ -184,6 +205,13 @@ object BatteryCore {
     private const val FIELD_TIME_TO_EMPTY_SECS = 10
     private const val FIELD_DRAIN_PER_HOUR = 11
     private const val FIELD_ANNUAL_WEAR = 12
+    private const val FIELD_DAILY_COUNT = 13
+
+    private const val DAY_INDEX = 0
+    private const val DAY_AVERAGE = 1
+    private const val DAY_MIN = 2
+    private const val DAY_MAX = 3
+    private const val DAY_COUNT = 4
 
     private external fun nativeAnalysisBegin(highZone: Int, lowZone: Int): Long
     private external fun nativeAnalysisAdd(handle: Long, utcSeconds: Long, percent: Int, onAc: Int)
@@ -191,6 +219,7 @@ object BatteryCore {
     private external fun nativeAnalysisAbandon(handle: Long)
     private external fun nativeStatsInt(handle: Long, field: Int): Long
     private external fun nativeStatsDouble(handle: Long, field: Int): Double
+    private external fun nativeDailyInt(handle: Long, index: Int, field: Int): Long
     private external fun nativeStatsFree(handle: Long)
 
     /** The core's version, packed as major << 16 | minor << 8 | patch. */

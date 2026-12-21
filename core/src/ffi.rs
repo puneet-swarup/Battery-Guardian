@@ -252,9 +252,24 @@ pub unsafe extern "C" fn bg_analyze_alloc(
     count: usize,
     high_zone: i32,
     low_zone: i32,
-) -> *mut BgStats {
-    let stats = unsafe { bg_analyze(readings, count, high_zone, low_zone) };
-    Box::into_raw(Box::new(stats))
+) -> *mut BgAnalysis {
+    let owned: Vec<crate::history::Reading> = if readings.is_null() || count == 0 {
+        Vec::new()
+    } else {
+        // SAFETY: the caller guarantees `count` valid readings behind the pointer.
+        let slice = unsafe { std::slice::from_raw_parts(readings, count) };
+        slice
+            .iter()
+            .map(|r| crate::history::Reading {
+                utc_secs: r.utc_secs,
+                percent: r.percent,
+                on_ac: r.on_ac != 0,
+            })
+            .collect()
+    };
+
+    let stats = crate::history::analyze(&owned, high_zone, low_zone);
+    Box::into_raw(Box::new(BgAnalysis { stats }))
 }
 
 /// Releases a handle from [`bg_analyze_alloc`]. A null handle is ignored.
@@ -263,7 +278,7 @@ pub unsafe extern "C" fn bg_analyze_alloc(
 ///
 /// `handle` must come from `bg_analyze_alloc` and must not be used afterwards.
 #[no_mangle]
-pub unsafe extern "C" fn bg_stats_free(handle: *mut BgStats) {
+pub unsafe extern "C" fn bg_stats_free(handle: *mut BgAnalysis) {
     if handle.is_null() {
         return;
     }
@@ -285,6 +300,23 @@ pub const BG_FIELD_HAS_TIME_TO_EMPTY: u8 = 9;
 pub const BG_FIELD_TIME_TO_EMPTY_SECS: u8 = 10;
 pub const BG_FIELD_DRAIN_PER_HOUR: u8 = 11;
 pub const BG_FIELD_ANNUAL_WEAR: u8 = 12;
+pub const BG_FIELD_DAILY_COUNT: u8 = 13;
+
+/// Which field of a daily row a caller is asking for.
+pub const BG_DAY_INDEX: u8 = 0;
+pub const BG_DAY_AVERAGE: u8 = 1;
+pub const BG_DAY_MIN: u8 = 2;
+pub const BG_DAY_MAX: u8 = 3;
+pub const BG_DAY_COUNT: u8 = 4;
+
+/// An analysis result behind a handle: the totals, and the per-day rows.
+///
+/// The per-day rows live here rather than in `BgStats` because a `#[repr(C)]` struct
+/// cannot carry a variable-length list across the boundary. Callers ask for the
+/// count and then read each row.
+pub struct BgAnalysis {
+    stats: crate::history::Stats,
+}
 
 /// Reads one integer field from a handle. Unknown fields read as zero.
 ///
@@ -292,13 +324,15 @@ pub const BG_FIELD_ANNUAL_WEAR: u8 = 12;
 ///
 /// `handle` must come from `bg_analyze_alloc` and still be alive.
 #[no_mangle]
-pub unsafe extern "C" fn bg_stats_get_int(handle: *const BgStats, field: u8) -> i64 {
+pub unsafe extern "C" fn bg_stats_get_int(handle: *const BgAnalysis, field: u8) -> i64 {
     if handle.is_null() {
         return 0;
     }
-    // SAFETY: the handle is a live BgStats, checked for null above.
-    let stats = unsafe { &*handle };
+    // SAFETY: the handle is a live BgAnalysis, checked for null above.
+    let analysis = unsafe { &*handle };
+    let stats = &analysis.stats;
     match field {
+        BG_FIELD_DAILY_COUNT => stats.daily.len() as i64,
         BG_FIELD_TOTAL => stats.total as i64,
         BG_FIELD_AVERAGE => stats.average as i64,
         BG_FIELD_MIN => stats.min as i64,
@@ -320,15 +354,41 @@ pub unsafe extern "C" fn bg_stats_get_int(handle: *const BgStats, field: u8) -> 
 ///
 /// `handle` must come from `bg_analyze_alloc` and still be alive.
 #[no_mangle]
-pub unsafe extern "C" fn bg_stats_get_double(handle: *const BgStats, field: u8) -> f64 {
+pub unsafe extern "C" fn bg_stats_get_double(handle: *const BgAnalysis, field: u8) -> f64 {
     if handle.is_null() {
         return 0.0;
     }
-    // SAFETY: the handle is a live BgStats, checked for null above.
-    let stats = unsafe { &*handle };
+    // SAFETY: the handle is a live BgAnalysis, checked for null above.
+    let analysis = unsafe { &*handle };
+    let stats = &analysis.stats;
     match field {
         BG_FIELD_DRAIN_PER_HOUR => stats.drain_per_hour,
         BG_FIELD_ANNUAL_WEAR => stats.annual_wear,
         _ => 0.0,
+    }
+}
+
+/// Reads one field of one daily row. Out-of-range indexes read as zero.
+///
+/// # Safety
+///
+/// `handle` must come from `bg_analyze_alloc` and still be alive.
+#[no_mangle]
+pub unsafe extern "C" fn bg_daily_get_int(handle: *const BgAnalysis, index: usize, field: u8) -> i64 {
+    if handle.is_null() {
+        return 0;
+    }
+    // SAFETY: the handle is a live BgAnalysis, checked for null above.
+    let analysis = unsafe { &*handle };
+    let Some(day) = analysis.stats.daily.get(index) else {
+        return 0;
+    };
+    match field {
+        BG_DAY_INDEX => day.day_index,
+        BG_DAY_AVERAGE => day.average as i64,
+        BG_DAY_MIN => day.min as i64,
+        BG_DAY_MAX => day.max as i64,
+        BG_DAY_COUNT => day.count as i64,
+        _ => 0,
     }
 }
