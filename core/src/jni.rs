@@ -227,25 +227,28 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
     }
     // SAFETY: the handle came from nativeAnalysisBegin and is consumed here.
     let analysis = unsafe { Box::from_raw(handle as *mut Analysis) };
-    let stats = crate::history::analyze(&analysis.readings, analysis.high_zone, analysis.low_zone);
 
-    let packed = crate::ffi::BgStats {
-        total: stats.total as u32,
-        average: stats.average,
-        min: stats.min,
-        max: stats.max,
-        above_secs: stats.above_secs,
-        below_secs: stats.below_secs,
-        ideal_secs: stats.ideal_secs,
-        days: stats.days,
-        has_drain: u8::from(stats.drain_per_hour.is_some()),
-        drain_per_hour: stats.drain_per_hour.unwrap_or(0.0),
-        has_time_to_empty: u8::from(stats.time_to_empty_secs.is_some()),
-        time_to_empty_secs: stats.time_to_empty_secs.unwrap_or(0),
-        annual_wear: stats.annual_wear,
+    // Go through the same C entry point the other bindings use, so there is one
+    // path from readings to statistics and not a second copy of the mapping.
+    let native: Vec<crate::ffi::BgReading> = analysis
+        .readings
+        .iter()
+        .map(|r| crate::ffi::BgReading {
+            utc_secs: r.utc_secs,
+            percent: r.percent,
+            on_ac: u8::from(r.on_ac),
+        })
+        .collect();
+
+    let stats = unsafe {
+        crate::ffi::bg_analyze_alloc(
+            native.as_ptr(),
+            native.len(),
+            analysis.high_zone,
+            analysis.low_zone,
+        )
     };
-
-    Box::into_raw(Box::new(packed)) as i64
+    stats as i64
 }
 
 /// Releases an analysis handle that was never finished.
@@ -286,7 +289,7 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
         return 0;
     }
     // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
-    unsafe { crate::ffi::bg_stats_get_int(handle as *const crate::ffi::BgStats, field as u8) }
+    unsafe { crate::ffi::bg_stats_get_int(handle as *const crate::ffi::BgAnalysis, field as u8) }
 }
 
 /// Reads one floating point field from a statistics handle.
@@ -305,7 +308,7 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
         return 0.0;
     }
     // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
-    unsafe { crate::ffi::bg_stats_get_double(handle as *const crate::ffi::BgStats, field as u8) }
+    unsafe { crate::ffi::bg_stats_get_double(handle as *const crate::ffi::BgAnalysis, field as u8) }
 }
 
 /// Releases a statistics handle.
@@ -323,5 +326,31 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
         return;
     }
     // SAFETY: the handle came from nativeAnalysisFinish and is consumed here.
-    unsafe { crate::ffi::bg_stats_free(handle as *mut crate::ffi::BgStats) };
+    unsafe { crate::ffi::bg_stats_free(handle as *mut crate::ffi::BgAnalysis) };
+}
+
+/// Reads one field of one daily row from a statistics handle.
+///
+/// # Safety
+///
+/// `handle` must come from `nativeAnalysisFinish` and still be alive.
+#[no_mangle]
+pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeDailyInt(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+    index: i32,
+    field: i32,
+) -> i64 {
+    if handle == 0 || index < 0 {
+        return 0;
+    }
+    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
+    unsafe {
+        crate::ffi::bg_daily_get_int(
+            handle as *const crate::ffi::BgAnalysis,
+            index as usize,
+            field as u8,
+        )
+    }
 }

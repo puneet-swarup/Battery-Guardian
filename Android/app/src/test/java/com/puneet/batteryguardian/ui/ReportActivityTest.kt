@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  * what it actually rendered.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class ReportActivityTest {
 
     /**

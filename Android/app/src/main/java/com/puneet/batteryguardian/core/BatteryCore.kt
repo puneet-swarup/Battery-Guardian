@@ -36,13 +36,20 @@ object BatteryCore {
                 System.loadLibrary("batteryguardian_core")
             }
         } catch (error: UnsatisfiedLinkError) {
-            throw UnsatisfiedLinkError(
-                "could not load the shared core. property=" +
-                    System.getProperty("batteryguardian.core.path") +
-                    " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
-                    " java.library.path=" + System.getProperty("java.library.path") +
-                    " cause=" + error.message
-            )
+            // Robolectric gives each sandbox its own classloader, and the JVM refuses
+            // to load the same file into two of them. The library is stateless, so a
+            // private copy per classloader is harmless and keeps the tests runnable
+            // on the JVM rather than requiring a device for every rule.
+            val recovered = if (explicit != null) loadPrivateCopy(explicit) else false
+            if (!recovered) {
+                throw UnsatisfiedLinkError(
+                    "could not load the shared core. property=" +
+                        System.getProperty("batteryguardian.core.path") +
+                        " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
+                        " java.library.path=" + System.getProperty("java.library.path") +
+                        " cause=" + error.message
+                )
+            }
         }
     }
 
@@ -76,6 +83,8 @@ object BatteryCore {
         val drainPerHour: Double?,
         val timeToEmptySeconds: Long?,
         val annualWear: Double,
+        /** One row per calendar day, oldest first. */
+        val daily: List<Daily> = emptyList(),
     )
 
     /**
@@ -159,6 +168,15 @@ object BatteryCore {
                         nativeStatsInt(handle, FIELD_TIME_TO_EMPTY_SECS)
                     } else null,
                     annualWear = nativeStatsDouble(handle, FIELD_ANNUAL_WEAR),
+                    daily = (0 until nativeStatsInt(handle, FIELD_DAILY_COUNT).toInt()).map { index ->
+                        Daily(
+                            dayIndex = nativeDailyInt(handle, index, DAY_INDEX),
+                            average = nativeDailyInt(handle, index, DAY_AVERAGE).toInt(),
+                            min = nativeDailyInt(handle, index, DAY_MIN).toInt(),
+                            max = nativeDailyInt(handle, index, DAY_MAX).toInt(),
+                            count = nativeDailyInt(handle, index, DAY_COUNT).toInt(),
+                        )
+                    },
                 )
             } finally {
                 nativeStatsFree(handle)
@@ -167,6 +185,16 @@ object BatteryCore {
             if (!finished) nativeAnalysisAbandon(analysis)
         }
     }
+
+    /** One day of the analysis, as the core groups it. */
+    data class Daily(
+        /** Days since the Unix epoch, UTC. */
+        val dayIndex: Long,
+        val average: Int,
+        val min: Int,
+        val max: Int,
+        val count: Int,
+    )
 
     /** One reading, as the analysis takes it. */
     data class Reading(val utcSeconds: Long, val percent: Int, val onAc: Boolean)
@@ -184,6 +212,13 @@ object BatteryCore {
     private const val FIELD_TIME_TO_EMPTY_SECS = 10
     private const val FIELD_DRAIN_PER_HOUR = 11
     private const val FIELD_ANNUAL_WEAR = 12
+    private const val FIELD_DAILY_COUNT = 13
+
+    private const val DAY_INDEX = 0
+    private const val DAY_AVERAGE = 1
+    private const val DAY_MIN = 2
+    private const val DAY_MAX = 3
+    private const val DAY_COUNT = 4
 
     private external fun nativeAnalysisBegin(highZone: Int, lowZone: Int): Long
     private external fun nativeAnalysisAdd(handle: Long, utcSeconds: Long, percent: Int, onAc: Int)
@@ -191,6 +226,7 @@ object BatteryCore {
     private external fun nativeAnalysisAbandon(handle: Long)
     private external fun nativeStatsInt(handle: Long, field: Int): Long
     private external fun nativeStatsDouble(handle: Long, field: Int): Double
+    private external fun nativeDailyInt(handle: Long, index: Int, field: Int): Long
     private external fun nativeStatsFree(handle: Long)
 
     /** The core's version, packed as major << 16 | minor << 8 | patch. */
@@ -217,4 +253,21 @@ object BatteryCore {
 
     private external fun nativeDecidePlug(band: Int, relay: Int, enabled: Int): Int
     private external fun nativeVersion(): Int
+
+    /**
+     * Loads a private copy of the library, for a classloader that cannot share the
+     * one already loaded.
+     *
+     * Only used when the caller told us where the file is, which is the JVM test
+     * path. On a device the library lives in the APK and is loaded once.
+     */
+    private fun loadPrivateCopy(path: String): Boolean = runCatching {
+        val source = java.io.File(path)
+        if (!source.exists()) return false
+        val copy = java.io.File.createTempFile("batteryguardian_core", ".so")
+        copy.deleteOnExit()
+        source.copyTo(copy, overwrite = true)
+        System.load(copy.absolutePath)
+        true
+    }.getOrDefault(false)
 }

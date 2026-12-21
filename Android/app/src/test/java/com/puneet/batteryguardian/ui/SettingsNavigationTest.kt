@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * moved the screen.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [34])
 class SettingsNavigationTest {
 
     private fun openSettings(): SettingsFragment {
