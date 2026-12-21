@@ -376,7 +376,11 @@ pub unsafe extern "C" fn bg_stats_get_double(handle: *const BgAnalysis, field: u
 ///
 /// `handle` must come from `bg_analyze_alloc` and still be alive.
 #[no_mangle]
-pub unsafe extern "C" fn bg_daily_get_int(handle: *const BgAnalysis, index: usize, field: u8) -> i64 {
+pub unsafe extern "C" fn bg_daily_get_int(
+    handle: *const BgAnalysis,
+    index: usize,
+    field: u8,
+) -> i64 {
     if handle.is_null() {
         return 0;
     }

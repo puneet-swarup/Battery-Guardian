@@ -241,7 +241,12 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
         .collect();
 
     let stats = unsafe {
-        crate::ffi::bg_analyze_alloc(native.as_ptr(), native.len(), analysis.high_zone, analysis.low_zone)
+        crate::ffi::bg_analyze_alloc(
+            native.as_ptr(),
+            native.len(),
+            analysis.high_zone,
+            analysis.low_zone,
+        )
     };
     stats as i64
 }
