@@ -57,7 +57,6 @@ impl Action {
             _ => Action::None,
         }
     }
-
 }
 
 /// Why a plug configuration cannot be used.
