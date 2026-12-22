@@ -153,7 +153,7 @@ pub unsafe extern "C" fn bg_analyze(
     let owned: Vec<Reading> = slice
         .iter()
         .map(|r| Reading {
-            utc_secs: r.utc_secs,
+            utc_millis: r.utc_millis,
             percent: r.percent,
             on_ac: r.on_ac != 0,
         })
@@ -182,7 +182,8 @@ pub unsafe extern "C" fn bg_analyze(
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BgReading {
-    pub utc_secs: i64,
+    /// Milliseconds since the Unix epoch, UTC.
+    pub utc_millis: i64,
     pub percent: i32,
     /// 1 when the charger was plugged in.
     pub on_ac: u8,
@@ -253,6 +254,12 @@ pub unsafe extern "C" fn bg_analyze_alloc(
     high_zone: i32,
     low_zone: i32,
 ) -> *mut BgAnalysis {
+    // The count comes from a foreign caller. `from_raw_parts` is undefined behaviour
+    // for a length that cannot address memory at all, and any count beyond the real
+    // allocation walks off it - so an absurd count is treated as no data rather than
+    // trusted.
+    let count = if count > MAX_READINGS { 0 } else { count };
+
     let owned: Vec<crate::history::Reading> = if readings.is_null() || count == 0 {
         Vec::new()
     } else {
@@ -261,7 +268,7 @@ pub unsafe extern "C" fn bg_analyze_alloc(
         slice
             .iter()
             .map(|r| crate::history::Reading {
-                utc_secs: r.utc_secs,
+                utc_millis: r.utc_millis,
                 percent: r.percent,
                 on_ac: r.on_ac != 0,
             })
@@ -308,6 +315,13 @@ pub const BG_DAY_AVERAGE: u8 = 1;
 pub const BG_DAY_MIN: u8 = 2;
 pub const BG_DAY_MAX: u8 = 3;
 pub const BG_DAY_COUNT: u8 = 4;
+
+/// The largest number of readings a single analysis will accept.
+///
+/// A day holds 1440 minutes, so a year of minute-by-minute readings is about half a
+/// million. Anything beyond this is a caller bug, and accepting it would mean walking
+/// memory that does not belong to us.
+pub const MAX_READINGS: usize = 1_000_000;
 
 /// An analysis result behind a handle: the totals, and the per-day rows.
 ///

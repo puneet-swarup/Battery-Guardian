@@ -221,3 +221,22 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
+
+// An APK without the native library starts, shows a notification and then fails every
+// rule. Nothing else in the build notices, so this does.
+val checkNativeLibraryIsPackaged by tasks.registering {
+    description = "Fails if the native core is not in jniLibs, which the APK needs."
+    val jniLibs = file("src/main/jniLibs")
+    doLast {
+        val found = jniLibs.walkTopDown()
+            .filter { it.name == "libbatteryguardian_core.so" }
+            .count()
+        check(found >= 1) {
+            "src/main/jniLibs has no libbatteryguardian_core.so. The APK would ship " +
+                "without the shared core and every rule would fail at runtime. Run " +
+                "core/build-android.sh with ANDROID_NDK_HOME set."
+        }
+    }
+}
+
+tasks.named("preBuild").configure { dependsOn(checkNativeLibraryIsPackaged) }

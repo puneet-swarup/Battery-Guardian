@@ -192,7 +192,7 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
-    utc_secs: i64,
+    utc_millis: i64,
     percent: i32,
     on_ac: i32,
 ) {
@@ -202,7 +202,7 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
     // SAFETY: the handle came from nativeAnalysisBegin and is still alive.
     let analysis = unsafe { &mut *(handle as *mut Analysis) };
     analysis.readings.push(crate::history::Reading {
-        utc_secs,
+        utc_millis,
         percent,
         on_ac: on_ac != 0,
     });
@@ -234,7 +234,7 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
         .readings
         .iter()
         .map(|r| crate::ffi::BgReading {
-            utc_secs: r.utc_secs,
+            utc_millis: r.utc_millis,
             percent: r.percent,
             on_ac: u8::from(r.on_ac),
         })

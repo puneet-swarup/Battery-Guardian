@@ -143,7 +143,7 @@ object BatteryCore {
         var finished = false
         try {
             for (reading in readings) {
-                nativeAnalysisAdd(analysis, reading.utcSeconds, reading.percent, if (reading.onAc) 1 else 0)
+                nativeAnalysisAdd(analysis, reading.utcMillis, reading.percent, if (reading.onAc) 1 else 0)
             }
             val handle = nativeAnalysisFinish(analysis)
             finished = true
@@ -193,7 +193,7 @@ object BatteryCore {
     )
 
     /** One reading, as the analysis takes it. */
-    data class Reading(val utcSeconds: Long, val percent: Int, val onAc: Boolean)
+    data class Reading(val utcMillis: Long, val percent: Int, val onAc: Boolean)
 
     private const val FIELD_TOTAL = 0
     private const val FIELD_AVERAGE = 1
@@ -217,7 +217,7 @@ object BatteryCore {
     private const val DAY_COUNT = 4
 
     private external fun nativeAnalysisBegin(highZone: Int, lowZone: Int): Long
-    private external fun nativeAnalysisAdd(handle: Long, utcSeconds: Long, percent: Int, onAc: Int)
+    private external fun nativeAnalysisAdd(handle: Long, utcMillis: Long, percent: Int, onAc: Int)
     private external fun nativeAnalysisFinish(handle: Long): Long
     private external fun nativeAnalysisAbandon(handle: Long)
     private external fun nativeStatsInt(handle: Long, field: Int): Long

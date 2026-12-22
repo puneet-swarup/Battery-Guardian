@@ -18,7 +18,7 @@ fn history(count: usize) -> Vec<Reading> {
                 20 + (phase - 240)
             };
             Reading {
-                utc_secs: (i as i64) * 120,
+                utc_millis: (i as i64) * 120_000,
                 percent: percent.clamp(0, 100),
                 on_ac: phase >= 240,
             }

@@ -9,11 +9,13 @@ on:
     # Without them a docs-only change would occupy a windows-latest runner.
     paths:
       - 'Windows/**'
+      - 'core/**'
       - '.github/workflows/build.yml'
   pull_request:
     branches: [ "main" ]
     paths:
       - 'Windows/**'
+      - 'core/**'
       - '.github/workflows/build.yml'
 
 # A newer push to the same branch makes the older run pointless: it tests code
@@ -66,6 +68,16 @@ jobs:
     - name: Ship the core with the published app
       shell: pwsh
       run: Copy-Item core/target/release/batteryguardian_core.dll PublishOutput/ -Force
+
+    # The app cannot start without it, and a green build with no DLL is the worst
+    # outcome: the zip looks complete and the app dies on its first tick.
+    - name: Check the published app carries the core
+      shell: pwsh
+      run: |
+        if (-not (Test-Path PublishOutput/batteryguardian_core.dll)) {
+          Write-Error "the published output has no batteryguardian_core.dll"
+          exit 1
+        }
 
     - name: Publish (Framework-Dependent x64)
       run: dotnet publish Windows/BatteryGuardian.csproj -c Release -o PublishOutput-FDD

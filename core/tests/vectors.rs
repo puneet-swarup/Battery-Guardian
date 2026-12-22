@@ -137,7 +137,7 @@ fn history_vectors() {
             .map(|row| {
                 let row = row.as_array().unwrap();
                 Reading {
-                    utc_secs: row[0].as_i64().unwrap(),
+                    utc_millis: row[0].as_i64().unwrap(),
                     percent: row[1].as_i64().unwrap() as i32,
                     on_ac: row[2].as_bool().unwrap(),
                 }
@@ -228,12 +228,12 @@ fn the_handle_api_returns_the_same_numbers() {
     // different figures from Windows for the same history.
     let readings = [
         Reading {
-            utc_secs: 0,
+            utc_millis: 0,
             percent: 80,
             on_ac: false,
         },
         Reading {
-            utc_secs: 3600,
+            utc_millis: 3_600_000,
             percent: 60,
             on_ac: false,
         },
@@ -245,7 +245,7 @@ fn the_handle_api_returns_the_same_numbers() {
     let native: Vec<batteryguardian_core::ffi::BgReading> = readings
         .iter()
         .map(|r| batteryguardian_core::ffi::BgReading {
-            utc_secs: r.utc_secs,
+            utc_millis: r.utc_millis,
             percent: r.percent,
             on_ac: u8::from(r.on_ac),
         })
