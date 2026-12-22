@@ -18,8 +18,7 @@ pub struct AlertState {
     pub low_active: bool,
 }
 
-impl AlertState {
-}
+impl AlertState {}
 
 /// Decide which alerts apply to a reading.
 ///

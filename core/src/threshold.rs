@@ -2,9 +2,7 @@
 //!
 //! This is the only place in the application that compares a percentage with a
 //! threshold. Everything downstream - the alert, the relay - works from the band
-//! this produces, which is why the hysteresis lives here and nowhere else.
-
-/// How far apart the two levels must be.
+//! this produces, which is why the hysteresis lives here and nowhere else./// How far apart the two levels must be.
 ///
 /// A relay that switches on a one-point change chatters as the battery moves,
 /// which wears the contacts and cycles the charger.

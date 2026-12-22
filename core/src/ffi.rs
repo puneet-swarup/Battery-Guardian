@@ -293,8 +293,11 @@ pub extern "C" fn bg_health_percent(full_charge_mwh: i64, design_capacity_mwh: i
 /// 0 unavailable, 1 poor, 2 fair, 3 good.
 #[no_mangle]
 pub extern "C" fn bg_health_band(full_charge_mwh: i64, design_capacity_mwh: i64) -> u8 {
-    crate::health::health_band(crate::health::health_percent(full_charge_mwh, design_capacity_mwh))
-        .as_u8()
+    crate::health::health_band(crate::health::health_percent(
+        full_charge_mwh,
+        design_capacity_mwh,
+    ))
+    .as_u8()
 }
 
 /// Major << 16 | minor << 8 | patch, as of this build.

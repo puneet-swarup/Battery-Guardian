@@ -336,7 +336,10 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeHe
     full_charge_mwh: i64,
     design_capacity_mwh: i64,
 ) -> i32 {
-    i32::from(crate::ffi::bg_health_band(full_charge_mwh, design_capacity_mwh))
+    i32::from(crate::ffi::bg_health_band(
+        full_charge_mwh,
+        design_capacity_mwh,
+    ))
 }
 
 /// `BatteryCore.nativeVersion`
