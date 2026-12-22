@@ -1,6 +1,5 @@
 // Copied from core/bindings/kotlin/BatteryCore.kt - that file is the source of
-// truth. Keep them identical; a mismatch is caught by the build, because the JNI
-// symbol names here must match core/src/jni.rs exactly.
+// truth. Keep them identical.
 
 package com.puneet.batteryguardian.core
 
@@ -129,6 +128,31 @@ object BatteryCore {
     fun isQuietAt(enabled: Boolean, startMinute: Int, endMinute: Int, minute: Int): Boolean =
         nativeIsQuietAt(if (enabled) 1 else 0, startMinute, endMinute, minute) != 0
 
+    /** 0 usable, 1 times outside a day, 2 start and end identical. */
+    fun validateQuietHours(enabled: Boolean, startMinute: Int, endMinute: Int): Int =
+        nativeValidateQuietHours(if (enabled) 1 else 0, startMinute, endMinute)
+
+    /**
+     * 0 when the plug configuration is usable: 1 device id missing, 2 host missing,
+     * 3 port out of range, 4 thresholds out of range, 5 low not below high,
+     * 6 gap too small.
+     */
+    fun validatePlug(
+        enabled: Boolean,
+        high: Int,
+        low: Int,
+        deviceIdPresent: Boolean,
+        hostPresent: Boolean,
+        port: Int,
+    ): Int = nativeValidatePlug(
+        if (enabled) 1 else 0,
+        high,
+        low,
+        if (deviceIdPresent) 1 else 0,
+        if (hostPresent) 1 else 0,
+        port,
+    )
+
     fun decidePlug(band: Int, relay: Int, enabled: Boolean): Int =
         nativeDecidePlug(band, relay, if (enabled) 1 else 0)
 
@@ -249,6 +273,16 @@ object BatteryCore {
         startMinute: Int,
         endMinute: Int,
         minute: Int,
+    ): Int
+
+    private external fun nativeValidateQuietHours(enabled: Int, startMinute: Int, endMinute: Int): Int
+    private external fun nativeValidatePlug(
+        enabled: Int,
+        high: Int,
+        low: Int,
+        deviceIdPresent: Int,
+        hostPresent: Int,
+        port: Int,
     ): Int
 
     private external fun nativeDecidePlug(band: Int, relay: Int, enabled: Int): Int

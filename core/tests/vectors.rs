@@ -223,9 +223,9 @@ fn history_vectors() {
 
 #[test]
 fn the_handle_api_returns_the_same_numbers() {
-    // The JNI path builds the readings one at a time and returns a handle, so it is
-    // a different route to the same answer. If it drifted, Android would show
-    // different figures from Windows for the same history.
+    // The JNI path builds the readings one at a time and reads the result through a
+    // handle, so it is a different route to the same answer. If it drifted, Android
+    // would show different figures from Windows for the same history.
     let readings = [
         Reading {
             utc_millis: 0,
@@ -241,7 +241,6 @@ fn the_handle_api_returns_the_same_numbers() {
 
     let direct = analyze(&readings, 80, 20);
 
-    // The same readings, through the pointer the JNI layer hands over.
     let native: Vec<batteryguardian_core::ffi::BgReading> = readings
         .iter()
         .map(|r| batteryguardian_core::ffi::BgReading {
@@ -254,21 +253,58 @@ fn the_handle_api_returns_the_same_numbers() {
     let handle = unsafe {
         batteryguardian_core::ffi::bg_analyze_alloc(native.as_ptr(), native.len(), 80, 20)
     };
-    assert!(!handle.is_null());
+    assert_ne!(handle, 0);
 
-    unsafe {
-        assert_eq!(
-            batteryguardian_core::ffi::bg_stats_get_int(handle, 1),
-            direct.average as i64
-        );
-        assert_eq!(
-            batteryguardian_core::ffi::bg_stats_get_int(handle, 4),
-            direct.above_secs
-        );
-        assert_eq!(
-            batteryguardian_core::ffi::bg_stats_get_double(handle, 12),
-            direct.annual_wear
-        );
-        batteryguardian_core::ffi::bg_stats_free(handle);
-    }
+    assert_eq!(
+        batteryguardian_core::ffi::bg_stats_get_int(handle, 1),
+        direct.average as i64
+    );
+    assert_eq!(
+        batteryguardian_core::ffi::bg_stats_get_int(handle, 4),
+        direct.above_secs
+    );
+    assert_eq!(
+        batteryguardian_core::ffi::bg_stats_get_double(handle, 12),
+        direct.annual_wear
+    );
+    assert_eq!(batteryguardian_core::ffi::bg_stats_get_int(handle, 13), 1);
+
+    batteryguardian_core::ffi::bg_stats_free(handle);
+}
+
+#[test]
+fn a_stale_or_forged_handle_reads_as_absent() {
+    // The old design handed the caller a raw pointer: a second free dropped the same
+    // memory twice, and a handle of the wrong type was reinterpreted as the other
+    // one. A handle is a registry index now, so none of that can happen.
+    let handle = unsafe { batteryguardian_core::ffi::bg_analyze_alloc(std::ptr::null(), 0, 80, 20) };
+    assert_ne!(handle, 0);
+
+    batteryguardian_core::ffi::bg_stats_free(handle);
+
+    // Freed: reads as zero rather than as freed memory.
+    assert_eq!(batteryguardian_core::ffi::bg_stats_get_int(handle, 0), 0);
+    // Freed twice: a no-op, not a second drop.
+    batteryguardian_core::ffi::bg_stats_free(handle);
+    // Never issued: also a no-op.
+    batteryguardian_core::ffi::bg_stats_free(u64::MAX);
+    assert_eq!(batteryguardian_core::ffi::bg_stats_get_double(u64::MAX, 12), 0.0);
+}
+
+#[test]
+fn an_absurd_reading_count_is_treated_as_no_data() {
+    // `from_raw_parts` with a length that cannot address memory is undefined
+    // behaviour, and any count beyond the real allocation walks off it.
+    let one = [batteryguardian_core::ffi::BgReading {
+        utc_millis: 0,
+        percent: 50,
+        on_ac: 0,
+    }];
+
+    let handle = unsafe {
+        batteryguardian_core::ffi::bg_analyze_alloc(one.as_ptr(), usize::MAX, 80, 20)
+    };
+    assert_ne!(handle, 0);
+    assert_eq!(batteryguardian_core::ffi::bg_stats_get_int(handle, 0), 0);
+    batteryguardian_core::ffi::bg_stats_free(handle);
 }

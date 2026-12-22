@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using BatteryGuardian.QuietHours;
 using BatteryGuardian.SmartPlug;
+using BatteryGuardian.Core;
 using BatteryGuardian.Signals;
 
 namespace BatteryGuardian
@@ -72,28 +73,20 @@ namespace BatteryGuardian
                 return;
             }
 
-            // The rule engine needs a usable pair, not just an ordered one: outside
-            // 0..100 it cannot classify a reading at all, and closer than the
-            // minimum gap the hysteresis has no room. Either mistake left the app
-            // silently doing nothing - no alerts, no plug switching - with a
-            // perfectly ordinary-looking settings screen.
-            if (high < 0 || high > 100 || low < 0 || low > 100)
+            // The rule is the core's, so Windows and Android refuse exactly the same
+            // pairs. The wording stays here because it is user-facing text.
+            switch (BatteryCore.ValidateThresholds(high, low, ThresholdPair.DefaultMargin))
             {
-                Warn("Thresholds must be between 0 and 100.");
-                return;
-            }
-
-            if (low >= high)
-            {
-                Warn("Low threshold must be strictly lower than High threshold.");
-                return;
-            }
-
-            if (high - low < ThresholdPair.MinimumGap)
-            {
-                Warn($"High and Low must be at least {ThresholdPair.MinimumGap} points apart, " +
-                     "or the alert cannot tell which side the battery is on.");
-                return;
+                case 1:
+                    Warn("Thresholds must be between 0 and 100.");
+                    return;
+                case 2:
+                    Warn("Low threshold must be strictly lower than High threshold.");
+                    return;
+                case 3:
+                    Warn($"High and Low must be at least {ThresholdPair.MinimumGap} points apart, " +
+                         "or the alert cannot tell which side the battery is on.");
+                    return;
             }
 
             if (!int.TryParse(IdealZoneLowBox.Text, out int idealLow) ||
