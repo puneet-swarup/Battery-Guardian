@@ -8,7 +8,7 @@ using BatteryGuardian.History;
 using BatteryGuardian.QuietHours;
 using BatteryGuardian.Signals;
 using BatteryGuardian.SmartPlug;
-using Action = BatteryGuardian.SmartPlug.Action;
+using Action = BatteryGuardian.SmartPlug.SmartPlugDecision.Action;
 using Xunit;
 
 namespace BatteryGuardian.Tests
