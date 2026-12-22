@@ -14,7 +14,7 @@ import java.time.Instant
  * All operations are best-effort: I/O failures never propagate to callers,
  * matching the app's overall fail-soft philosophy.
  *
- * Port of JsonFileBatteryHistoryStore.cs from the Windows application.
+ * The Windows app stores history the same way.
  */
 class BatteryHistoryStore(context: Context) {
 

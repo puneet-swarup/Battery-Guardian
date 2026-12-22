@@ -8,7 +8,7 @@ import java.time.LocalTime
  * Adapts [Settings] into a [QuietHoursSchedule]. Keeps the mapping in one place
  * so the evaluator never has to know about the persisted settings shape.
  *
- * Port of SettingsQuietHoursProvider.cs from the Windows application.
+ * The Windows app has the same adapter, because both feed the shared core.
  */
 class SettingsQuietHoursProvider(
     private val settingsAccessor: () -> Settings

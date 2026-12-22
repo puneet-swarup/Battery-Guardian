@@ -35,21 +35,19 @@ code, which is what made them untranslatable in the first place.
 
 ## What is wired
 
+Every rule, on both platforms:
+
 | rule | Android | Windows |
 |---|---|---|
-| thresholds, hysteresis, validation | yes | yes |
-| alerts | yes | no |
-| quiet hours | yes | no |
-| plug decisions | yes | no |
-| history analysis | no | no |
+| thresholds, hysteresis | core | core |
+| threshold validation | core | core |
+| alerts | core | core |
+| quiet hours, and their validation | core | core |
+| plug decisions, and their validation | core | core |
+| history analysis, including the daily rows | core | core |
 
-Thresholds went first on both platforms because they are upstream of everything else.
-The rest follow the same pattern, one at a time, so a mistake in the wiring cannot
-hide among several changed behaviours.
-
-History is last because it returns a struct rather than a number: the JNI shape is
-different (a packed return or an out-parameter), and that deserves its own review
-rather than being folded in with three mechanical changes.
+What stays in each app is the wording: alert messages, log reasons, validation text.
+Those are user-facing and belong in the resource files.
 
 ## How the platforms reach it
 
@@ -93,7 +91,7 @@ also runs unchanged in a test on any machine.
 
 ```
 cd core
-cargo test                 # 41 tests: 36 unit, 5 over the shared vectors
+cargo test                 # 44 tests: unit, plus the shared vectors
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 cargo run --release --example bench
