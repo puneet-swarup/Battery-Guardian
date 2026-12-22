@@ -8,10 +8,7 @@
 //! Handles are registry indices (see [`crate::handles`]), so none of these functions
 //! dereferences a caller-supplied address.
 
-use crate::alert::evaluate_alert;
 use crate::handles::Handle;
-use crate::plug::decide;
-use crate::quiet::QuietHours;
 use crate::threshold::{evaluate_threshold, Band, ThresholdPair};
 
 /// `BatteryCore.evaluateThreshold`
