@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.7] - 2026-12-22
+
+**One implementation of every rule, and three bugs that were still shipping.**
+
+### Fixed
+- **Battery health read differently on the two platforms.** Android rounded half up
+  and Windows rounded to even, so a battery at 8050 of 10000 mWh showed 81% on the
+  phone and 80% on the laptop. Health is the shared core's rule now.
+- **A date on the battery report was 1,969 years early.** The Windows report counted
+  days from year 1 instead of from 1970, so 1 December 2026 rendered as
+  1 December 0057, with the wrong weekday. Android was already correct.
+- **The drain rate was wrong whenever the battery paused.** Only falling intervals
+  counted towards the elapsed time, so a battery held at 90% for five hours and then
+  dropping five points reported 300%/h instead of 1%/h, and the time-to-empty said
+  13 minutes instead of 65 hours.
+- **A failed load of the rule engine could not be diagnosed.** The original error was
+  flattened into a string, so no crash report could say whether the file was missing,
+  built for the wrong ABI, or refused by the linker.
+- **Quiet hours could widen silently.** A window starting at 22:00:30 was treated as
+  22:00:00. Both platforms now refuse a value with a seconds component instead of
+  quietly changing it.
+
+### Changed
+- Every rule - thresholds, validation, alerts, quiet hours, plug decisions, history
+  and battery health - is now computed once, in the shared core, and both apps call
+  it. What stays in each app is the wording.
+- The rule tests live with the rule. Android and Windows replay the same vector file
+  through their own bindings, so a mapping mistake fails there rather than in a
+  release.
+
+### Notes
+- No settings change, no data migration. Existing history and preferences carry over.
+
+
 ## [2.8.6] - 2026-12-19
 
 ### Fixed
