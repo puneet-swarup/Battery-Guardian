@@ -28,7 +28,8 @@ fun interface DoNotDisturbDetector {
  * Pure orchestration over injected abstractions - no direct OS calls, fully
  * unit testable, single responsibility.
  *
- * Port of QuietHoursEvaluator.cs from the Windows application.
+ * The window test is the shared core's; this file adds the snooze and schedule
+ * plumbing around it.
  */
 class QuietHoursEvaluator(
     private val scheduleProvider: QuietHoursProvider,

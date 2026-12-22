@@ -24,15 +24,23 @@ build is signed and published, not tested; see the note at the end.
 
 ## What is covered
 
-**The rule engine, on both platforms.** `ThresholdMonitor` and `ThresholdPair` are
-tested with the same table of cases on Android and Windows: a reading exactly at the
-level, the hysteresis margin, a tight pair, an inverted pair, a pair closer than the
-minimum gap, and a reading outside 0..100. These are the tests that matter most,
-because everything else in the app is downstream of that classification.
+**The rules, once, in Rust** (`core/`): 44 tests over thresholds, hysteresis, alerts,
+quiet hours, plug decisions and history analysis, including the edges - a reading
+exactly at the level, the margin, a tight pair, an inverted pair, a pair closer than
+the minimum gap, a reading outside 0..100, an empty history, a zero span, a sleep gap,
+a midpoint average.
 
-**The battery report.** Zone boundaries, the day count, the drain rate, time to empty
-and the wear estimate, including a one-entry history and a zero-length span. Midpoint
-rounding is pinned on both sides so the two platforms cannot drift apart.
+**The same rules through each platform's binding.** `CoreVectorTest.kt` and
+`CoreVectorTests.cs` replay `core/vectors/core_vectors.json` through the Kotlin and
+C# wrappers. This is the test that catches a binding mapping a field, an enum or a
+unit wrongly - which is how a second-vs-millisecond error and a 1,969-year date bug
+reached CI before it existed.
+
+**The platform behaviour around the rules** - settings persistence, the report
+rendering, notifications, the widget, the tray - which the core does not own.
+
+**The battery report's rendering.** The numbers come from the core and are pinned by
+the vector tests; what remains here is that the screen shows them.
 
 **Quiet hours and snooze.** The pure evaluator on both platforms, plus the mapping
 from stored settings to a schedule.

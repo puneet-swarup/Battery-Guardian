@@ -7,7 +7,7 @@ import java.time.LocalTime
  * A daily quiet-hours window in local time. Supports windows that span midnight
  * (e.g. 22:00 to 07:00). Immutable value object with no Android dependencies.
  *
- * Port of QuietHoursSchedule.cs from the Windows application.
+ * The window test is the shared core's; this maps a LocalTime to minutes for it.
  */
 data class QuietHoursSchedule(
     val enabled: Boolean,

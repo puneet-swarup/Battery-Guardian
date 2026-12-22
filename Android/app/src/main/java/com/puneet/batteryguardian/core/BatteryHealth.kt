@@ -7,7 +7,11 @@ import kotlin.math.roundToInt
  * its current full-charge capacity. Both values are in milliwatt-hours (mWh)
  * or microamp-hours (uAh) - the ratio is what matters, not the unit.
  *
- * Pure data object - no Android dependencies. Direct port of BatteryHealthInfo.cs.
+ * Pure data object - no Android dependencies.
+ *
+ * This is still computed in two places, Android and Windows, and they already round
+ * differently: `roundToInt` here, `Math.Round` there, so the same capacities give 81
+ * and 80. It belongs in the shared core like the other rules.
  */
 data class BatteryHealth(
     val designCapacity: Long,

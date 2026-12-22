@@ -8,7 +8,8 @@ import com.puneet.batteryguardian.domain.signals.toCore
  * be active. Deliberately has no dependency on Android APIs, Context, timers or
  * notifications so that it can be unit tested on the JVM.
  *
- * Direct port of BatteryAlertEvaluator.cs from the Windows application.
+ * The rule is the shared core's; this maps our types to it. The wording stays here
+ * because it is user-facing text.
  */
 object AlertEvaluator {
 
