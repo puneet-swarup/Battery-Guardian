@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 
@@ -49,26 +50,32 @@ namespace BatteryGuardian.Core
             public byte OnAc;
         }
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct NativeStats
-        {
-            public uint Total;
-            public int Average;
-            public int Min;
-            public int Max;
-            public long AboveSecs;
-            public long BelowSecs;
-            public long IdealSecs;
-            public int Days;
-            public byte HasDrain;
-            public double DrainPerHour;
-            public byte HasTimeToEmpty;
-            public long TimeToEmptySecs;
-            public double AnnualWear;
-        }
-
         /// <summary>A classified reading.</summary>
         public readonly record struct Signal(byte Band, byte Previous, bool Changed);
+
+        /// <summary>One day of the analysis, as the core groups it.</summary>
+        public readonly record struct Daily(long DayIndex, int Average, int Min, int Max, int Count);
+
+        private const byte FieldTotal = 0;
+        private const byte FieldAverage = 1;
+        private const byte FieldMin = 2;
+        private const byte FieldMax = 3;
+        private const byte FieldAboveSecs = 4;
+        private const byte FieldBelowSecs = 5;
+        private const byte FieldIdealSecs = 6;
+        private const byte FieldDays = 7;
+        private const byte FieldHasDrain = 8;
+        private const byte FieldHasTimeToEmpty = 9;
+        private const byte FieldTimeToEmptySecs = 10;
+        private const byte FieldDrainPerHour = 11;
+        private const byte FieldAnnualWear = 12;
+        private const byte FieldDailyCount = 13;
+
+        private const byte DayIndexField = 0;
+        private const byte DayAverage = 1;
+        private const byte DayMin = 2;
+        private const byte DayMax = 3;
+        private const byte DayCount = 4;
 
         /// <summary>What the history analysis produced.</summary>
         public readonly record struct Stats(
@@ -82,7 +89,8 @@ namespace BatteryGuardian.Core
             int Days,
             double? DrainPerHour,
             long? TimeToEmptySeconds,
-            double AnnualWear);
+            double AnnualWear,
+            IReadOnlyList<Daily> Days);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         private static extern NativeSignal bg_evaluate_threshold(
@@ -103,8 +111,20 @@ namespace BatteryGuardian.Core
         private static extern byte bg_decide_plug(byte band, byte relay, byte enabled);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern NativeStats bg_analyze(
+        private static extern IntPtr bg_analyze_alloc(
             [In] NativeReading[] readings, UIntPtr count, int highZone, int lowZone);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern long bg_stats_get_int(IntPtr handle, byte field);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern double bg_stats_get_double(IntPtr handle, byte field);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern long bg_daily_get_int(IntPtr handle, UIntPtr index, byte field);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern void bg_stats_free(IntPtr handle);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         private static extern uint bg_version();
@@ -154,20 +174,39 @@ namespace BatteryGuardian.Core
                 })
                 .ToArray();
 
-            var stats = bg_analyze(native, (UIntPtr)(uint)native.Length, highZone, lowZone);
+            IntPtr handle = bg_analyze_alloc(native, (UIntPtr)(uint)native.Length, highZone, lowZone);
+            try
+            {
+                int dayCount = (int)bg_stats_get_int(handle, FieldDailyCount);
+                var days = new List<Daily>(dayCount);
+                for (int index = 0; index < dayCount; index++)
+                {
+                    days.Add(new Daily(
+                        DayIndex: bg_daily_get_int(handle, (UIntPtr)(uint)index, DayIndexField),
+                        Average: (int)bg_daily_get_int(handle, (UIntPtr)(uint)index, DayAverage),
+                        Min: (int)bg_daily_get_int(handle, (UIntPtr)(uint)index, DayMin),
+                        Max: (int)bg_daily_get_int(handle, (UIntPtr)(uint)index, DayMax),
+                        Count: (int)bg_daily_get_int(handle, (UIntPtr)(uint)index, DayCount)));
+                }
 
-            return new Stats(
-                (int)stats.Total,
-                stats.Average,
-                stats.Min,
-                stats.Max,
-                stats.AboveSecs,
-                stats.BelowSecs,
-                stats.IdealSecs,
-                stats.Days,
-                stats.HasDrain != 0 ? stats.DrainPerHour : null,
-                stats.HasTimeToEmpty != 0 ? stats.TimeToEmptySecs : null,
-                stats.AnnualWear);
+                return new Stats(
+                    (int)bg_stats_get_int(handle, FieldTotal),
+                    (int)bg_stats_get_int(handle, FieldAverage),
+                    (int)bg_stats_get_int(handle, FieldMin),
+                    (int)bg_stats_get_int(handle, FieldMax),
+                    bg_stats_get_int(handle, FieldAboveSecs),
+                    bg_stats_get_int(handle, FieldBelowSecs),
+                    bg_stats_get_int(handle, FieldIdealSecs),
+                    (int)bg_stats_get_int(handle, FieldDays),
+                    bg_stats_get_int(handle, FieldHasDrain) != 0 ? bg_stats_get_double(handle, FieldDrainPerHour) : null,
+                    bg_stats_get_int(handle, FieldHasTimeToEmpty) != 0 ? bg_stats_get_int(handle, FieldTimeToEmptySecs) : null,
+                    bg_stats_get_double(handle, FieldAnnualWear),
+                    days);
+            }
+            finally
+            {
+                bg_stats_free(handle);
+            }
         }
 
         /// <summary>The core's version, packed as major &lt;&lt; 16 | minor &lt;&lt; 8 | patch.</summary>
