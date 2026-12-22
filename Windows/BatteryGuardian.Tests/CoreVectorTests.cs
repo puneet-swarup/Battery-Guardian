@@ -122,7 +122,11 @@ namespace BatteryGuardian.Tests
         {
             foreach (var testCase in Vectors().GetProperty("plug").EnumerateArray())
             {
-                var config = new SmartPlugConfig { Enabled = testCase.GetProperty("enabled").GetBoolean() };
+                // The plug vectors decide from the band, the relay and the enabled
+                // flag alone, so the connection fields are empty on purpose.
+                var config = new SmartPlugConfig(
+                    testCase.GetProperty("enabled").GetBoolean(),
+                    95, 15, "", "", 6668, 1, "3.5");
 
                 var decision = SmartPlugDecision.Evaluate(
                     Band(testCase.GetProperty("band").GetString()!),
