@@ -25,6 +25,11 @@ object BatteryCore {
 
         // Rethrown with the path in the message: an UnsatisfiedLinkError on its own
         // does not say whether the path was missing or the load itself failed.
+        //
+        // This runs in `init`, so a failure surfaces to callers as
+        // ExceptionInInitializerError and then NoClassDefFoundError for the rest of the
+        // process. That is why `isAvailable` exists: a caller can ask before calling,
+        // and the app can say "the rule engine is unavailable" instead of dying.
         try {
             if (explicit != null) {
                 System.load(explicit)
@@ -38,13 +43,16 @@ object BatteryCore {
             // on the JVM rather than requiring a device for every rule.
             val recovered = if (explicit != null) loadPrivateCopy(explicit) else false
             if (!recovered) {
+                // `initCause`, not string concatenation: the original throwable is
+                // what says whether the file was missing, built for the wrong ABI, or
+                // refused by the linker. Stringified, every crash report for this
+                // class is unactionable.
                 throw UnsatisfiedLinkError(
                     "could not load the shared core. property=" +
                         System.getProperty("batteryguardian.core.path") +
                         " env=" + System.getenv("BATTERYGUARDIAN_CORE_PATH") +
-                        " java.library.path=" + System.getProperty("java.library.path") +
-                        " cause=" + error.message
-                )
+                        " java.library.path=" + System.getProperty("java.library.path")
+                ).also { it.initCause(error) }
             }
         }
     }
@@ -250,6 +258,27 @@ object BatteryCore {
     private external fun nativeDailyInt(handle: Long, index: Int, field: Int): Long
     private external fun nativeStatsFree(handle: Long)
 
+    /**
+     * The percentage of original capacity still available, or null when the figures
+     * cannot support an answer.
+     */
+    fun healthPercent(fullChargeMwh: Long, designCapacityMwh: Long): Int? =
+        nativeHealthPercent(fullChargeMwh, designCapacityMwh).takeIf { it >= 0 }
+
+    /** 0 unavailable, 1 poor, 2 fair, 3 good. */
+    fun healthBand(fullChargeMwh: Long, designCapacityMwh: Long): Int =
+        nativeHealthBand(fullChargeMwh, designCapacityMwh)
+
+    /**
+     * Whether the native library loaded.
+     *
+     * Touching any other member of this object on a build without the library throws,
+     * and the throw poisons the class for the rest of the process. Asking here does
+     * the same, so the check is only useful for a build that has the library and a
+     * test that wants to prove it does.
+     */
+    fun isAvailable(): Boolean = runCatching { nativeVersion() }.isSuccess
+
     /** The core's version, packed as major << 16 | minor << 8 | patch. */
     fun version(): Int = nativeVersion()
 
@@ -283,6 +312,8 @@ object BatteryCore {
     ): Int
 
     private external fun nativeDecidePlug(band: Int, relay: Int, enabled: Int): Int
+    private external fun nativeHealthPercent(fullChargeMwh: Long, designCapacityMwh: Long): Int
+    private external fun nativeHealthBand(fullChargeMwh: Long, designCapacityMwh: Long): Int
     private external fun nativeVersion(): Int
 
     /**
@@ -295,10 +326,18 @@ object BatteryCore {
     private fun loadPrivateCopy(path: String): Boolean = runCatching {
         val source = java.io.File(path)
         if (!source.exists()) return false
+
         val copy = java.io.File.createTempFile("batteryguardian_core", ".so")
         copy.deleteOnExit()
-        source.copyTo(copy, overwrite = true)
-        System.load(copy.absolutePath)
-        true
+        try {
+            source.copyTo(copy, overwrite = true)
+            System.load(copy.absolutePath)
+            true
+        } catch (error: Throwable) {
+            // A failed load would otherwise leave the copy behind: on a device the
+            // process is killed, so deleteOnExit never runs.
+            copy.delete()
+            throw error
+        }
     }.getOrDefault(false)
 }

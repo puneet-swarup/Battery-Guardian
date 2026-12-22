@@ -60,6 +60,14 @@ namespace BatteryGuardian.Tests
         };
 
         [Fact]
+        public void TheLibraryIsTheOneThisBindingExpects()
+        {
+            // A handshake: the C# here indexes fields the Rust defines, so a library
+            // built from a different revision would answer plausibly and wrongly.
+            Assert.Equal(0x0200u, BatteryCore.Version());
+        }
+
+        [Fact]
         public void ThresholdVectors()
         {
             var cases = Vectors().GetProperty("threshold");

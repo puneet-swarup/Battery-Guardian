@@ -149,17 +149,8 @@ pub struct Signal {
 }
 
 impl Signal {
-    pub fn crossed_high(&self) -> bool {
-        self.band == Band::High && self.changed
-    }
 
-    pub fn crossed_low(&self) -> bool {
-        self.band == Band::Low && self.changed
-    }
 
-    pub fn returned_to_band(&self) -> bool {
-        self.band == Band::InBand && self.changed
-    }
 
     fn unknown(previous: Band) -> Self {
         Self {

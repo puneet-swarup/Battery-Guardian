@@ -282,6 +282,21 @@ pub extern "C" fn bg_daily_get_int(handle: Handle, index: usize, field: u8) -> i
     .unwrap_or(0)
 }
 
+/// The percentage of original capacity still available: -1 when it cannot be
+/// calculated. `full_charge_mwh` and `design_capacity_mwh` are the figures the OS
+/// reports.
+#[no_mangle]
+pub extern "C" fn bg_health_percent(full_charge_mwh: i64, design_capacity_mwh: i64) -> i32 {
+    crate::health::health_percent(full_charge_mwh, design_capacity_mwh).unwrap_or(-1)
+}
+
+/// 0 unavailable, 1 poor, 2 fair, 3 good.
+#[no_mangle]
+pub extern "C" fn bg_health_band(full_charge_mwh: i64, design_capacity_mwh: i64) -> u8 {
+    crate::health::health_band(crate::health::health_percent(full_charge_mwh, design_capacity_mwh))
+        .as_u8()
+}
+
 /// Major << 16 | minor << 8 | patch, as of this build.
 #[no_mangle]
 pub extern "C" fn bg_version() -> u32 {

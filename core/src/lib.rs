@@ -26,6 +26,7 @@
 pub mod alert;
 pub mod ffi;
 pub mod handles;
+pub mod health;
 pub mod history;
 #[cfg(feature = "jni")]
 pub mod jni;
@@ -34,6 +35,7 @@ pub mod quiet;
 pub mod threshold;
 
 pub use alert::{evaluate_alert, AlertState};
+pub use health::{health_band, health_percent, HealthBand};
 pub use history::{analyze, DailyStat, Reading, Stats};
 pub use plug::{decide, Action, PlugConfig, PlugConfigError, Relay};
 pub use quiet::QuietHours;

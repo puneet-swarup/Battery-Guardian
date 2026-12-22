@@ -309,6 +309,36 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeSt
     crate::ffi::bg_stats_free(handle as Handle);
 }
 
+/// `BatteryCore.nativeHealthPercent`
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeHealthPercent(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    full_charge_mwh: i64,
+    design_capacity_mwh: i64,
+) -> i32 {
+    crate::ffi::bg_health_percent(full_charge_mwh, design_capacity_mwh)
+}
+
+/// `BatteryCore.nativeHealthBand`
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeHealthBand(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    full_charge_mwh: i64,
+    design_capacity_mwh: i64,
+) -> i32 {
+    i32::from(crate::ffi::bg_health_band(full_charge_mwh, design_capacity_mwh))
+}
+
 /// `BatteryCore.nativeVersion`
 ///
 /// # Safety

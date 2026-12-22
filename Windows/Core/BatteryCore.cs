@@ -138,6 +138,12 @@ namespace BatteryGuardian.Core
             byte enabled, ushort startMinute, ushort endMinute);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern int bg_health_percent(long fullChargeMwh, long designCapacityMwh);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern byte bg_health_band(long fullChargeMwh, long designCapacityMwh);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         private static extern uint bg_version();
 
         /// <summary>Classify a reading. <paramref name="hasPair"/> false means "no levels configured".</summary>
@@ -236,6 +242,20 @@ namespace BatteryGuardian.Core
         /// <summary>0 usable, 1 times outside a day, 2 start and end identical.</summary>
         public static int ValidateQuietHours(bool enabled, ushort startMinute, ushort endMinute) =>
             bg_validate_quiet_hours((byte)(enabled ? 1 : 0), startMinute, endMinute);
+
+        /// <summary>
+        /// The percentage of original capacity still available, or null when the
+        /// figures cannot support an answer.
+        /// </summary>
+        public static int? HealthPercent(long fullChargeMwh, long designCapacityMwh)
+        {
+            var percent = bg_health_percent(fullChargeMwh, designCapacityMwh);
+            return percent < 0 ? null : percent;
+        }
+
+        /// <summary>0 unavailable, 1 poor, 2 fair, 3 good.</summary>
+        public static int HealthBand(long fullChargeMwh, long designCapacityMwh) =>
+            bg_health_band(fullChargeMwh, designCapacityMwh);
 
         /// <summary>The core's version, packed as major &lt;&lt; 16 | minor &lt;&lt; 8 | patch.</summary>
         public static uint Version() => bg_version();

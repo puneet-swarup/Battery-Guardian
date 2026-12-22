@@ -58,14 +58,6 @@ impl Action {
         }
     }
 
-    /// Why, for the log. The user-facing text belongs to the platform.
-    pub fn reason(self) -> &'static str {
-        match self {
-            Action::None => "No change.",
-            Action::TurnOn => "Battery at or below the low level; turn the plug on.",
-            Action::TurnOff => "Battery at or above the high level; turn the plug off.",
-        }
-    }
 }
 
 /// Why a plug configuration cannot be used.

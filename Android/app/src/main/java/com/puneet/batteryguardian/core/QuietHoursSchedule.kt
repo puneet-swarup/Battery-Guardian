@@ -22,6 +22,15 @@ data class QuietHoursSchedule(
      * Determines whether [time] falls inside the quiet window. A disabled
      * schedule is never quiet.
      */
+    init {
+        // The core compares whole minutes. Truncating silently would widen the window
+        // by up to 59.999 seconds, so a value this type cannot honour is refused.
+        require(start.second == 0 && start.nano == 0 && end.second == 0 && end.nano == 0) {
+            "Quiet hours are compared in whole minutes; this schedule has a seconds " +
+                "component that would be silently dropped."
+        }
+    }
+
     fun isQuietAt(time: LocalTime): Boolean = BatteryCore.isQuietAt(
         enabled = enabled,
         startMinute = start.hour * 60 + start.minute,
