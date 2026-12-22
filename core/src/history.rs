@@ -185,8 +185,9 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
         }
     }
 
-    let above_hours = above as f64 / 3600.0;
-    let below_hours = below as f64 / 3600.0;
+    // `above` and `below` are milliseconds.
+    let above_hours = above as f64 / 3_600_000.0;
+    let below_hours = below as f64 / 3_600_000.0;
     let wear = above_hours * WEAR_PER_HOUR_ABOVE_HIGH + below_hours * WEAR_PER_HOUR_BELOW_LOW;
     let annual_wear = round_2(wear * (365.0 / days as f64));
 
@@ -237,9 +238,11 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
         average,
         min,
         max,
-        above_secs: above,
-        below_secs: below,
-        ideal_secs: ideal,
+        // Accumulated in milliseconds, published in seconds: the field names say
+        // seconds and every caller converts with that in mind.
+        above_secs: above / 1000,
+        below_secs: below / 1000,
+        ideal_secs: ideal / 1000,
         days,
         drain_per_hour,
         time_to_empty_secs,
