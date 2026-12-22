@@ -135,7 +135,11 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeDe
     relay: i32,
     enabled: i32,
 ) -> i32 {
-    i32::from(crate::ffi::bg_decide_plug(band as u8, relay as u8, enabled as u8))
+    i32::from(crate::ffi::bg_decide_plug(
+        band as u8,
+        relay as u8,
+        enabled as u8,
+    ))
 }
 
 /// `BatteryCore.validatePlug`

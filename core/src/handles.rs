@@ -131,7 +131,10 @@ pub fn insert_analysis(analysis: crate::history::Analysis) -> Handle {
     handle
 }
 
-pub fn with_analysis<R>(handle: Handle, f: impl FnOnce(&crate::history::Analysis) -> R) -> Option<R> {
+pub fn with_analysis<R>(
+    handle: Handle,
+    f: impl FnOnce(&crate::history::Analysis) -> R,
+) -> Option<R> {
     let registry = analysis_registry().lock().ok()?;
     registry.get(handle).map(f)
 }

@@ -277,7 +277,8 @@ fn a_stale_or_forged_handle_reads_as_absent() {
     // The old design handed the caller a raw pointer: a second free dropped the same
     // memory twice, and a handle of the wrong type was reinterpreted as the other
     // one. A handle is a registry index now, so none of that can happen.
-    let handle = unsafe { batteryguardian_core::ffi::bg_analyze_alloc(std::ptr::null(), 0, 80, 20) };
+    let handle =
+        unsafe { batteryguardian_core::ffi::bg_analyze_alloc(std::ptr::null(), 0, 80, 20) };
     assert_ne!(handle, 0);
 
     batteryguardian_core::ffi::bg_stats_free(handle);
@@ -288,7 +289,10 @@ fn a_stale_or_forged_handle_reads_as_absent() {
     batteryguardian_core::ffi::bg_stats_free(handle);
     // Never issued: also a no-op.
     batteryguardian_core::ffi::bg_stats_free(u64::MAX);
-    assert_eq!(batteryguardian_core::ffi::bg_stats_get_double(u64::MAX, 12), 0.0);
+    assert_eq!(
+        batteryguardian_core::ffi::bg_stats_get_double(u64::MAX, 12),
+        0.0
+    );
 }
 
 #[test]
@@ -301,9 +305,8 @@ fn an_absurd_reading_count_is_treated_as_no_data() {
         on_ac: 0,
     }];
 
-    let handle = unsafe {
-        batteryguardian_core::ffi::bg_analyze_alloc(one.as_ptr(), usize::MAX, 80, 20)
-    };
+    let handle =
+        unsafe { batteryguardian_core::ffi::bg_analyze_alloc(one.as_ptr(), usize::MAX, 80, 20) };
     assert_ne!(handle, 0);
     assert_eq!(batteryguardian_core::ffi::bg_stats_get_int(handle, 0), 0);
     batteryguardian_core::ffi::bg_stats_free(handle);
