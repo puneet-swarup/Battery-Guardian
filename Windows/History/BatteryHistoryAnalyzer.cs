@@ -90,7 +90,7 @@ namespace BatteryGuardian.History
             // method maps our types to it and back; it computes nothing.
             var readings = ordered
                 .Select(e => new Reading(
-                    new DateTimeOffset(DateTime.SpecifyKind(e.Utc, DateTimeKind.Utc)).ToUnixTimeSeconds(),
+                    new DateTimeOffset(DateTime.SpecifyKind(e.Utc, DateTimeKind.Utc)).ToUnixTimeMilliseconds(),
                     e.Percent,
                     e.IsOnAcPower))
                 .ToArray();

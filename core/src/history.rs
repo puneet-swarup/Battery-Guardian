@@ -22,17 +22,21 @@ const WEAR_PER_HOUR_BELOW_LOW: f64 = 0.0030;
 
 /// Drain is measured over the last six hours: what happened last week says
 /// nothing about now.
-const DRAIN_WINDOW_SECS: i64 = 6 * 3600;
+const DRAIN_WINDOW_MILLIS: i64 = 6 * 3_600_000;
 
 /// Two readings further apart than this were separated by a sleep or a shutdown,
 /// so the gap is not a drain and must not be counted as one.
-const MAX_READING_GAP_SECS: i64 = 90 * 60;
+const MAX_READING_GAP_MILLIS: i64 = 90 * 60_000;
 
 /// One reading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Reading {
-    /// Seconds since the Unix epoch, UTC.
-    pub utc_secs: i64,
+    /// Milliseconds since the Unix epoch, UTC.
+    ///
+    /// Milliseconds, not seconds: the day count is `ceil(span)`, so truncating each
+    /// timestamp independently flipped it near a boundary, and the annual wear is
+    /// scaled by that count - a third of the figure, in the worst case.
+    pub utc_millis: i64,
     /// Battery percentage, 0..=100.
     pub percent: i32,
     /// True if the charger was physically plugged in.
@@ -70,13 +74,13 @@ pub struct Stats {
     pub daily: Vec<DailyStat>,
 }
 
-const SECS_PER_DAY: i64 = 86_400;
+const MILLIS_PER_DAY: i64 = 86_400_000;
 
-fn day_index(utc_secs: i64) -> i64 {
+fn day_index(utc_millis: i64) -> i64 {
     // Euclidean division so a negative timestamp (before 1970) does not round the
     // wrong way. The app will never see one, but the arithmetic should not depend
     // on that.
-    utc_secs.div_euclid(SECS_PER_DAY)
+    utc_millis.div_euclid(MILLIS_PER_DAY)
 }
 
 /// Analyse the given readings.
@@ -92,7 +96,7 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
     }
 
     let mut ordered: Vec<Reading> = readings.to_vec();
-    ordered.sort_by_key(|r| r.utc_secs);
+    ordered.sort_by_key(|r| r.utc_millis);
 
     let total = ordered.len();
     let mut sum: i64 = 0;
@@ -117,7 +121,7 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
     for window in ordered.windows(2) {
         let current = window[0];
         let next = window[1];
-        let span = (next.utc_secs - current.utc_secs).max(0);
+        let span = next.utc_millis.saturating_sub(current.utc_millis).max(0);
         if current.percent > high_zone {
             above += span;
         } else if current.percent < low_zone {
@@ -127,9 +131,9 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
         }
     }
 
-    let first = ordered.first().map(|r| r.utc_secs).unwrap_or(0);
-    let last = ordered.last().map(|r| r.utc_secs).unwrap_or(0);
-    let span_days = (last - first) as f64 / SECS_PER_DAY as f64;
+    let first = ordered.first().map(|r| r.utc_millis).unwrap_or(0);
+    let last = ordered.last().map(|r| r.utc_millis).unwrap_or(0);
+    let span_days = (last - first) as f64 / MILLIS_PER_DAY as f64;
     let days = if span_days.ceil() < 1.0 {
         1
     } else {
@@ -137,11 +141,11 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
     };
 
     // Drain over the last few hours of discharging readings only.
-    let window_start = last - DRAIN_WINDOW_SECS;
+    let window_start = last - DRAIN_WINDOW_MILLIS;
     let recent: Vec<Reading> = ordered
         .iter()
         .copied()
-        .filter(|r| r.utc_secs >= window_start)
+        .filter(|r| r.utc_millis >= window_start)
         .collect();
 
     let mut drop = 0.0;
@@ -152,15 +156,20 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
         if current.on_ac {
             continue; // plugged in: not a drain
         }
-        if next.percent >= current.percent {
-            continue; // not falling
-        }
-        let span = next.utc_secs - current.utc_secs;
-        if span <= 0 || span > MAX_READING_GAP_SECS {
+
+        let span = next.utc_millis.saturating_sub(current.utc_millis);
+        if span <= 0 || span > MAX_READING_GAP_MILLIS {
             continue; // a sleep gap
         }
-        drop += (current.percent - next.percent) as f64;
-        hours += span as f64 / 3600.0;
+
+        // Elapsed time counts even when the battery did not fall. Counting only the
+        // falling intervals made the denominator too small and the rate too high: a
+        // battery held at 90% for five hours and then dropped five points reported
+        // 300 %/h instead of 1.
+        hours += span as f64 / 3_600_000.0;
+        if next.percent < current.percent {
+            drop += (current.percent - next.percent) as f64;
+        }
     }
 
     let mut drain_per_hour = None;
@@ -194,7 +203,7 @@ pub fn analyze(readings: &[Reading], high_zone: i32, low_zone: i32) -> Stats {
 
     let mut accs: Vec<Acc> = Vec::new();
     for reading in &ordered {
-        let index = day_index(reading.utc_secs);
+        let index = day_index(reading.utc_millis);
         match accs.last_mut() {
             Some(acc) if acc.day_index == index => {
                 acc.sum += reading.percent as i64;
@@ -245,7 +254,7 @@ mod tests {
 
     fn reading(utc_secs: i64, percent: i32, on_ac: bool) -> Reading {
         Reading {
-            utc_secs,
+            utc_millis: utc_secs * 1000,
             percent,
             on_ac,
         }

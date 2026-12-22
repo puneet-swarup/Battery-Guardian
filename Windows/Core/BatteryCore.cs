@@ -48,7 +48,7 @@ namespace BatteryGuardian.Core
         [StructLayout(LayoutKind.Sequential)]
         private struct NativeReading
         {
-            public long UtcSecs;
+            public long UtcMillis;
             public int Percent;
             public byte OnAc;
         }
@@ -171,7 +171,7 @@ namespace BatteryGuardian.Core
             var native = readings
                 .Select(r => new NativeReading
                 {
-                    UtcSecs = r.UtcSecs,
+                    UtcMillis = r.UtcMillis,
                     Percent = r.Percent,
                     OnAc = (byte)(r.OnAc ? 1 : 0),
                 })
@@ -217,5 +217,5 @@ namespace BatteryGuardian.Core
     }
 
     /// <summary>One battery reading, as the core expects it.</summary>
-    public readonly record struct Reading(long UtcSecs, int Percent, bool OnAc);
+    public readonly record struct Reading(long UtcMillis, int Percent, bool OnAc);
 }

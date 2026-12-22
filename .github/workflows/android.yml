@@ -8,11 +8,13 @@ on:
     # Path filters are not evaluated for tag pushes, so a release always builds.
     paths:
       - 'Android/**'
+      - 'core/**'
       - '.github/workflows/android.yml'
   pull_request:
     branches: [ "main" ]
     paths:
       - 'Android/**'
+      - 'core/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 

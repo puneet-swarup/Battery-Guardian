@@ -69,7 +69,7 @@ object BatteryHistoryAnalyzer {
         // function maps our types to it and back; it does not compute anything.
         val stats = BatteryCore.analyze(
             readings = ordered.map {
-                BatteryCore.Reading(it.utc.epochSecond, it.percent, it.isOnAcPower)
+                BatteryCore.Reading(it.utc.toEpochMilli(), it.percent, it.isOnAcPower)
             },
             highZone = highZoneThreshold,
             lowZone = lowZoneThreshold,
