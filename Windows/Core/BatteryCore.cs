@@ -89,7 +89,7 @@ namespace BatteryGuardian.Core
             long AboveSeconds,
             long BelowSeconds,
             long IdealSeconds,
-            int Days,
+            int DaysCovered,
             double? DrainPerHour,
             long? TimeToEmptySeconds,
             double AnnualWear,
@@ -165,7 +165,7 @@ namespace BatteryGuardian.Core
         {
             if (readings == null || readings.Length == 0)
             {
-                return new Stats(0, 0, 0, 0, 0, 0, 0, 0, null, null, 0.0);
+                return new Stats(0, 0, 0, 0, 0, 0, 0, 0, null, null, 0.0, Array.Empty<Daily>());
             }
 
             var native = readings

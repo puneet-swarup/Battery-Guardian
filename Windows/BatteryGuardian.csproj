@@ -46,10 +46,19 @@
   -->
   <ItemGroup>
     <None Include="..\core\target\release\batteryguardian_core.dll"
-          Condition="Exists('..\core\target\release\batteryguardian_core.dll')"
           Link="batteryguardian_core.dll"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!--
+    Fail loudly if the core was not built. Without this the item above is silently
+    skipped, the build succeeds, and the app crashes on its first threshold check
+    with a message that says nothing about the missing file.
+  -->
+  <Target Name="RequireSharedCore" BeforeTargets="Build">
+    <Error Condition="!Exists('..\core\target\release\batteryguardian_core.dll')"
+           Text="The shared Rust core is missing. Run: cargo build --release --manifest-path core/Cargo.toml" />
+  </Target>
 
 </Project>

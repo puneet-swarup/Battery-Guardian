@@ -100,7 +100,7 @@ namespace BatteryGuardian.History
             return new BatteryHistoryStats
             {
                 TotalEntries = stats.Total,
-                DaysCovered = stats.Days,
+                DaysCovered = stats.DaysCovered,
                 AveragePercent = stats.Average,
                 MinPercent = stats.Min,
                 MaxPercent = stats.Max,
@@ -110,7 +110,7 @@ namespace BatteryGuardian.History
                 EstimatedAnnualWearPercent = stats.AnnualWear,
                 Days = stats.Days
                     .Select(d => new DailyStat(
-                        DateOnly.FromDayNumber((int)d.DayIndex),
+                        DateOnly.FromDateTime(DateTime.UnixEpoch.AddDays(d.DayIndex)),
                         d.Average,
                         d.Min,
                         d.Max,
