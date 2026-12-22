@@ -10,7 +10,6 @@
 //! Nothing dereferences a caller-supplied address any more: a bad handle reads as
 //! "absent" and the call is a no-op.
 
-use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
