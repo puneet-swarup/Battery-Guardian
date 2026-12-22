@@ -47,11 +47,9 @@ jobs:
     - name: Build the shared core
       run: cargo build --release --manifest-path core/Cargo.toml
 
-    - name: Put the core next to the binaries
-      shell: pwsh
-      run: |
-        Copy-Item core/target/release/batteryguardian_core.dll Windows/ -Force
-        Copy-Item core/target/release/batteryguardian_core.dll Windows/BatteryGuardian.Tests/ -Force
+    # No copy step: the csproj items take the DLL from core/target/release and put it
+    # in the output and the publish directory. Copying into the source tree only made
+    # a binary that `git add -A` would commit.
 
     - name: Restore dependencies
       run: dotnet restore Windows/BatteryGuardian.slnx

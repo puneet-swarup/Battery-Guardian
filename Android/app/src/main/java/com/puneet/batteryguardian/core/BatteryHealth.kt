@@ -1,6 +1,5 @@
 package com.puneet.batteryguardian.core
 
-import kotlin.math.roundToInt
 
 /**
  * Represents the health of a battery, derived from its design capacity versus
@@ -9,9 +8,8 @@ import kotlin.math.roundToInt
  *
  * Pure data object - no Android dependencies.
  *
- * This is still computed in two places, Android and Windows, and they already round
- * differently: `roundToInt` here, `Math.Round` there, so the same capacities give 81
- * and 80. It belongs in the shared core like the other rules.
+ * The percentage and the band are the shared core's, so Android and Windows cannot
+ * disagree about a figure the user reads off a screen.
  */
 data class BatteryHealth(
     val designCapacity: Long,
@@ -34,19 +32,15 @@ data class BatteryHealth(
      * Health percentage (0-100). Returns -1 if it cannot be calculated.
      */
     val healthPercent: Int
-        get() {
-            if (designCapacity <= 0 || fullChargeCapacity <= 0) return UNAVAILABLE
-            val pct = (fullChargeCapacity.toDouble() / designCapacity.toDouble() * 100.0).roundToInt()
-            return pct.coerceIn(0, 100)
-        }
+        get() = BatteryCore.healthPercent(fullChargeCapacity, designCapacity) ?: UNAVAILABLE
 
     /** A human-readable description of the health status. */
     val healthLabel: HealthLabel
-        get() = when {
-            healthPercent < 0 -> HealthLabel.UNAVAILABLE
-            healthPercent >= 80 -> HealthLabel.GOOD
-            healthPercent >= 60 -> HealthLabel.FAIR
-            else -> HealthLabel.POOR
+        get() = when (BatteryCore.healthBand(fullChargeCapacity, designCapacity)) {
+            3 -> HealthLabel.GOOD
+            2 -> HealthLabel.FAIR
+            1 -> HealthLabel.POOR
+            else -> HealthLabel.UNAVAILABLE
         }
 }
 

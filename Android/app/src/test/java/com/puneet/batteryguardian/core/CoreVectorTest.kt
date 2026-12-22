@@ -58,6 +58,14 @@ class CoreVectorTest {
     }
 
     @Test
+    fun theLibraryIsTheOneThisBindingExpects() {
+        // A handshake: the Kotlin here indexes fields the Rust defines, so a library
+        // built from a different revision would answer plausibly and wrongly. If the
+        // core's version moves, this fails and the bindings get re-checked.
+        assertEquals(0x0200, BatteryCore.version())
+    }
+
+    @Test
     fun thresholdVectors() {
         val cases = vectors().getJSONArray("threshold")
         assertTrue("no threshold vectors", cases.length() > 0)

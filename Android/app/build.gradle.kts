@@ -158,7 +158,15 @@ tasks.withType<Test>().configureEach {
     // a forked test worker, so the loader is told exactly where the file is - as a
     // property and as an environment variable, because the property alone did not
     // reach the worker.
-    val library = File(hostLibraryDir, "libbatteryguardian_core.so")
+    // The name differs per host, and hardcoding the Linux one made `gradlew test`
+    // impossible on Windows and macOS - which matters, because the Windows app is a
+    // first-class target in this repo.
+    val hostLibraryName = when {
+        org.gradle.internal.os.OperatingSystem.current().isWindows -> "batteryguardian_core.dll"
+        org.gradle.internal.os.OperatingSystem.current().isMacOsX -> "libbatteryguardian_core.dylib"
+        else -> "libbatteryguardian_core.so"
+    }
+    val library = File(hostLibraryDir, hostLibraryName)
     systemProperty("batteryguardian.core.path", library.absolutePath)
     environment("BATTERYGUARDIAN_CORE_PATH", library.absolutePath)
     // Belt and braces: jvmArgs reaches the forked worker even when the property map
@@ -170,6 +178,19 @@ tasks.withType<Test>().configureEach {
         check(library.exists()) {
             "the shared core was not built: ${library.absolutePath} is missing. " +
                 "cargoBuildHost should have produced it."
+        }
+        // The task's declared output is the whole cargo directory, which Gradle cannot
+        // tell apart from a build without the jni feature. A library with no JNI
+        // symbols loads and then fails on the first native call, which reads like a
+        // path problem and is not one.
+        val symbols = ProcessBuilder("nm", "-D", "--defined-only", library.absolutePath)
+            .redirectErrorStream(true)
+            .start()
+            .inputStream.bufferedReader()
+            .readText()
+        check(symbols.contains("Java_com_puneet_batteryguardian_core_BatteryCore_")) {
+            "${library.absolutePath} has no JNI symbols. Rebuild it with " +
+                "cargo build --release --features jni."
         }
     }
 }

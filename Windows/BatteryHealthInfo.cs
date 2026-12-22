@@ -1,4 +1,5 @@
 ﻿using System;
+using BatteryGuardian.Core;
 
 namespace BatteryGuardian
 {
@@ -21,12 +22,7 @@ namespace BatteryGuardian
         {
             get
             {
-                if (DesignCapacityMwh == 0 || FullChargeCapacityMwh == 0) return -1;
-                int pct = (int)Math.Round((double)FullChargeCapacityMwh / DesignCapacityMwh * 100.0);
-                // Clamp to a sane range.
-                if (pct < 0) return 0;
-                if (pct > 100) return 100;
-                return pct;
+                return BatteryCore.HealthPercent(FullChargeCapacityMwh, DesignCapacityMwh) ?? -1;
             }
         }
 
@@ -35,11 +31,14 @@ namespace BatteryGuardian
         {
             get
             {
-                int pct = HealthPercent;
-                if (pct < 0) return "Unavailable";
-                if (pct >= 80) return "Good";
-                if (pct >= 60) return "Fair";
-                return "Poor";
+                // The band is the core's; the wording is ours.
+                return BatteryCore.HealthBand(FullChargeCapacityMwh, DesignCapacityMwh) switch
+                {
+                    3 => "Good",
+                    2 => "Fair",
+                    1 => "Poor",
+                    _ => "Unavailable",
+                };
             }
         }
     }

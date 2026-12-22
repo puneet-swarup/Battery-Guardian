@@ -15,9 +15,25 @@ namespace BatteryGuardian.QuietHours
 
         public QuietHoursSchedule(bool enabled, TimeSpan start, TimeSpan end)
         {
+            // The core compares whole minutes. Truncating silently would widen the
+            // window by up to 59.999 seconds, so a value the type cannot honour is
+            // refused here rather than quietly changed.
+            RequireWholeMinutes(start, nameof(start));
+            RequireWholeMinutes(end, nameof(end));
+
             Enabled = enabled;
             Start = Normalize(start);
             End = Normalize(end);
+        }
+
+        private static void RequireWholeMinutes(TimeSpan value, string parameter)
+        {
+            if (value.Ticks % TimeSpan.TicksPerMinute != 0)
+            {
+                throw new ArgumentException(
+                    "Quiet hours are compared in whole minutes; this value has a " +
+                    "seconds component that would be silently dropped.", parameter);
+            }
         }
 
         public static QuietHoursSchedule Disabled =>

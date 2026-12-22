@@ -2,9 +2,7 @@
 //!
 //! This is the only place in the application that compares a percentage with a
 //! threshold. Everything downstream - the alert, the relay - works from the band
-//! this produces, which is why the hysteresis lives here and nowhere else.
-
-/// How far apart the two levels must be.
+//! this produces, which is why the hysteresis lives here and nowhere else./// How far apart the two levels must be.
 ///
 /// A relay that switches on a one-point change chatters as the battery moves,
 /// which wears the contacts and cycles the charger.
@@ -149,18 +147,6 @@ pub struct Signal {
 }
 
 impl Signal {
-    pub fn crossed_high(&self) -> bool {
-        self.band == Band::High && self.changed
-    }
-
-    pub fn crossed_low(&self) -> bool {
-        self.band == Band::Low && self.changed
-    }
-
-    pub fn returned_to_band(&self) -> bool {
-        self.band == Band::InBand && self.changed
-    }
-
     fn unknown(previous: Band) -> Self {
         Self {
             band: Band::Unknown,
