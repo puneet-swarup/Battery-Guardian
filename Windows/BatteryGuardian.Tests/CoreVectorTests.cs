@@ -126,7 +126,7 @@ namespace BatteryGuardian.Tests
                 // flag alone, so the connection fields are empty on purpose.
                 var config = new SmartPlugConfig(
                     testCase.GetProperty("enabled").GetBoolean(),
-                    95, 15, "", "", 6668, 1, "3.5");
+                    95, 15, "", "", 6668, 1, 35);
 
                 var decision = SmartPlugDecision.Evaluate(
                     Band(testCase.GetProperty("band").GetString()!),

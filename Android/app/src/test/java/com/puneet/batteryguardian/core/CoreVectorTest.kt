@@ -32,13 +32,16 @@ import java.time.Instant
 class CoreVectorTest {
 
     private fun vectors(): JSONObject {
-        val file = listOf(
-            File("../core/vectors/core_vectors.json"),
-            File("core/vectors/core_vectors.json"),
-        ).firstOrNull { it.exists() }
-            ?: error("core_vectors.json not found; the vectors are the point of this test")
-
-        return JSONObject(file.readText())
+        // Gradle runs the test with the module directory as the working directory, and
+        // the depth differs between a local run and CI, so walk up until the file is
+        // found rather than hard-coding a number of "..".
+        var directory: File? = File(".").absoluteFile
+        while (directory != null) {
+            val candidate = File(directory, "core/vectors/core_vectors.json")
+            if (candidate.exists()) return JSONObject(candidate.readText())
+            directory = directory.parentFile
+        }
+        error("core/vectors/core_vectors.json not found; the vectors are the point of this test")
     }
 
     private fun band(name: String): BatteryBand = when (name) {
