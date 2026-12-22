@@ -55,6 +55,36 @@ pub struct DailyStat {
     pub count: usize,
 }
 
+/// A history analysis that has been started but not yet run.
+///
+/// Lives here rather than in the JNI layer so the registry can own it without the
+/// JNI feature being enabled, and so the C ABI and the JNI path build the same way.
+#[derive(Debug, Clone, Default)]
+pub struct Analysis {
+    pub readings: Vec<Reading>,
+    pub high_zone: i32,
+    pub low_zone: i32,
+}
+
+impl Analysis {
+    pub fn new(high_zone: i32, low_zone: i32) -> Self {
+        Self {
+            readings: Vec::new(),
+            high_zone,
+            low_zone,
+        }
+    }
+
+    pub fn push(&mut self, reading: Reading) {
+        self.readings.push(reading);
+    }
+
+    /// Runs the analysis. Consumes nothing, so the registry can hand out a reference.
+    pub fn run(&self) -> Stats {
+        analyze(&self.readings, self.high_zone, self.low_zone)
+    }
+}
+
 /// The summary.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Stats {

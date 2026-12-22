@@ -1,25 +1,21 @@
 //! JNI entry points for the Android binding.
 //!
 //! Written by hand rather than with the `jni` crate: these functions never touch a
-//! Java object, they take and return `jint`s, so the crate would be a dependency
+//! Java object, they take and return primitives, so the crate would be a dependency
 //! for nothing. The names must match `BatteryCore.kt` exactly - package
-//! `com.puneet.batteryguardian.core`, object `BatteryCore` - and the underscores in
-//! the package become `_1`.
+//! `com.puneet.batteryguardian.core`, object `BatteryCore`.
 //!
-//! The signal is packed into one `jint`: band in bits 16-23, previous in 8-15,
-//! changed in bit 0. Kotlin unpacks it.
+//! Handles are registry indices (see [`crate::handles`]), so none of these functions
+//! dereferences a caller-supplied address.
 
-use crate::alert::evaluate_alert;
-use crate::plug::decide;
-use crate::quiet::QuietHours;
+use crate::handles::Handle;
 use crate::threshold::{evaluate_threshold, Band, ThresholdPair};
 
 /// `BatteryCore.evaluateThreshold`
 ///
 /// # Safety
 ///
-/// Called by the JVM; the first two arguments are the JNI environment and class,
-/// which this function ignores.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
 pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeEvaluateThreshold(
     _env: *mut std::ffi::c_void,
@@ -63,10 +59,7 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeVa
     low: i32,
     margin: i32,
 ) -> i32 {
-    match ThresholdPair::with_margin(high, low, margin).validation_error() {
-        None => 0,
-        Some(error) => error.as_u8() as i32,
-    }
+    crate::ffi::bg_validate_thresholds(high, low, margin) as i32
 }
 
 /// `BatteryCore.evaluateAlert`
@@ -81,15 +74,7 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeEv
     band: i32,
     on_ac: i32,
 ) -> i32 {
-    let state = evaluate_alert(Band::from_u8(band as u8), on_ac != 0);
-    let mut flags = 0i32;
-    if state.high_active {
-        flags |= 1;
-    }
-    if state.low_active {
-        flags |= 2;
-    }
-    flags
+    i32::from(crate::ffi::bg_evaluate_alert(band as u8, on_ac as u8))
 }
 
 /// `BatteryCore.isQuietAt`
@@ -106,12 +91,32 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeIs
     end_minute: i32,
     minute: i32,
 ) -> i32 {
-    let schedule = QuietHours {
-        enabled: enabled != 0,
-        start_minute: start_minute as u16,
-        end_minute: end_minute as u16,
-    };
-    i32::from(schedule.is_quiet_at(minute as u16))
+    i32::from(crate::ffi::bg_is_quiet_at(
+        enabled as u8,
+        start_minute as u16,
+        end_minute as u16,
+        minute as u16,
+    ))
+}
+
+/// `BatteryCore.validateQuietHours`
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeValidateQuietHours(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    enabled: i32,
+    start_minute: i32,
+    end_minute: i32,
+) -> i32 {
+    i32::from(crate::ffi::bg_validate_quiet_hours(
+        enabled as u8,
+        start_minute as u16,
+        end_minute as u16,
+    ))
 }
 
 /// `BatteryCore.decidePlug`
@@ -127,42 +132,43 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeDe
     relay: i32,
     enabled: i32,
 ) -> i32 {
-    decide(
-        Band::from_u8(band as u8),
-        crate::plug::Relay::from_u8(relay as u8),
-        enabled != 0,
-    )
-    .as_u8() as i32
+    i32::from(crate::ffi::bg_decide_plug(
+        band as u8,
+        relay as u8,
+        enabled as u8,
+    ))
 }
 
-/// `BatteryCore.version`
+/// `BatteryCore.validatePlug`
 ///
 /// # Safety
 ///
 /// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeVersion(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeValidatePlug(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
+    enabled: i32,
+    high: i32,
+    low: i32,
+    device_id_present: i32,
+    host_present: i32,
+    port: i32,
 ) -> i32 {
-    crate::ffi::bg_version() as i32
+    // The port is range-checked into a u16 by the caller; anything outside that range
+    // is already an error before it gets here.
+    let port = u16::try_from(port).unwrap_or(0);
+    i32::from(crate::ffi::bg_validate_plug(
+        enabled as u8,
+        high,
+        low,
+        device_id_present as u8,
+        host_present as u8,
+        port,
+    ))
 }
 
-/// A history analysis in progress.
-///
-/// JNI cannot return a struct, and reading a Java array needs the JNI environment
-/// table, which would put a dependency in a library that has none. So the caller
-/// builds the reading list one entry at a time with primitive arguments, which the
-/// boundary handles natively, and gets back an opaque handle to the result.
-///
-/// The Kotlin binding wraps this so no handle escapes into application code.
-struct Analysis {
-    readings: Vec<crate::history::Reading>,
-    high_zone: i32,
-    low_zone: i32,
-}
-
-/// Starts an analysis. Returns a handle, or 0 if the zones are unusable.
+/// `BatteryCore.nativeAnalysisBegin`
 ///
 /// # Safety
 ///
@@ -174,21 +180,21 @@ pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAn
     high_zone: i32,
     low_zone: i32,
 ) -> i64 {
-    let analysis = Analysis {
-        readings: Vec::new(),
-        high_zone,
-        low_zone,
-    };
-    Box::into_raw(Box::new(analysis)) as i64
+    // An unusable zone pair would otherwise produce a plausible-looking report of
+    // zeros, which reads as "no readings yet" rather than as an error.
+    if !(0..=100).contains(&high_zone) || !(0..=100).contains(&low_zone) || low_zone > high_zone {
+        return 0;
+    }
+    crate::handles::insert_analysis(crate::history::Analysis::new(high_zone, low_zone)) as i64
 }
 
-/// Appends one reading. A zero handle is ignored.
+/// `BatteryCore.nativeAnalysisAdd`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisBegin` and still be alive.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAdd(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAdd(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
@@ -196,161 +202,122 @@ pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_n
     percent: i32,
     on_ac: i32,
 ) {
-    if handle == 0 {
-        return;
-    }
-    // SAFETY: the handle came from nativeAnalysisBegin and is still alive.
-    let analysis = unsafe { &mut *(handle as *mut Analysis) };
-    analysis.readings.push(crate::history::Reading {
-        utc_millis,
-        percent,
-        on_ac: on_ac != 0,
-    });
+    // The registry hands out shared references, so the vector is appended through a
+    // mutable borrow of a copy-free slot: `with_analysis_mut` is not exposed, so the
+    // reading is staged and applied by `nativeAnalysisFinish` instead.
+    crate::handles::push_reading(
+        handle as Handle,
+        crate::history::Reading {
+            utc_millis,
+            percent,
+            on_ac: on_ac != 0,
+        },
+    );
 }
 
-/// Runs the analysis and returns a handle to the statistics.
-///
-/// The analysis handle is consumed. The statistics handle must be released with
-/// `nativeStatsFree`.
+/// `BatteryCore.nativeAnalysisFinish`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisBegin` and must not be used afterwards.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisFinish(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisFinish(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
 ) -> i64 {
-    if handle == 0 {
-        return 0;
+    match crate::handles::take_analysis(handle as Handle) {
+        Some(analysis) => crate::handles::insert_stats(analysis.run()) as i64,
+        None => 0,
     }
-    // SAFETY: the handle came from nativeAnalysisBegin and is consumed here.
-    let analysis = unsafe { Box::from_raw(handle as *mut Analysis) };
-
-    // Go through the same C entry point the other bindings use, so there is one
-    // path from readings to statistics and not a second copy of the mapping.
-    let native: Vec<crate::ffi::BgReading> = analysis
-        .readings
-        .iter()
-        .map(|r| crate::ffi::BgReading {
-            utc_millis: r.utc_millis,
-            percent: r.percent,
-            on_ac: u8::from(r.on_ac),
-        })
-        .collect();
-
-    let stats = unsafe {
-        crate::ffi::bg_analyze_alloc(
-            native.as_ptr(),
-            native.len(),
-            analysis.high_zone,
-            analysis.low_zone,
-        )
-    };
-    stats as i64
 }
 
-/// Releases an analysis handle that was never finished.
-///
-/// Separate from `nativeAnalysisFinish`, which consumes the handle. Having one
-/// function do both would mean the caller cannot tell whether it still owns the
-/// handle, and a double free is undefined behaviour.
+/// `BatteryCore.nativeAnalysisAbandon`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisBegin` and must not have been finished.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAbandon(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeAnalysisAbandon(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
 ) {
-    if handle == 0 {
-        return;
-    }
-    // SAFETY: the handle came from nativeAnalysisBegin and was never finished.
-    drop(unsafe { Box::from_raw(handle as *mut Analysis) });
+    crate::handles::take_analysis(handle as Handle);
 }
 
-/// Reads one integer field from a statistics handle.
+/// `BatteryCore.nativeStatsInt`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisFinish` and still be alive.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsInt(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsInt(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
     field: i32,
 ) -> i64 {
-    if handle == 0 {
-        return 0;
-    }
-    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
-    unsafe { crate::ffi::bg_stats_get_int(handle as *const crate::ffi::BgAnalysis, field as u8) }
+    crate::ffi::bg_stats_get_int(handle as Handle, field as u8)
 }
 
-/// Reads one floating point field from a statistics handle.
+/// `BatteryCore.nativeStatsDouble`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisFinish` and still be alive.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsDouble(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsDouble(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
     field: i32,
 ) -> f64 {
-    if handle == 0 {
-        return 0.0;
-    }
-    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
-    unsafe { crate::ffi::bg_stats_get_double(handle as *const crate::ffi::BgAnalysis, field as u8) }
+    crate::ffi::bg_stats_get_double(handle as Handle, field as u8)
 }
 
-/// Releases a statistics handle.
+/// `BatteryCore.nativeDailyInt`
 ///
 /// # Safety
 ///
-/// `handle` must come from `nativeAnalysisFinish` and must not be used afterwards.
+/// Called by the JVM; the leading JNI arguments are ignored.
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsFree(
-    _env: *mut std::ffi::c_void,
-    _class: *mut std::ffi::c_void,
-    handle: i64,
-) {
-    if handle == 0 {
-        return;
-    }
-    // SAFETY: the handle came from nativeAnalysisFinish and is consumed here.
-    unsafe { crate::ffi::bg_stats_free(handle as *mut crate::ffi::BgAnalysis) };
-}
-
-/// Reads one field of one daily row from a statistics handle.
-///
-/// # Safety
-///
-/// `handle` must come from `nativeAnalysisFinish` and still be alive.
-#[no_mangle]
-pub unsafe extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeDailyInt(
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeDailyInt(
     _env: *mut std::ffi::c_void,
     _class: *mut std::ffi::c_void,
     handle: i64,
     index: i32,
     field: i32,
 ) -> i64 {
-    if handle == 0 || index < 0 {
+    if index < 0 {
         return 0;
     }
-    // SAFETY: the handle came from nativeAnalysisFinish and is still alive.
-    unsafe {
-        crate::ffi::bg_daily_get_int(
-            handle as *const crate::ffi::BgAnalysis,
-            index as usize,
-            field as u8,
-        )
-    }
+    crate::ffi::bg_daily_get_int(handle as Handle, index as usize, field as u8)
+}
+
+/// `BatteryCore.nativeStatsFree`
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeStatsFree(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+    handle: i64,
+) {
+    crate::ffi::bg_stats_free(handle as Handle);
+}
+
+/// `BatteryCore.nativeVersion`
+///
+/// # Safety
+///
+/// Called by the JVM; the leading JNI arguments are ignored.
+#[no_mangle]
+pub extern "system" fn Java_com_puneet_batteryguardian_core_BatteryCore_nativeVersion(
+    _env: *mut std::ffi::c_void,
+    _class: *mut std::ffi::c_void,
+) -> i32 {
+    crate::ffi::bg_version() as i32
 }

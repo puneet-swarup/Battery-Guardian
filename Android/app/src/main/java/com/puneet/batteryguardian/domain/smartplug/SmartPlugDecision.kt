@@ -15,16 +15,23 @@ data class SmartPlugConfig(
  val relayDp: Int = 1,
  val protocolVersion: String = "3.5"
 ) {
- fun validationError(): String? {
- if (deviceId.isBlank()) return "Device ID is required."
- if (host.isBlank()) return "Device IP address is required."
- if (port !in 1..65535) return "Port must be 1-65535."
- if (lowThreshold < 0 || highThreshold > 100) return "Thresholds must be 0-100."
- if (lowThreshold >= highThreshold) return "Low threshold must be below high threshold."
- if (highThreshold - lowThreshold < MINIMUM_GAP_PERCENT)
-  return "Thresholds must be at least $MINIMUM_GAP_PERCENT points apart."
- return null
- }
+ fun validationError(): String? =
+  when (BatteryCore.validatePlug(
+   enabled = enabled,
+   high = highThreshold,
+   low = lowThreshold,
+   deviceIdPresent = deviceId.isNotBlank(),
+   hostPresent = host.isNotBlank(),
+   port = port,
+  )) {
+   1 -> "Device ID is required."
+   2 -> "Device IP address is required."
+   3 -> "Port must be 1-65535."
+   4 -> "Thresholds must be 0-100."
+   5 -> "Low threshold must be below high threshold."
+   6 -> "Thresholds must be at least $MINIMUM_GAP_PERCENT points apart."
+   else -> null
+  }
 
  companion object {
   /**

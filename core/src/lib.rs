@@ -25,6 +25,7 @@
 
 pub mod alert;
 pub mod ffi;
+pub mod handles;
 pub mod history;
 #[cfg(feature = "jni")]
 pub mod jni;

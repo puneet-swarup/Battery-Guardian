@@ -1,5 +1,5 @@
 // Copied from core/bindings/csharp/BatteryCore.cs - that file is the source of
-// truth. The DllImport names here must match core/src/ffi.rs exactly.
+// truth. Keep them identical.
 
 using System;
 using System.Collections.Generic;
@@ -114,20 +114,28 @@ namespace BatteryGuardian.Core
         private static extern byte bg_decide_plug(byte band, byte relay, byte enabled);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern IntPtr bg_analyze_alloc(
+        private static extern ulong bg_analyze_alloc(
             [In] NativeReading[] readings, UIntPtr count, int highZone, int lowZone);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern long bg_stats_get_int(IntPtr handle, byte field);
+        private static extern long bg_stats_get_int(ulong handle, byte field);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern double bg_stats_get_double(IntPtr handle, byte field);
+        private static extern double bg_stats_get_double(ulong handle, byte field);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern long bg_daily_get_int(IntPtr handle, UIntPtr index, byte field);
+        private static extern long bg_daily_get_int(ulong handle, UIntPtr index, byte field);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
-        private static extern void bg_stats_free(IntPtr handle);
+        private static extern void bg_stats_free(ulong handle);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern byte bg_validate_plug(
+            byte enabled, int high, int low, byte deviceIdPresent, byte hostPresent, ushort port);
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        private static extern byte bg_validate_quiet_hours(
+            byte enabled, ushort startMinute, ushort endMinute);
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         private static extern uint bg_version();
@@ -177,7 +185,7 @@ namespace BatteryGuardian.Core
                 })
                 .ToArray();
 
-            IntPtr handle = bg_analyze_alloc(native, (UIntPtr)(uint)native.Length, highZone, lowZone);
+            ulong handle = bg_analyze_alloc(native, (UIntPtr)(uint)native.Length, highZone, lowZone);
             try
             {
                 int dayCount = (int)bg_stats_get_int(handle, FieldDailyCount);
@@ -211,6 +219,23 @@ namespace BatteryGuardian.Core
                 bg_stats_free(handle);
             }
         }
+
+        /// <summary>0 when the plug configuration is usable, otherwise the error code.</summary>
+        public static int ValidatePlug(
+            bool enabled, int high, int low, bool deviceIdPresent, bool hostPresent, int port)
+        {
+            // The boundary takes a ushort; a port outside that range is already an
+            // error, so it is reported as one rather than truncated into a valid-looking
+            // number.
+            if (port < 0 || port > ushort.MaxValue) return 3;
+            return bg_validate_plug(
+                (byte)(enabled ? 1 : 0), high, low,
+                (byte)(deviceIdPresent ? 1 : 0), (byte)(hostPresent ? 1 : 0), (ushort)port);
+        }
+
+        /// <summary>0 usable, 1 times outside a day, 2 start and end identical.</summary>
+        public static int ValidateQuietHours(bool enabled, ushort startMinute, ushort endMinute) =>
+            bg_validate_quiet_hours((byte)(enabled ? 1 : 0), startMinute, endMinute);
 
         /// <summary>The core's version, packed as major &lt;&lt; 16 | minor &lt;&lt; 8 | patch.</summary>
         public static uint Version() => bg_version();

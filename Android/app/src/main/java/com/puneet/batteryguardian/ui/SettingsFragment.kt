@@ -15,6 +15,7 @@ import com.puneet.batteryguardian.data.tuya.TuyaCredentialStore
 import com.puneet.batteryguardian.ui.pref.SliderInputPreference
 import com.puneet.batteryguardian.ui.pref.TimePickerPreference
 import com.puneet.batteryguardian.domain.signals.ThresholdPair
+import com.puneet.batteryguardian.core.BatteryCore
 
 /**
  * Preference screen backed by [SettingsRepository]. Reads current values into
@@ -114,7 +115,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 // than the minimum gap it returns Unknown forever, which turns every
                 // alert and every plug switch off without saying so.
                 val low = repository.load().lowBatteryThreshold
-                if (v <= low || v - low < ThresholdPair.MINIMUM_GAP) {
+                if (BatteryCore.validateThresholds(v, low, ThresholdPair.DEFAULT_MARGIN) != 0) {
                     toast(R.string.settings_threshold_gap)
                     return@setOnPreferenceChangeListener false
                 }
@@ -130,7 +131,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             setOnPreferenceChangeListener { _, newValue ->
                 val v = (newValue as? Int) ?: return@setOnPreferenceChangeListener false
                 val high = repository.load().highBatteryThreshold
-                if (v >= high || high - v < ThresholdPair.MINIMUM_GAP) {
+                if (BatteryCore.validateThresholds(high, v, ThresholdPair.DEFAULT_MARGIN) != 0) {
                     toast(R.string.settings_threshold_gap)
                     return@setOnPreferenceChangeListener false
                 }
