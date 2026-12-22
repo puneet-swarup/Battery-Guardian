@@ -147,8 +147,6 @@ pub struct Signal {
 }
 
 impl Signal {
-
-
     fn unknown(previous: Band) -> Self {
         Self {
             band: Band::Unknown,
