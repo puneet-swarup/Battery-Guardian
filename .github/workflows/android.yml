@@ -46,7 +46,7 @@ jobs:
         java-version: '17'
 
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v4
+      uses: gradle/actions/setup-gradle@v6
       # The wrapper is committed (Android/gradlew, Gradle 9.4.1), so CI and a
       # local build use the same version by construction. This action only adds
       # dependency caching on top of it.
